@@ -20,6 +20,7 @@ from good_old_finder.matchers.decision_model import (
     D3DecisionVerifier,
     DeviceSelection,
     build_d3_request,
+    check_triton_health,
     detect_gpu_environment,
     parse_d3_response,
     resolve_decision_device,
@@ -588,12 +589,16 @@ def test_detect_gpu_environment_and_cli_gpu_info(
         "cuda_version": None,
         "device_count": 1,
         "devices": ["AMD Radeon RX 9070 XT"],
+        "triton_ok": env["triton_ok"],
+        "triton_issue": env["triton_issue"],
     }
+    assert isinstance(env["triton_ok"], bool)
 
     runner = CliRunner()
     res = runner.invoke(app, ["gpu-info"])
     assert res.exit_code == 0
     assert "backend: rocm" in res.stdout
+    assert "triton_ok:" in res.stdout
     assert "AMD Radeon RX 9070 XT" in res.stdout
 
     # Also verify all GPU-aware commands advertise --use-gpu / --no-use-gpu and --decision-device
@@ -647,3 +652,75 @@ def test_detect_gpu_environment_and_cli_gpu_info(
     assert demo_res.exit_code == 0, demo_res.stdout
     assert captured_kwargs[-1]["use_gpu"] is True
     assert captured_kwargs[-1]["device"] == "rocm:0"
+
+
+def test_check_triton_health_and_import_error_not_swallowed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert (
+        check_triton_health("cpu", installed_packages={"triton": "3.9.0", "triton-rocm": "3.8.0"})
+        is None
+    )
+    assert check_triton_health("cuda", installed_packages={"triton": "3.9.0"}) is None
+
+    conflict_msg = check_triton_health(
+        "rocm",
+        installed_packages={"triton": "3.9.0", "triton-rocm": "3.8.0"},
+    )
+    assert conflict_msg is not None
+    assert "Conflicting Triton packages" in conflict_msg
+    assert "make setup-decision-model-rocm" in conflict_msg
+
+    def _failing_import(_mod: str) -> Any:
+        raise ImportError(
+            "cannot import name '__all__' from partially initialized module "
+            "'triton.experimental.gluon.amd.gfx1250'"
+        )
+
+    broken_msg = check_triton_health(
+        "rocm",
+        installed_packages={"triton-rocm": "3.8.0"},
+        probe_import=_failing_import,
+    )
+    assert broken_msg is not None
+    assert "make setup-decision-model-rocm" in broken_msg
+
+    ok_msg = check_triton_health(
+        "rocm",
+        installed_packages={"triton-rocm": "3.8.0"},
+        probe_import=lambda _mod: SimpleNamespace(),
+    )
+    assert ok_msg is None
+
+    # D3DecisionVerifier.decide() must propagate ImportError immediately without text-only retry
+    class _ImportFailingModel:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def system_one(self, **_kwargs: Any) -> dict[str, Any]:
+            self.calls += 1
+            raise ImportError("triton circular import")
+
+    failing_model = _ImportFailingModel()
+    verifier = D3DecisionVerifier(model=failing_model)
+    with pytest.raises(ImportError, match="triton circular import"):
+        verifier.decide(
+            _sample_gog(),
+            [_sample_candidate(111, "Star Odyssey", 0.5)],
+            include_images=True,
+        )
+    assert failing_model.calls == 1
+
+    # D3DecisionVerifier._load_model() fails fast before touching AutoModel on Triton conflict
+    rocm_torch = _make_fake_torch(
+        available=True, hip="7.2.4", device_names=["AMD Radeon RX 9070 XT"]
+    )
+    monkeypatch.setitem(sys.modules, "torch", rocm_torch)
+    monkeypatch.setattr(
+        "good_old_finder.matchers.decision_model.check_triton_health",
+        lambda backend: "Conflicting Triton packages; run make setup-decision-model-rocm"
+        if backend == "rocm"
+        else None,
+    )
+    with pytest.raises(RuntimeError, match="make setup-decision-model-rocm"):
+        D3DecisionVerifier(use_gpu=True)._load_model()

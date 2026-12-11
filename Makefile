@@ -29,7 +29,11 @@ setup-decision-model: ## Install optional Decision 3.0 (transformers/torch) depe
 	cd $(PIPELINE_DIR) && uv sync --extra decision-model
 
 setup-decision-model-rocm: ## Install optional Decision 3.0 dependencies with AMD ROCm PyTorch wheels
-	cd $(PIPELINE_DIR) && uv sync --extra decision-model && uv pip install --index-url "$(ROCM_INDEX_URL)" --reinstall torch torchvision
+ifeq ($(ROCM_INDEX_URL),https://download.pytorch.org/whl/rocm7.2)
+	cd $(PIPELINE_DIR) && uv sync --extra decision-model-rocm --reinstall-package triton-rocm
+else
+	cd $(PIPELINE_DIR) && uv sync --extra decision-model-rocm && (uv pip uninstall triton triton-rocm pytorch-triton-rocm 2>/dev/null || true) && uv pip install --index-url "$(ROCM_INDEX_URL)" --reinstall torch torchvision
+endif
 
 setup-extension: ## Install Node dependencies for the browser extension
 	cd $(EXTENSION_DIR) && npm install

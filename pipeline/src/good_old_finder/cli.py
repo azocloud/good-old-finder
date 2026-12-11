@@ -633,6 +633,9 @@ def gpu_info_cmd() -> None:
     typer.echo(f"backend: {info['backend']}")
     typer.echo(f"hip_version: {info['hip_version'] or 'none'}")
     typer.echo(f"cuda_version: {info['cuda_version'] or 'none'}")
+    typer.echo(f"triton_ok: {info['triton_ok']}")
+    if info["triton_issue"]:
+        typer.echo(f"triton_issue: {info['triton_issue']}")
     typer.echo(f"device_count: {info['device_count']}")
     devices = info["devices"]
     if devices:

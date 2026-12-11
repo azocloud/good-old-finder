@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import importlib
+import importlib.metadata
 import importlib.util
 import sys
 import time
@@ -116,6 +118,51 @@ def resolve_decision_device(
     )
 
 
+def _installed_triton_packages() -> dict[str, str]:
+    found: dict[str, str] = {}
+    for pkg_name in ("triton", "triton-rocm", "pytorch-triton-rocm"):
+        try:
+            found[pkg_name] = importlib.metadata.version(pkg_name)
+        except importlib.metadata.PackageNotFoundError:
+            continue
+    return found
+
+
+def check_triton_health(
+    backend: Literal["cpu", "rocm", "cuda"],
+    *,
+    installed_packages: dict[str, str] | None = None,
+    probe_import: Callable[[str], Any] | None = None,
+) -> str | None:
+    """Verify ROCm Triton installation has no conflicting `triton` / `triton-rocm` packages."""
+    if backend != "rocm":
+        return None
+
+    pkgs = _installed_triton_packages() if installed_packages is None else installed_packages
+    rocm_pkgs = [name for name in ("triton-rocm", "pytorch-triton-rocm") if name in pkgs]
+
+    if "triton" in pkgs and rocm_pkgs:
+        rocm_desc = ", ".join(f"{name}=={pkgs[name]}" for name in rocm_pkgs)
+        return (
+            f"Conflicting Triton packages detected in Python environment: "
+            f"triton=={pkgs['triton']} alongside {rocm_desc}. "
+            "Both share site-packages/triton/ and cause circular ImportError on ROCm kernels. "
+            "Repair the environment with: make setup-decision-model-rocm"
+        )
+
+    if rocm_pkgs or probe_import is not None:
+        importer = importlib.import_module if probe_import is None else probe_import
+        try:
+            importer("triton.experimental.gluon")
+        except ImportError as exc:
+            return (
+                f"ROCm Triton runtime import check failed ({exc}). "
+                "Repair the environment with: make setup-decision-model-rocm"
+            )
+
+    return None
+
+
 def detect_gpu_environment(torch_module: Any | None = None) -> dict[str, Any]:
     """Inspect PyTorch, Transformers, and ROCm/CUDA GPU availability without downloads."""
     if "transformers" in sys.modules:
@@ -137,6 +184,8 @@ def detect_gpu_environment(torch_module: Any | None = None) -> dict[str, Any]:
             "cuda_version": None,
             "device_count": 0,
             "devices": [],
+            "triton_ok": True,
+            "triton_issue": None,
         }
 
     version_ns = getattr(torch_mod, "version", None)
@@ -153,6 +202,7 @@ def detect_gpu_environment(torch_module: Any | None = None) -> dict[str, Any]:
     backend: Literal["cpu", "rocm", "cuda"] = (
         ("rocm" if hip_version else "cuda") if gpu_available else "cpu"
     )
+    triton_issue = check_triton_health(backend)
     return {
         "torch_installed": True,
         "transformers_installed": transformers_installed,
@@ -162,6 +212,8 @@ def detect_gpu_environment(torch_module: Any | None = None) -> dict[str, Any]:
         "cuda_version": cuda_version,
         "device_count": device_count,
         "devices": devices,
+        "triton_ok": triton_issue is None,
+        "triton_issue": triton_issue,
     }
 
 
@@ -385,6 +437,9 @@ class D3DecisionVerifier:
             use_gpu=self.use_gpu,
             requested_device=self.device,
         )
+        triton_issue = check_triton_health(selection.backend)
+        if triton_issue is not None:
+            raise RuntimeError(triton_issue)
         device_label = (
             f"{selection.backend}:{selection.device} ({selection.device_name})"
             if selection.device_name
@@ -446,12 +501,15 @@ class D3DecisionVerifier:
                 questions=questions,
                 images=images or None,
             )
-        except Exception:
+        except ImportError:
+            raise
+        except Exception as exc:
             if not images:
                 raise
             # Retry text-only if a remote image URL fails to fetch or decode.
             self._emit(
-                f"Image context failed for GOG {gog.gog_id}; retrying Decision 3.0 text-only"
+                f"Image context failed for GOG {gog.gog_id} ({type(exc).__name__}: {exc}); "
+                "retrying Decision 3.0 text-only"
             )
             result = model.system_one(state=state, questions=questions, images=None)
 
