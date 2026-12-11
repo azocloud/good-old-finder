@@ -1,5 +1,94 @@
 import { sendRuntimeMessage } from '../browser-api.ts';
 import type { ExtensionStatus, StatusResponse } from '../types.ts';
+import { loadLegalNotices, renderLicensesBundle } from './legal-view.ts';
+
+export { loadLegalNotices, renderLicensesBundle };
+
+export function initPopupTabs(
+  doc: Document = document,
+  onTabActivate?: (tabId: string) => void,
+): { activateTab: (tabId: string, focus?: boolean) => void } {
+  const tablist = doc.querySelector<HTMLElement>('[role="tablist"]');
+  if (!tablist) {
+    return {
+      activateTab: () => {},
+    };
+  }
+
+  const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  if (tabs.length === 0) {
+    return {
+      activateTab: () => {},
+    };
+  }
+
+  const activate = (targetTab: HTMLButtonElement, moveFocus: boolean): void => {
+    for (const tab of tabs) {
+      const selected = tab === targetTab;
+      tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+      tab.setAttribute('tabindex', selected ? '0' : '-1');
+
+      const panelId = tab.getAttribute('aria-controls');
+      if (panelId) {
+        const panel = doc.getElementById(panelId);
+        if (panel) {
+          panel.hidden = !selected;
+        }
+      }
+    }
+
+    if (moveFocus) {
+      targetTab.focus();
+    }
+    onTabActivate?.(targetTab.id);
+  };
+
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      activate(tab, false);
+    });
+
+    tab.addEventListener('keydown', (event: KeyboardEvent) => {
+      const currentIndex = tabs.indexOf(tab);
+      if (currentIndex === -1) {
+        return;
+      }
+
+      let nextIndex: number | null = null;
+      switch (event.key) {
+        case 'ArrowRight':
+          nextIndex = (currentIndex + 1) % tabs.length;
+          break;
+        case 'ArrowLeft':
+          nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+          break;
+        case 'Home':
+          nextIndex = 0;
+          break;
+        case 'End':
+          nextIndex = tabs.length - 1;
+          break;
+        default:
+          return;
+      }
+
+      event.preventDefault();
+      const nextTab = tabs[nextIndex];
+      if (nextTab) {
+        activate(nextTab, true);
+      }
+    });
+  }
+
+  return {
+    activateTab: (tabId: string, focus = false) => {
+      const target = tabs.find((tab) => tab.id === tabId);
+      if (target) {
+        activate(target, focus);
+      }
+    },
+  };
+}
 
 function formatTimestamp(iso: string | null): string {
   if (!iso) {
@@ -132,6 +221,34 @@ async function handleTogglePotential(checkbox: HTMLInputElement): Promise<void> 
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  let legalLoaded = false;
+  let legalLoading = false;
+
+  async function ensureLegalLoaded(): Promise<void> {
+    if (legalLoaded || legalLoading) {
+      return;
+    }
+    const legalContainer = document.getElementById('legal-content');
+    if (!legalContainer) {
+      return;
+    }
+    legalLoading = true;
+    try {
+      const bundle = await loadLegalNotices(legalContainer);
+      if (bundle !== null) {
+        legalLoaded = true;
+      }
+    } finally {
+      legalLoading = false;
+    }
+  }
+
+  initPopupTabs(document, (tabId) => {
+    if (tabId === 'tab-legal') {
+      void ensureLegalLoaded();
+    }
+  });
+
   const refreshBtn = document.getElementById('refresh-btn');
   if (refreshBtn instanceof HTMLButtonElement) {
     refreshBtn.addEventListener('click', () => {

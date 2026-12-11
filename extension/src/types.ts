@@ -43,3 +43,39 @@ export type StatusResponse =
   | { ok: false; error: string };
 
 export type RuntimeResponse = LookupAppResponse | StatusResponse;
+
+export interface ProjectLicenseInfo {
+  name: string;
+  license: string;
+  repository: string;
+  notice: string;
+  license_text: string;
+}
+
+export interface DataSourceLicenseEntry {
+  name: string;
+  role: string;
+  license: string;
+  url: string;
+  license_url: string;
+  attribution: string;
+  license_text: string;
+}
+
+export interface LibraryLicenseEntry {
+  name: string;
+  version: string;
+  scope: string;
+  license: string;
+  repository: string | null;
+  license_text: string;
+}
+
+export interface LicensesBundle {
+  version: number;
+  generated_at: string;
+  project: ProjectLicenseInfo;
+  disclaimers: string[];
+  data_sources: DataSourceLicenseEntry[];
+  libraries: LibraryLicenseEntry[];
+}
