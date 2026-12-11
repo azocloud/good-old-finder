@@ -68,8 +68,8 @@ For higher precision, pass `--with-decision-model` (using `vllm-sr/d3-mini`, the
 - **`< 0.20` (with `> 0` candidates)**: Double-checked by the model to verify no match was missed; if the model rescues a match here, it is written exclusively to `data/steam_to_gog_potential.json` (opt-in in the extension).
 
 **CPU is the default** (`device="cpu"` is passed explicitly). GPU acceleration (AMD ROCm via HIP and NVIDIA CUDA) is strictly **opt-in**:
-- CPU dependencies: `make setup-decision-model`
-- AMD ROCm PyTorch wheels: `make setup-decision-model-rocm` (defaults to `https://download.pytorch.org/whl/rocm7.2`)
+- CPU/CUDA dependencies: `make setup-decision-model` (`uv sync --extra decision-model`)
+- AMD ROCm PyTorch/Triton wheels: `make setup-decision-model-rocm` (`uv sync --extra decision-model-rocm --reinstall-package triton-rocm`, defaulting to `https://download.pytorch.org/whl/rocm7.2`)
 - Check detected backend & GPUs (zero model downloads): `make pipeline-gpu-info` (or `cd pipeline && uv run gof-pipeline gpu-info`)
 - Run on GPU: pass `--use-gpu` (or `make pipeline-update-decision-gpu`), or target a device explicitly with `--decision-device` (`cpu`, `rocm`, `rocm:N`, `hip:N`, `cuda:N`, `gpu`).
 

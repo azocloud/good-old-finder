@@ -63,7 +63,7 @@ This repository contains **Good Old Finder**: an offline/weekly Python data pipe
 |------|-----------------|----------------|
 | Setup all | `make setup` | `cd pipeline && uv sync && cd ../extension && npm install` |
 | Setup decision model (CPU) | `make setup-decision-model` | `cd pipeline && uv sync --extra decision-model` |
-| Setup decision model (ROCm) | `make setup-decision-model-rocm` | `cd pipeline && uv sync --extra decision-model && uv pip install --index-url "https://download.pytorch.org/whl/rocm7.2" --reinstall torch torchvision` |
+| Setup decision model (ROCm) | `make setup-decision-model-rocm` | `cd pipeline && uv sync --extra decision-model-rocm --reinstall-package triton-rocm` |
 | Inspect GPU environment | `make pipeline-gpu-info` | `cd pipeline && uv run gof-pipeline gpu-info` |
 | Pipeline tests | `make test-pipeline` | `cd pipeline && uv run pytest` |
 | Pipeline lint & types | `make lint-pipeline` | `cd pipeline && uv run ruff check . && uv run mypy src` |

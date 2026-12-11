@@ -50,7 +50,7 @@ When `--with-decision-model` is enabled, `decision_router.py` routes the top-5 s
 - **CPU is strictly the default:** `D3DecisionVerifier` defaults to `use_gpu=False, device=None`, resolving to `DeviceSelection(device="cpu", backend="cpu", device_name=None)` and explicitly passing `device="cpu"` to `AutoModel.from_pretrained(...)` (avoiding `vllm-sr/d3-mini`'s silent `cuda:0` default when `device=None`).
 - **Opt-in GPU flags:** Pass `--use-gpu` (or `--decision-device <DEVICE>`) to run on a GPU. Supported aliases: `gpu`, `rocm`, `hip`, `cuda` → `cuda:0`; `rocm:N`, `hip:N`, `cuda:N` → `cuda:N`; `cpu` → `cpu`.
 - **AMD ROCm support:** PyTorch ROCm exposes AMD GPUs through HIP via `torch.cuda.*` and sets `torch.version.hip`. When `--use-gpu` or a GPU device is requested without a visible ROCm/CUDA GPU, `resolve_decision_device()` raises an actionable `RuntimeError` instructing AMD GPU users to run `make setup-decision-model-rocm` (or omit `--use-gpu` for CPU).
-- **Environment inspection:** Run `uv run gof-pipeline gpu-info` (or `make pipeline-gpu-info`) to check `torch_installed`, `transformers_installed`, `gpu_available`, `backend`, `hip_version`, `cuda_version`, `device_count`, and `devices` without downloading model weights.
+- **Environment inspection:** Run `uv run gof-pipeline gpu-info` (or `make pipeline-gpu-info`) to check `torch_installed`, `transformers_installed`, `gpu_available`, `backend`, `hip_version`, `cuda_version`, `triton_ok`, `triton_issue`, `device_count`, and `devices` without downloading model weights. On `rocm` backends, `check_triton_health("rocm")` also verifies before loading model weights that PyPI `triton` and `triton-rocm` are not both installed in the same environment.
 
 ---
 
@@ -120,10 +120,10 @@ All pipeline commands print live Rich progress bars (on interactive terminals) a
 
 ```bash
 cd pipeline
-uv sync                          # base pipeline + tests
-uv sync --extra decision-model   # optional: installs transformers/torch for vllm-sr/d3-mini (CPU default)
-# Optional AMD ROCm GPU PyTorch wheels (or run `make setup-decision-model-rocm` from repo root):
-# uv pip install --index-url "https://download.pytorch.org/whl/rocm7.2" --reinstall torch torchvision
+uv sync                               # base pipeline + tests
+uv sync --extra decision-model        # optional: transformers/torch for vllm-sr/d3-mini (CPU/CUDA)
+# Optional AMD ROCm GPU PyTorch/Triton wheels (mutually exclusive with `decision-model`, or run `make setup-decision-model-rocm`):
+# uv sync --extra decision-model-rocm --reinstall-package triton-rocm
 uv run gof-pipeline gpu-info
 uv run pytest
 uv run ruff check .

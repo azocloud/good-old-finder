@@ -19,10 +19,12 @@ make setup
 - **AMD ROCm GPU (e.g., Radeon RX 9070 XT / ROCm 7.2):**
   ```bash
   make setup-decision-model-rocm
+  # Direct uv equivalent:
+  # cd pipeline && uv sync --extra decision-model-rocm --reinstall-package triton-rocm
   # Optional override for a different ROCm PyTorch wheel index:
   # make setup-decision-model-rocm ROCM_INDEX_URL=https://download.pytorch.org/whl/rocm7.1
   ```
-- **NVIDIA CUDA GPU:**
+- **NVIDIA CUDA GPU / CPU:**
   ```bash
   make setup-decision-model
   ```
@@ -35,7 +37,10 @@ make pipeline-gpu-info
 # cd pipeline && uv run gof-pipeline gpu-info
 ```
 
-Confirm `"gpu_available": true` and your GPU name under `"devices"` (e.g., `backend: rocm` or `cuda`) before running `--use-gpu`.
+Confirm `"gpu_available": true`, `"triton_ok": true`, and your GPU name under `"devices"` (e.g., `backend: rocm` or `cuda`) before running `--use-gpu`.
+
+> [!NOTE]
+> **Troubleshooting ROCm Triton circular `ImportError`:** If an older two-step install left both `triton` (PyPI CUDA) and `triton-rocm` installed in `pipeline/.venv`, `gpu-info` reports `triton_ok: false` and `gof-pipeline` fails fast before loading model weights. Re-run `make setup-decision-model-rocm` (or `cd pipeline && uv sync --extra decision-model-rocm --reinstall-package triton-rocm`) to restore a clean ROCm-only `triton-rocm` environment. Also note that the very first run downloads `vllm-sr/d3-mini` (~9 GB) once into the Hugging Face cache; subsequent runs reuse the local cache and load quickly.
 
 ### 0.4 Place & Verify `data/all.parquet` (Initial Seed Only)
 
