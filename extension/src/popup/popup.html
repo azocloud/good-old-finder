@@ -19,6 +19,10 @@
         <dt>Indexed games</dt>
         <dd id="indexed-count">—</dd>
       </div>
+      <div class="gof-stat-row" id="potential-count-row" hidden>
+        <dt>Potential matches</dt>
+        <dd id="potential-count">—</dd>
+      </div>
       <div class="gof-stat-row">
         <dt>Last sync</dt>
         <dd id="last-sync">—</dd>
@@ -28,6 +32,16 @@
         <dd id="data-source">—</dd>
       </div>
     </dl>
+
+    <div class="gof-preference">
+      <label class="gof-toggle-label" for="include-potential-toggle">
+        <input type="checkbox" id="include-potential-toggle" class="gof-toggle-input">
+        <span>Include potential matches</span>
+      </label>
+      <p class="gof-preference-hint">
+        Opt in to secondary AI-verified matches rescued from low heuristic scores.
+      </p>
+    </div>
 
     <div class="gof-actions">
       <button type="button" id="refresh-btn" class="gof-refresh-btn">Refresh Data</button>

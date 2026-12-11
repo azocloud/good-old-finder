@@ -20,6 +20,7 @@ from good_old_finder.storage.store import (
     RETRY_BACKOFF_DAYS,
     ForbiddenMetadataError,
     apply_overrides_and_build_output,
+    apply_overrides_and_build_outputs,
     assert_no_forbidden_keys,
     backoff_days_for_check,
     compute_next_check_at,
@@ -131,3 +132,51 @@ def test_atomic_save_and_load_roundtrip(tmp_path: Path) -> None:
     save_json_atomic(target, model)
     loaded = load_json_model(target, SteamToGogData)
     assert loaded == model
+
+
+def test_two_file_outputs_exclude_primary_duplicates_from_potential() -> None:
+    cache = GogCatalogCacheData(
+        games={
+            "10": GogCatalogGameEntry(
+                gog_id="10",
+                title="Primary Game",
+                url="https://www.gog.com/en/game/primary_game",
+                first_seen_at="2026-12-01T00:00:00Z",
+                last_seen_at="2026-12-01T00:00:00Z",
+                status="matched",
+                steam_appid=100,
+                match_score=0.96,
+                decision_verified=True,
+            ),
+            "20": GogCatalogGameEntry(
+                gog_id="20",
+                title="Duplicate Potential",
+                url="https://www.gog.com/en/game/dup_potential",
+                first_seen_at="2026-12-01T00:00:00Z",
+                last_seen_at="2026-12-01T00:00:00Z",
+                status="potential_match",
+                steam_appid=100,
+                match_score=0.15,
+                decision_verified=True,
+                decision_confidence=0.80,
+            ),
+            "30": GogCatalogGameEntry(
+                gog_id="30",
+                title="Unique Potential",
+                url="https://www.gog.com/en/game/unique_potential",
+                first_seen_at="2026-12-01T00:00:00Z",
+                last_seen_at="2026-12-01T00:00:00Z",
+                status="potential_match",
+                steam_appid=200,
+                match_score=0.14,
+                decision_verified=True,
+                decision_confidence=0.75,
+            ),
+        }
+    )
+    primary, potential = apply_overrides_and_build_outputs(
+        cache, ManualOverridesData(), now=datetime(2026, 12, 11, 12, 0, 0, tzinfo=UTC)
+    )
+    assert list(primary.matches.keys()) == ["100"]
+    assert list(potential.matches.keys()) == ["200"]
+    assert potential.matches["200"].gog_id == "30"

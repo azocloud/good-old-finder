@@ -32,18 +32,23 @@ Each candidate pair is evaluated by five independent verifiers:
 
 **Normalization & Acceptance Guards:**
 - Weights are normalized across verifiers with `available=True`.
-- A match is accepted only when **both**:
-  - `title.score >= 0.55`
-  - `combined_score >= 0.72`
+- Without the decision model, a match is accepted only when both `title.score >= 0.55` and `combined_score >= 0.72` (and rejected below `0.20`).
+
+### Stage 4: Optional Decision 3.0 Final Verifier (`vllm-sr/d3-mini`)
+When `--with-decision-model` is enabled, `decision_router.py` routes the top-5 scored Steam candidates by `best_score`:
+- **`best_score > 0.95` (and matched)**: Accepted immediately as a primary match (`decision_model="auto_high_score"`, `decision_verified=True`) without calling `d3-mini`.
+- **`0.20 <= best_score <= 0.95`** (or `> 0.95` rejected by title guard): Sends structured JSON context + up to 3 store images to `vllm-sr/d3-mini` (`model.system_one(...)`) with a `choice` question over the top-5 Steam candidates (plus `"none"`) and a `noul` confirmation question, selecting at most **one** Steam App ID. Confirmed matches write to `data/steam_to_gog.json`; rejections go to `data/unmatched_gog.json`.
+- **`best_score < 0.20` (with `>= 1` Steam candidates)**: Invokes `d3-mini` (unless `--no-verify-low-score`) to verify no match was missed. Confirmed rescues write exclusively to `data/steam_to_gog_potential.json` (`status="potential_match"`), keeping `data/steam_to_gog.json` high-precision.
 
 ---
 
 ## 2. Weekly Incremental Caching & Descending Retry Backoff
 
 To avoid wasteful re-crawling:
-1. `data/gog_catalog_cache.json` tracks every seen GOG ID with its `status` (`"matched"`, `"unmatched"`, `"excluded"`), `steam_appid`, and `match_score`. Already matched or excluded entries are skipped on subsequent weekly updates.
-2. Unmatched GOG games are recorded in `data/unmatched_gog.json` with `check_count` and `next_check_at`.
-3. Retry intervals follow `RETRY_BACKOFF_DAYS = (7, 7, 21, 42, 60)`:
+1. `data/gog_catalog_cache.json` tracks every seen GOG ID with its `status` (`"matched"`, `"potential_match"`, `"unmatched"`, `"excluded"`), `steam_appid`, `match_score`, and `decision_verified` (`bool`).
+2. Entries already marked `decision_verified: true` are **never re-run** through `d3-mini` on future `--with-decision-model` runs. Entries previously added without `--with-decision-model` (`decision_verified: false`) are automatically backfilled on the next `update --with-decision-model` or `verify-pending` run.
+3. Unmatched GOG games are recorded in `data/unmatched_gog.json` with `check_count` and `next_check_at`.
+4. Retry intervals follow `RETRY_BACKOFF_DAYS = (7, 7, 21, 42, 60)`:
    - Check #1 fails → retry in **7 days**
    - Check #2 fails → retry in **7 days**
    - Check #3 fails → retry in **21 days**
@@ -73,11 +78,12 @@ Every write to `data/*.json` uses atomic file replacement and passes through a *
 
 Run from `pipeline/` via `uv run gof-pipeline <subcommand>` (note: `--data-dir` defaults to `data` relative to the current working directory, so pass `--data-dir ../data` when running inside `pipeline/`):
 
-- `demo [--limit 3] [--output-dir /tmp/gof-demo] [--offline] [--no-images]` — Bounded live or offline smoke check.
-- `seed --dataset PATH [--data-dir data] [--max-pages INT] [--limit INT] [--no-images]` — Initial bulk match against a local `kolioaris/steam-games` dataset. *(Never run automatically without explicit intent.)*
-- `update [--data-dir data] [--max-pages INT] [--limit INT] [--no-images]` — Weekly incremental update for new GOG catalog entries and due unmatched retries.
-- `apply-overrides [--data-dir data]` — Deterministically regenerate `steam_to_gog.json` from `gog_catalog_cache.json` + `manual_overrides.json`.
-- `match-one GOG_ID [--dataset PATH] [--no-images]` — Match or inspect a single GOG product ID against Steam and print the verifier breakdown.
+- `demo [--limit 3] [--output-dir /tmp/gof-demo] [--offline] [--no-images] [--with-decision-model]` — Bounded live or offline smoke check.
+- `seed --dataset PATH [--data-dir data] [--max-pages INT] [--limit INT] [--no-images] [--with-decision-model]` — Initial bulk match against a local `kolioaris/steam-games` dataset. *(Never run automatically without explicit intent.)*
+- `update [--data-dir data] [--max-pages INT] [--limit INT] [--no-images] [--with-decision-model]` — Weekly incremental update for new GOG catalog entries, due unmatched retries, and (with `--with-decision-model`) unverified cache backfill.
+- `verify-pending [--data-dir data] [--limit INT] [--no-images] [--decision-model-id ID]` — Run the Decision 3.0 verifier on cached games that have `decision_verified=false`.
+- `apply-overrides [--data-dir data]` — Deterministically regenerate `steam_to_gog.json` and `steam_to_gog_potential.json` from `gog_catalog_cache.json` + `manual_overrides.json`.
+- `match-one GOG_ID [--dataset PATH] [--no-images] [--with-decision-model]` — Match or inspect a single GOG product ID against Steam and print the verifier breakdown.
 
 ---
 
@@ -85,7 +91,8 @@ Run from `pipeline/` via `uv run gof-pipeline <subcommand>` (note: `--data-dir` 
 
 ```bash
 cd pipeline
-uv sync
+uv sync                  # base pipeline + tests
+uv sync --extra decision-model   # optional: installs transformers/torch for vllm-sr/d3-mini
 uv run pytest
 uv run ruff check .
 uv run mypy src

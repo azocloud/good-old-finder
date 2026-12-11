@@ -8,7 +8,7 @@ This repository contains **Good Old Finder**: an offline/weekly Python data pipe
 
 - `pipeline/` — Python `>=3.12` (`uv`) GOG-to-Steam matching pipeline (`gof-pipeline` CLI).
 - `extension/` — TypeScript MV3 cross-browser extension (`npm`, `esbuild`, `vitest`).
-- `data/` — Minimal committed JSON artifacts (`steam_to_gog.json`, `gog_catalog_cache.json`, `unmatched_gog.json`, `manual_overrides.json`).
+- `data/` — Minimal committed JSON artifacts (`steam_to_gog.json`, `steam_to_gog_potential.json`, `gog_catalog_cache.json`, `unmatched_gog.json`, `manual_overrides.json`).
 - `docs/` — Architecture, pipeline, extension, data contracts, and licensing documentation.
 - `Makefile` — Unified entrypoints for setup, testing, linting, building, and checks.
 
@@ -53,9 +53,12 @@ This repository contains **Good Old Finder**: an offline/weekly Python data pipe
 | Task | Makefile Target | Direct Command |
 |------|-----------------|----------------|
 | Setup all | `make setup` | `cd pipeline && uv sync && cd ../extension && npm install` |
+| Setup decision model | `make setup-decision-model` | `cd pipeline && uv sync --extra decision-model` |
 | Pipeline tests | `make test-pipeline` | `cd pipeline && uv run pytest` |
 | Pipeline lint & types | `make lint-pipeline` | `cd pipeline && uv run ruff check . && uv run mypy src` |
 | Pipeline smoke demo | `make pipeline-demo` | `cd pipeline && uv run gof-pipeline demo --limit 3 --output-dir /tmp/gof-demo` |
+| Weekly update + D3 | `make pipeline-update-decision` | `cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model` |
+| Backfill unverified | `make pipeline-verify-pending` | `cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data` |
 | Extension tests | `make test-extension` | `cd extension && npm test` |
 | Extension lint & types | `make lint-extension` | `cd extension && npm run lint && npm run typecheck` |
 | Build Chrome + Firefox | `make build-extension` | `cd extension && npm run build` |

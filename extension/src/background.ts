@@ -1,17 +1,24 @@
 import { registerMessageListener } from './browser-api.ts';
-import { getStatus, lookupApp, refreshDataset } from './data-store.ts';
+import { getStatus, lookupApp, refreshDataset, setSettings } from './data-store.ts';
 import type { RuntimeRequest, RuntimeResponse } from './types.ts';
 
 function isRuntimeRequest(value: unknown): value is RuntimeRequest {
   if (typeof value !== 'object' || value === null || !('type' in value)) {
     return false;
   }
-  const msg = value as { type: unknown; appId?: unknown };
+  const msg = value as {
+    type: unknown;
+    appId?: unknown;
+    includePotentialMatches?: unknown;
+  };
   if (msg.type === 'GET_STATUS' || msg.type === 'REFRESH_DATA') {
     return true;
   }
   if (msg.type === 'LOOKUP_APP') {
     return typeof msg.appId === 'string';
+  }
+  if (msg.type === 'SET_PREFERENCES') {
+    return typeof msg.includePotentialMatches === 'boolean';
   }
   return false;
 }
@@ -40,6 +47,11 @@ export async function handleRuntimeMessage(
         refreshed: result.refreshed,
         ...(result.warning !== undefined ? { warning: result.warning } : {}),
       };
+    }
+    case 'SET_PREFERENCES': {
+      await setSettings({ includePotentialMatches: message.includePotentialMatches });
+      const status = await getStatus();
+      return { ok: true, status };
     }
   }
 }

@@ -125,21 +125,20 @@ def save_json_atomic(path: Path, model: BaseModel) -> None:
         raise
 
 
-def apply_overrides_and_build_output(
+def apply_overrides_and_build_outputs(
     cache: GogCatalogCacheData,
     overrides: ManualOverridesData,
     now: datetime | None = None,
-) -> SteamToGogData:
-    """Merge automated cache matches with manual overrides into sorted steam_to_gog.json."""
+) -> tuple[SteamToGogData, SteamToGogData]:
+    """Build primary (`steam_to_gog.json`) and potential (`steam_to_gog_potential.json`)."""
     excluded_gog = set(overrides.force_exclude_gog.keys())
     excluded_steam = set(overrides.force_exclude_steam.keys())
+    generated_at = utc_now_iso(now)
 
     # Track best automated match per Steam appid (highest match_score wins on collision).
     best_by_steam: dict[str, tuple[float, SteamToGogEntry]] = {}
     for gog_id, game in cache.games.items():
-        if gog_id in excluded_gog:
-            continue
-        if gog_id in overrides.force_match:
+        if gog_id in excluded_gog or gog_id in overrides.force_match:
             continue
         if game.status != "matched" or game.steam_appid is None:
             continue
@@ -166,19 +165,62 @@ def apply_overrides_and_build_output(
         matches[steam_key] = SteamToGogEntry(gog_id=gog_id, url=override.gog_url)
 
     sorted_matches = dict(sorted(matches.items(), key=lambda kv: int(kv[0])))
-    return SteamToGogData(
+    primary_data = SteamToGogData(
         version=1,
-        generated_at=utc_now_iso(now),
+        generated_at=generated_at,
         matches=sorted_matches,
     )
 
+    # Potential matches: only entries with status == "potential_match" not present in primary.
+    best_potential_by_steam: dict[str, tuple[float, SteamToGogEntry]] = {}
+    for gog_id, game in cache.games.items():
+        if gog_id in excluded_gog or gog_id in overrides.force_match:
+            continue
+        if game.status != "potential_match" or game.steam_appid is None:
+            continue
+        steam_key = str(game.steam_appid)
+        if steam_key in excluded_steam or steam_key in sorted_matches:
+            continue
+        rank_score = (
+            game.decision_confidence
+            if game.decision_confidence is not None
+            else (game.match_score if game.match_score is not None else 0.0)
+        )
+        entry = SteamToGogEntry(gog_id=gog_id, url=game.url)
+        existing_pot = best_potential_by_steam.get(steam_key)
+        if existing_pot is None or rank_score > existing_pot[0]:
+            best_potential_by_steam[steam_key] = (rank_score, entry)
+
+    potential_matches = {
+        steam_key: entry
+        for steam_key, (_, entry) in sorted(
+            best_potential_by_steam.items(), key=lambda kv: int(kv[0])
+        )
+    }
+    potential_data = SteamToGogData(
+        version=1,
+        generated_at=generated_at,
+        matches=potential_matches,
+    )
+    return primary_data, potential_data
+
+
+def apply_overrides_and_build_output(
+    cache: GogCatalogCacheData,
+    overrides: ManualOverridesData,
+    now: datetime | None = None,
+) -> SteamToGogData:
+    """Merge automated cache matches with manual overrides into sorted steam_to_gog.json."""
+    return apply_overrides_and_build_outputs(cache, overrides, now=now)[0]
+
 
 class DataStore:
-    """Convenience accessor for the four JSON files under `data_dir`."""
+    """Convenience accessor for the JSON artifacts under `data_dir`."""
 
     def __init__(self, data_dir: Path) -> None:
         self.data_dir = data_dir
         self.steam_to_gog_path = data_dir / "steam_to_gog.json"
+        self.potential_steam_to_gog_path = data_dir / "steam_to_gog_potential.json"
         self.overrides_path = data_dir / "manual_overrides.json"
         self.unmatched_path = data_dir / "unmatched_gog.json"
         self.catalog_cache_path = data_dir / "gog_catalog_cache.json"
@@ -199,10 +241,13 @@ class DataStore:
         unmatched: UnmatchedGogData,
         steam_to_gog: SteamToGogData,
         overrides: ManualOverridesData | None = None,
+        potential_steam_to_gog: SteamToGogData | None = None,
     ) -> None:
         """Atomically persist pipeline JSON artifacts with forbidden-key enforcement."""
         save_json_atomic(self.catalog_cache_path, cache)
         save_json_atomic(self.unmatched_path, unmatched)
         save_json_atomic(self.steam_to_gog_path, steam_to_gog)
+        if potential_steam_to_gog is not None:
+            save_json_atomic(self.potential_steam_to_gog_path, potential_steam_to_gog)
         if overrides is not None:
             save_json_atomic(self.overrides_path, overrides)

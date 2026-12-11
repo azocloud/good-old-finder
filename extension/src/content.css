@@ -39,6 +39,17 @@
   outline-offset: 2px;
 }
 
+.gof-gog-btn--potential {
+  background-color: #4f2a57;
+  border-style: dashed;
+  border-color: #c274c7;
+}
+
+.gof-gog-btn--potential:hover {
+  background-color: #6b3675;
+  border-color: #dca6e0;
+}
+
 .gof-gog-icon {
   flex-shrink: 0;
   inline-size: 14px;

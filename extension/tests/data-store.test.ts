@@ -2,10 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_TTL_MS,
   REMOTE_DATA_URL,
+  REMOTE_POTENTIAL_DATA_URL,
+  SETTINGS_STORAGE_KEY,
   STORAGE_KEY,
+  getStatus,
   loadDataset,
   lookupApp,
   refreshDataset,
+  setSettings,
   validateSteamToGogData,
   type DataStoreDeps,
 } from '../src/data-store.ts';
@@ -37,11 +41,24 @@ const REMOTE_FIXTURE: SteamToGogData = {
   },
 };
 
+const POTENTIAL_FIXTURE: SteamToGogData = {
+  version: 1,
+  generated_at: '2026-12-11T12:00:00Z',
+  matches: {
+    '555555': {
+      gog_id: '999000',
+      url: 'https://www.gog.com/en/game/potential_match_game',
+    },
+  },
+};
+
 function createTestDeps(options: {
   initialStorage?: Record<string, unknown>;
   nowMs?: number;
   remoteResponse?: () => Promise<Response>;
   bundledResponse?: () => Promise<Response>;
+  potentialRemoteResponse?: () => Promise<Response>;
+  potentialBundledResponse?: () => Promise<Response>;
 } = {}): { deps: DataStoreDeps; store: Record<string, unknown> } {
   const store: Record<string, unknown> = { ...(options.initialStorage ?? {}) };
   const nowMs = options.nowMs ?? Date.parse('2026-12-11T13:00:00Z');
@@ -70,11 +87,23 @@ function createTestDeps(options: {
         }
         return new Response(JSON.stringify(REMOTE_FIXTURE), { status: 200 });
       }
+      if (url === REMOTE_POTENTIAL_DATA_URL) {
+        if (options.potentialRemoteResponse) {
+          return options.potentialRemoteResponse();
+        }
+        return new Response(JSON.stringify(POTENTIAL_FIXTURE), { status: 200 });
+      }
       if (url.endsWith('data/steam_to_gog.json')) {
         if (options.bundledResponse) {
           return options.bundledResponse();
         }
         return new Response(JSON.stringify(BUNDLED_FIXTURE), { status: 200 });
+      }
+      if (url.endsWith('data/steam_to_gog_potential.json')) {
+        if (options.potentialBundledResponse) {
+          return options.potentialBundledResponse();
+        }
+        return new Response(JSON.stringify(POTENTIAL_FIXTURE), { status: 200 });
       }
       return new Response('Not found', { status: 404 });
     },
@@ -118,7 +147,29 @@ describe('data-store', () => {
     expect(store[STORAGE_KEY]).toBeDefined();
 
     const match = await lookupApp('292030', deps);
-    expect(match).toEqual(BUNDLED_FIXTURE.matches['292030']);
+    expect(match).toEqual({ ...BUNDLED_FIXTURE.matches['292030'], tier: 'primary' });
+  });
+
+  it('ignores potential matches by default and resolves them when opted in', async () => {
+    const { deps, store } = createTestDeps({
+      potentialBundledResponse: async () =>
+        new Response(JSON.stringify(POTENTIAL_FIXTURE), { status: 200 }),
+    });
+
+    expect(await lookupApp('555555', deps)).toBeNull();
+    const statusOff = await getStatus(deps);
+    expect(statusOff.includePotentialMatches).toBe(false);
+    expect(statusOff.potentialIndexedCount).toBe(0);
+
+    await setSettings({ includePotentialMatches: true }, deps);
+    expect(store[SETTINGS_STORAGE_KEY]).toEqual({ includePotentialMatches: true });
+
+    const potentialMatch = await lookupApp('555555', deps);
+    expect(potentialMatch).toEqual({ ...POTENTIAL_FIXTURE.matches['555555'], tier: 'potential' });
+
+    const statusOn = await getStatus(deps);
+    expect(statusOn.includePotentialMatches).toBe(true);
+    expect(statusOn.potentialIndexedCount).toBe(1);
   });
 
   it('serves fresh local cache without network requests', async () => {

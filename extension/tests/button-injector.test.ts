@@ -103,4 +103,19 @@ describe('injectGogButton', () => {
     expect(injectGogButton(document, match)).toBe(true);
     expect(document.querySelectorAll('[data-gof-gog-button]')).toHaveLength(1);
   });
+
+  it('renders distinct label and styling for potential matches', () => {
+    const match = {
+      gog_id: '999000',
+      url: 'https://www.gog.com/en/game/potential_match_game',
+      tier: 'potential' as const,
+    };
+
+    expect(injectGogButton(document, match)).toBe(true);
+    const btn = document.querySelector<HTMLAnchorElement>('[data-gof-gog-button]');
+    expect(btn?.classList.contains('gof-gog-btn--potential')).toBe(true);
+    expect(btn?.getAttribute('data-gof-match-tier')).toBe('potential');
+    expect(btn?.textContent).toContain('Possibly on GOG');
+    expect(btn?.rel).toBe('noopener noreferrer');
+  });
 });

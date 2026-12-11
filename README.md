@@ -34,8 +34,8 @@ make build-extension
 ## How It Works
 
 1. **Matching Pipeline (`pipeline/`)** — Matches GOG catalog entries to Steam App IDs using official public GOG & Steam APIs and a 5-verifier weighted confidence model.
-2. **Minimal Committed Lookup (`data/`)** — Commits only `data/steam_to_gog.json` (Steam App ID → GOG ID + HTTPS URL) alongside lightweight incremental tracking caches (`data/gog_catalog_cache.json`, `data/unmatched_gog.json`) and `data/manual_overrides.json`.
-3. **Cross-Browser Extension (`extension/`)** — Bundles `data/steam_to_gog.json` offline, refreshes optionally from GitHub (`24h` TTL or manual popup refresh), and performs instant local lookups on Steam store pages.
+2. **Minimal Committed Lookup (`data/`)** — Commits only `data/steam_to_gog.json` (primary Steam App ID → GOG ID + HTTPS URL) and `data/steam_to_gog_potential.json` (optional low-score matches rescued by the Decision 3.0 model) alongside lightweight incremental tracking caches (`data/gog_catalog_cache.json`, `data/unmatched_gog.json`) and `data/manual_overrides.json`.
+3. **Cross-Browser Extension (`extension/`)** — Bundles `data/steam_to_gog.json` (and optional `data/steam_to_gog_potential.json`) offline, refreshes optionally from GitHub (`24h` TTL or manual popup refresh), and performs instant local lookups on Steam store pages. Users can opt into potential matches via the popup toggle.
 
 See [docs/architecture.md](docs/architecture.md) for the full system overview.
 
@@ -53,7 +53,16 @@ For each GOG game, the pipeline gathers up to 5 candidate Steam apps (from a loc
 | **Metadata** | `0.15` | Developer/publisher fuzzy match + genre/tag overlap |
 | **Images** | `0.10` | Perceptual hashing (`phash` + `dhash`) of covers & screenshots (`available=False` if disabled/unavailable) |
 
-Weights are normalized over available verifiers. A match is accepted only when `title.score >= 0.55` and `combined_score >= 0.72`.
+Weights are normalized over available verifiers. A heuristic match is accepted when `title.score >= 0.55` and `combined_score >= 0.72`.
+
+### Optional Decision 3.0 Final Verifier (`--with-decision-model`)
+
+For higher precision, pass `--with-decision-model` (using `vllm-sr/d3-mini`, the 4B multimodal Decision 3.0 model via `transformers`) to route top-5 Steam candidates by overall score:
+- **`> 0.95` (heuristic match)**: Accepted immediately into `data/steam_to_gog.json` without invoking the model (`decision_verified=true`).
+- **`0.20 .. 0.95`**: Evaluated in a single `system_one` call across all up-to-5 Steam candidates (choosing at most one Steam App ID); confirmed matches go to `data/steam_to_gog.json`, rejections go to `data/unmatched_gog.json`.
+- **`< 0.20` (with `> 0` candidates)**: Double-checked by the model to verify no match was missed; if the model rescues a match here, it is written exclusively to `data/steam_to_gog_potential.json` (opt-in in the extension).
+
+Install the optional heavy ML dependencies with `make setup-decision-model`. Weekly `update --with-decision-model` (or `make pipeline-verify-pending`) skips entries already marked `decision_verified=true` and backfills older entries created without the model.
 
 > **Smoke test (bounded to 3 games, never crawls the full catalog):**
 > ```bash

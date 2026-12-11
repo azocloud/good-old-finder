@@ -102,9 +102,13 @@ class GogCatalogGameEntry(BaseModel):
     url: str
     first_seen_at: str
     last_seen_at: str
-    status: Literal["matched", "unmatched", "excluded"]
+    status: Literal["matched", "potential_match", "unmatched", "excluded"]
     steam_appid: int | None = None
     match_score: float | None = None
+    decision_verified: bool = False
+    decision_model: str | None = None
+    decision_verified_at: str | None = None
+    decision_confidence: float | None = None
 
 
 class GogCatalogCacheData(BaseModel):
@@ -191,6 +195,27 @@ class MatchDecision(BaseModel):
     gog_id: str
     steam_appid: int | None = None
     matched: bool
+    match_tier: Literal["none", "primary", "potential"] = "none"
     combined_score: float = Field(ge=0.0, le=1.0)
     verifier_scores: dict[str, VerifierScore] = Field(default_factory=dict)
+    decision_verified: bool = False
+    decision_model: str | None = None
+    decision_confidence: float | None = None
+    reason: str = ""
+
+
+class ScoredCandidate(BaseModel):
+    """Transient candidate paired with its heuristic MatchDecision."""
+
+    steam: SteamFullDetails
+    decision: MatchDecision
+
+
+class DecisionVerdict(BaseModel):
+    """Outcome returned by the multimodal decision model over top-K candidates."""
+
+    selected_appid: int | None = None
+    is_match: bool
+    confidence: float = Field(ge=0.0, le=1.0)
+    model_name: str
     reason: str = ""

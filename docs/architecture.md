@@ -19,6 +19,10 @@
 |         (Top-K = 5)                (Title, Desc, Date, Meta, Images)    |
 |                                          |                              |
 |                                          v                              |
+|                       Optional Decision 3.0 Verifier                    |
+|                       (>0.95 auto | 0.20-0.95 D3 | <0.20 potential)     |
+|                                          |                              |
+|                                          v                              |
 |                     Deterministic Override & Storage Layer              |
 |                     (Runtime forbidden-key guard + atomic write)        |
 +-------------------------------------------------------------------------+
@@ -26,10 +30,11 @@
           commits minimal JSON             v
       +-------------------------------------------------------------------+
       |  data/                                                            |
-      |  - steam_to_gog.json       (Extension lookup map: appid -> url)   |
-      |  - gog_catalog_cache.json  (Processed GOG IDs & match status)     |
-      |  - unmatched_gog.json      (Retry queue: 7d, 7d, 21d, 42d, 60d)   |
-      |  - manual_overrides.json   (Human force_match / force_exclude)    |
+      |  - steam_to_gog.json           (Primary lookup: appid -> url)     |
+      |  - steam_to_gog_potential.json (Opt-in AI-rescued low-score map)  |
+      |  - gog_catalog_cache.json      (Processed GOG IDs & verified flag)|
+      |  - unmatched_gog.json          (Retry queue: 7d, 7d, 21d, 42d,60d)|
+      |  - manual_overrides.json       (Human force_match / force_exclude)|
       +-------------------------------------------------------------------+
                                            |
          bundled at build + optional 24h   v
@@ -57,7 +62,7 @@
 
 1. **Static Lookup at Runtime (Zero Store Scraping in Browser)**
    - The browser extension never calls Steam or GOG APIs and never sends user browsing activity to any server.
-   - All matching happens ahead of time in the Python pipeline; the extension performs instant O(1) dictionary lookups against `data/steam_to_gog.json`.
+   - All matching happens ahead of time in the Python pipeline; the extension performs instant O(1) dictionary lookups against `data/steam_to_gog.json` (and optionally `data/steam_to_gog_potential.json` if enabled by the user).
 
 2. **Minimal-Cache / No-Redistribution Invariant**
    - Full third-party game details (descriptions, screenshots, pricing, reviews, tags, developers) are fetched transiently in memory for verification and immediately discarded.
