@@ -23,6 +23,7 @@ from good_old_finder.models import (
     MatchDecision,
     ScoredCandidate,
     SteamCandidate,
+    SteamFullDetails,
     SteamToGogData,
     UnmatchedGogData,
     utc_now_iso,
@@ -33,6 +34,7 @@ from good_old_finder.storage.cache_ops import (
     apply_manual_override_status,
     record_match_decision,
 )
+from good_old_finder.storage.match_log import MatchAuditLog
 from good_old_finder.storage.store import (
     DataStore,
     apply_overrides_and_build_outputs,
@@ -73,6 +75,7 @@ class PipelineOrchestrator:
         include_decision_images: bool = True,
         checkpoint_every: int = 1,
         reporter: ProgressReporter | None = None,
+        match_log: MatchAuditLog | None = None,
     ) -> None:
         if checkpoint_every < 1:
             raise ValueError("checkpoint_every must be >= 1")
@@ -86,6 +89,7 @@ class PipelineOrchestrator:
         self.include_decision_images = include_decision_images
         self.checkpoint_every = checkpoint_every
         self.reporter: ProgressReporter = reporter or NullProgressReporter()
+        self.match_log = match_log
 
     def _find_candidates(
         self, title: str, use_live_search: bool, top_k: int = 5
@@ -99,14 +103,14 @@ class PipelineOrchestrator:
                 candidates = self.steam.search_apps(normalized, limit=top_k)
         return candidates
 
-    def match_details(
+    def _match_details_with_trace(
         self,
         gog_details: GogFullDetails,
         excluded_steam: set[str] | None = None,
         use_live_search: bool = True,
         top_k: int = 5,
-    ) -> MatchDecision:
-        """Find candidates and resolve a single final MatchDecision for a GOG game."""
+    ) -> tuple[MatchDecision, str, list[ScoredCandidate], list[int], list[int]]:
+        """Find candidates, score them, and return final MatchDecision plus audit trace."""
         search_mode = (
             "Steam storesearch"
             if (use_live_search or self.local_index is None)
@@ -121,9 +125,12 @@ class PipelineOrchestrator:
         )
         excluded = excluded_steam or set()
         scored_candidates: list[ScoredCandidate] = []
+        excluded_candidates: list[int] = []
+        missing_details: list[int] = []
 
         for candidate in candidates:
             if str(candidate.appid) in excluded:
+                excluded_candidates.append(candidate.appid)
                 self.reporter.detail(f"Skipping excluded Steam AppID {candidate.appid}")
                 continue
             self.reporter.detail(
@@ -131,16 +138,62 @@ class PipelineOrchestrator:
             )
             steam_details = self.steam.fetch_app_details(candidate.appid)
             if steam_details is None:
+                missing_details.append(candidate.appid)
                 continue
             decision = self.scorer.score(gog_details, steam_details)
             scored_candidates.append(ScoredCandidate(steam=steam_details, decision=decision))
 
-        return resolve_match_decision(
+        final = resolve_match_decision(
             gog_details,
             scored_candidates,
             decision_verifier=self.decision_verifier,
             include_images=self.include_decision_images,
             verify_low_score=self.verify_low_score,
+        )
+        return final, search_mode, scored_candidates, excluded_candidates, missing_details
+
+    def match_details(
+        self,
+        gog_details: GogFullDetails,
+        excluded_steam: set[str] | None = None,
+        use_live_search: bool = True,
+        top_k: int = 5,
+    ) -> MatchDecision:
+        """Find candidates and resolve a single final MatchDecision for a GOG game."""
+        return self._match_details_with_trace(
+            gog_details,
+            excluded_steam=excluded_steam,
+            use_live_search=use_live_search,
+            top_k=top_k,
+        )[0]
+
+    def _log_outcome(
+        self,
+        run_type: str,
+        item: GogCatalogItem,
+        decision: MatchDecision,
+        t0: float,
+        *,
+        search_mode: str,
+        scored_candidates: list[ScoredCandidate] | None = None,
+        excluded_candidates: list[int] | None = None,
+        missing_details: list[int] | None = None,
+        manual_status: str | None = None,
+        next_check_at: str | None = None,
+    ) -> None:
+        if self.match_log is None:
+            return
+        self.match_log.record_match(
+            run_type,
+            item,
+            decision,
+            search_mode=search_mode,
+            scored_candidates=scored_candidates,
+            excluded_steam_candidates=excluded_candidates,
+            steam_details_missing=missing_details,
+            manual_status=manual_status,
+            next_check_at=next_check_at,
+            duration_ms=(time.monotonic() - t0) * 1000.0,
         )
 
     def _process_item(
@@ -153,41 +206,50 @@ class PipelineOrchestrator:
         use_live_search: bool,
         ref_now: datetime,
         summary: RunSummary,
+        run_type: str = "update",
     ) -> None:
+        t0 = time.monotonic()
         now_iso = utc_now_iso(ref_now)
-        manual_status = apply_manual_override_status(
-            item, cache, unmatched, overrides, now_iso
-        )
-        if manual_status == "excluded":
-            summary.excluded += 1
+        manual_status = apply_manual_override_status(item, cache, unmatched, overrides, now_iso)
+        if manual_status in {"excluded", "matched"}:
             summary.processed += 1
-            self.reporter.log_decision(
-                item,
-                MatchDecision(gog_id=item.gog_id, matched=False, combined_score=0.0),
-                manual_status="excluded",
-            )
-            return
-        if manual_status == "matched":
-            fm = overrides.force_match[item.gog_id]
-            summary.matched += 1
-            summary.processed += 1
-            self.reporter.log_decision(
-                item,
-                MatchDecision(
+            if manual_status == "excluded":
+                summary.excluded += 1
+                decision = MatchDecision(
+                    gog_id=item.gog_id,
+                    matched=False,
+                    combined_score=0.0,
+                    decision_band="manual_override",
+                    reason="manual exclude override",
+                )
+            else:
+                fm = overrides.force_match[item.gog_id]
+                summary.matched += 1
+                decision = MatchDecision(
                     gog_id=item.gog_id,
                     steam_appid=fm.steam_appid,
                     matched=True,
                     match_tier="primary",
                     combined_score=1.0,
-                ),
-                manual_status="matched",
+                    decision_band="manual_override",
+                    decision_model="manual_override",
+                    decision_verified=True,
+                    decision_confidence=1.0,
+                    reason=fm.reason or "manual match override",
+                )
+            self.reporter.log_decision(item, decision, manual_status=manual_status)
+            self._log_outcome(
+                run_type, item, decision, t0,
+                search_mode="manual_override", manual_status=manual_status,
             )
             return
 
         self.reporter.detail(f"Fetching GOG product details for {item.gog_id} ({item.title})")
         details = self.gog.fetch_product_details(item.gog_id, catalog_item=item)
-        decision = self.match_details(
-            details, excluded_steam=excluded_steam, use_live_search=use_live_search
+        decision, search_mode, scored, excluded_cands, missing_details = (
+            self._match_details_with_trace(
+                details, excluded_steam=excluded_steam, use_live_search=use_live_search
+            )
         )
         record_match_decision(item, decision, cache, unmatched, ref_now)
         summary.processed += 1
@@ -198,10 +260,12 @@ class PipelineOrchestrator:
         else:
             summary.unmatched += 1
         unmatched_entry = unmatched.entries.get(item.gog_id)
-        self.reporter.log_decision(
-            item,
-            decision,
-            next_check_at=(unmatched_entry.next_check_at if unmatched_entry else None),
+        next_check_at = unmatched_entry.next_check_at if unmatched_entry else None
+        self.reporter.log_decision(item, decision, next_check_at=next_check_at)
+        self._log_outcome(
+            run_type, item, decision, t0, search_mode=search_mode,
+            scored_candidates=scored, excluded_candidates=excluded_cands,
+            missing_details=missing_details, next_check_at=next_check_at,
         )
 
     def _status_line(self, summary: RunSummary, current_title: str = "") -> str:
@@ -339,25 +403,13 @@ class PipelineOrchestrator:
                             continue
                         bar.set_status(self._status_line(summary, item.title))
                         self._process_item(
-                            item,
-                            cache,
-                            unmatched,
-                            overrides,
-                            excluded_steam,
-                            False,
-                            ref_now,
-                            summary,
+                            item, cache, unmatched, overrides, excluded_steam,
+                            False, ref_now, summary, run_type="seed",
                         )
                         bar.advance(1, status=self._status_line(summary, item.title))
-                        games_since_save += 1
                         games_since_save = self._maybe_checkpoint(
-                            games_since_save,
-                            effective_checkpoint_every,
-                            cache,
-                            unmatched,
-                            overrides,
-                            ref_now,
-                            summary,
+                            games_since_save + 1, effective_checkpoint_every,
+                            cache, unmatched, overrides, ref_now, summary,
                         )
 
                     if skipped_on_page:
@@ -425,6 +477,7 @@ class PipelineOrchestrator:
         *,
         checkpoint_every: int = 1,
         games_since_save: int = 0,
+        run_type: str = "update",
     ) -> tuple[int, bool]:
         if self.decision_verifier is None:
             return games_since_save, False
@@ -457,14 +510,8 @@ class PipelineOrchestrator:
                 before = summary.processed
                 bar.set_status(self._status_line(summary, stub.title))
                 self._process_item(
-                    stub,
-                    cache,
-                    unmatched,
-                    overrides,
-                    excluded_steam,
-                    use_live_search,
-                    ref_now,
-                    summary,
+                    stub, cache, unmatched, overrides, excluded_steam,
+                    use_live_search, ref_now, summary, run_type=run_type,
                 )
                 if (
                     summary.processed > before
@@ -573,25 +620,13 @@ class PipelineOrchestrator:
                             processed_ids.add(item.gog_id)
                             bar.set_status(self._status_line(summary, item.title))
                             self._process_item(
-                                item,
-                                cache,
-                                unmatched,
-                                overrides,
-                                excluded_steam,
-                                True,
-                                ref_now,
-                                summary,
+                                item, cache, unmatched, overrides, excluded_steam,
+                                True, ref_now, summary, run_type="update",
                             )
                             bar.advance(1, status=self._status_line(summary, item.title))
-                            games_since_save += 1
                             games_since_save = self._maybe_checkpoint(
-                                games_since_save,
-                                effective_checkpoint_every,
-                                cache,
-                                unmatched,
-                                overrides,
-                                ref_now,
-                                summary,
+                                games_since_save + 1, effective_checkpoint_every,
+                                cache, unmatched, overrides, ref_now, summary,
                             )
 
                         if hit_limit:
@@ -672,14 +707,8 @@ class PipelineOrchestrator:
                         processed_ids.add(gog_id)
                         retry_bar.set_status(self._status_line(summary, stub.title))
                         self._process_item(
-                            stub,
-                            cache,
-                            unmatched,
-                            overrides,
-                            excluded_steam,
-                            True,
-                            ref_now,
-                            summary,
+                            stub, cache, unmatched, overrides, excluded_steam,
+                            True, ref_now, summary, run_type="update",
                         )
                         if (
                             summary.processed > before_processed
@@ -689,15 +718,9 @@ class PipelineOrchestrator:
                             summary.retried += 1
                         if summary.processed > before_processed:
                             retry_bar.advance(1, status=self._status_line(summary, stub.title))
-                            games_since_save += 1
                             games_since_save = self._maybe_checkpoint(
-                                games_since_save,
-                                effective_checkpoint_every,
-                                cache,
-                                unmatched,
-                                overrides,
-                                ref_now,
-                                summary,
+                                games_since_save + 1, effective_checkpoint_every,
+                                cache, unmatched, overrides, ref_now, summary,
                             )
 
             if not hit_limit:
@@ -713,6 +736,7 @@ class PipelineOrchestrator:
                     summary=summary,
                     checkpoint_every=effective_checkpoint_every,
                     games_since_save=games_since_save,
+                    run_type="update",
                 )
                 hit_limit = hit_limit or backfill_hit_limit
 
@@ -756,6 +780,7 @@ class PipelineOrchestrator:
                 ref_now=ref_now,
                 summary=summary,
                 checkpoint_every=effective_checkpoint_every,
+                run_type="verify-pending",
             )
         except KeyboardInterrupt:
             summary.interrupted = True
@@ -809,13 +834,23 @@ class PipelineOrchestrator:
         self, gog_id: str, dataset_path: Path | None = None
     ) -> tuple[GogFullDetails, MatchDecision]:
         """Run matching for a single GOG product ID without writing cache files."""
+        t0 = time.monotonic()
         if dataset_path is not None:
             self.reporter.info(f"Loading local Steam dataset from {dataset_path}...")
             self.local_index = LocalSteamIndex.from_file(dataset_path)
             self.reporter.info(f"Indexed {len(self.local_index):,} Steam titles")
         self.reporter.info(f"Fetching GOG product details for {gog_id}...")
         details = self.gog.fetch_product_details(gog_id)
-        decision = self.match_details(details, use_live_search=(self.local_index is None))
+        decision, search_mode, scored, excluded_cands, missing_details = (
+            self._match_details_with_trace(details, use_live_search=(self.local_index is None))
+        )
+        if self.match_log is not None:
+            item = GogCatalogItem(gog_id=details.gog_id, title=details.title, url=details.url)
+            self._log_outcome(
+                "match-one", item, decision, t0, search_mode=search_mode,
+                scored_candidates=scored, excluded_candidates=excluded_cands,
+                missing_details=missing_details,
+            )
         return details, decision
 
     def demo(
@@ -834,28 +869,29 @@ class PipelineOrchestrator:
         overrides = ManualOverridesData()
         summary = RunSummary()
 
+        demo_rows: list[tuple[GogFullDetails, list[SteamFullDetails], list[int]]] = []
         if offline:
             self.reporter.info(f"Running offline demo with up to {limit} fixture game(s)...")
-            pairs = offline_demo_samples()[:limit]
+            demo_rows = [(d, sl, []) for d, sl in offline_demo_samples()[:limit]]
         else:
             self.reporter.info(
                 f"Running live demo (limit={limit}); fetching GOG catalog page 1..."
             )
             items, _ = self.gog.fetch_catalog_page(page=1, limit=max(limit, 3))
-            pairs = []
             for item in items[:limit]:
                 self.reporter.detail(f"Fetching live details/candidates for {item.title}...")
                 details = self.gog.fetch_product_details(item.gog_id, catalog_item=item)
                 cands = self._find_candidates(details.title, use_live_search=True)
-                steam_list = [
-                    sd
-                    for c in cands
-                    if (sd := self.steam.fetch_app_details(c.appid)) is not None
-                ]
-                pairs.append((details, steam_list))
+                steam_list: list[SteamFullDetails] = []
+                missing_cands: list[int] = []
+                for c in cands:
+                    sd = self.steam.fetch_app_details(c.appid)
+                    (missing_cands.append(c.appid) if sd is None else steam_list.append(sd))
+                demo_rows.append((details, steam_list, missing_cands))
 
-        with self.reporter.phase("Demo matching", total=len(pairs)) as bar:
-            for gog_details, steam_list in pairs:
+        with self.reporter.phase("Demo matching", total=len(demo_rows)) as bar:
+            for gog_details, steam_list, missing_cands in demo_rows:
+                t_item = time.monotonic()
                 bar.set_status(self._status_line(summary, gog_details.title))
                 scored = [
                     ScoredCandidate(steam=sd, decision=self.scorer.score(gog_details, sd))
@@ -880,10 +916,13 @@ class PipelineOrchestrator:
                 else:
                     summary.unmatched += 1
                 unmatched_entry = unmatched.entries.get(item.gog_id)
-                self.reporter.log_decision(
-                    item,
-                    best,
-                    next_check_at=(unmatched_entry.next_check_at if unmatched_entry else None),
+                next_check_at = unmatched_entry.next_check_at if unmatched_entry else None
+                self.reporter.log_decision(item, best, next_check_at=next_check_at)
+                self._log_outcome(
+                    "demo", item, best, t_item,
+                    search_mode="offline fixtures" if offline else "Steam storesearch",
+                    scored_candidates=scored, missing_details=missing_cands,
+                    next_check_at=next_check_at,
                 )
                 bar.advance(1, status=self._status_line(summary, gog_details.title))
 

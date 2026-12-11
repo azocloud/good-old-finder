@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import signal
 import threading
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from pathlib import Path
 from types import FrameType
 from typing import Annotated, NoReturn
@@ -26,6 +27,11 @@ from good_old_finder.models import SteamToGogData
 from good_old_finder.orchestrator import PipelineOrchestrator
 from good_old_finder.progress import ProgressReporter, RichProgressReporter
 from good_old_finder.rate_limiter import PoliteHttpClient
+from good_old_finder.storage.match_log import (
+    DEFAULT_MATCH_LOG_FILENAME,
+    MatchAuditLog,
+    format_audit_entry,
+)
 from good_old_finder.storage.store import DataStore, load_json_model
 
 app = typer.Typer(
@@ -89,6 +95,21 @@ def _make_http(reporter: ProgressReporter) -> PoliteHttpClient:
     return PoliteHttpClient(on_retry=_on_retry)
 
 
+def _open_match_log(
+    log_path: Path | None, reporter: ProgressReporter
+) -> AbstractContextManager[MatchAuditLog | None]:
+    if log_path is None:
+        return nullcontext(None)
+    reporter.info(f"Detailed match audit log: {log_path}")
+    return MatchAuditLog(log_path)
+
+
+def _resolve_log_path(log_file: Path | None, no_log_file: bool, default_dir: Path) -> Path | None:
+    if no_log_file:
+        return None
+    return log_file or (default_dir / DEFAULT_MATCH_LOG_FILENAME)
+
+
 def _build_orchestrator(
     data_dir: Path,
     no_images: bool,
@@ -102,6 +123,7 @@ def _build_orchestrator(
     decision_device: str | None = None,
     checkpoint_every: int = 1,
     reporter: ProgressReporter | None = None,
+    match_log: MatchAuditLog | None = None,
 ) -> PipelineOrchestrator:
     decision_verifier = (
         D3DecisionVerifier(
@@ -124,6 +146,7 @@ def _build_orchestrator(
         include_decision_images=not no_images,
         checkpoint_every=checkpoint_every,
         reporter=reporter,
+        match_log=match_log,
     )
 
 
@@ -204,11 +227,23 @@ def seed(
         bool,
         typer.Option("--quiet", "-q", help="Suppress progress bar and intermediate logs."),
     ] = False,
+    log_file: Annotated[
+        Path | None,
+        typer.Option("--log-file", help="Audit log path (default: <data_dir>/match_log.sqlite3)."),
+    ] = None,
+    no_log_file: Annotated[
+        bool, typer.Option("--no-log-file", help="Disable local SQLite match audit logging.")
+    ] = False,
 ) -> None:
     """Initial seed matching GOG catalog games against a local Steam title index."""
     reporter = _make_reporter(verbose=verbose, quiet=quiet)
+    resolved_log = _resolve_log_path(log_file, no_log_file, data_dir)
     try:
-        with _sigterm_as_keyboard_interrupt(), _make_http(reporter) as http:
+        with (
+            _sigterm_as_keyboard_interrupt(),
+            _make_http(reporter) as http,
+            _open_match_log(resolved_log, reporter) as match_log,
+        ):
             orch = _build_orchestrator(
                 data_dir=data_dir,
                 no_images=no_images,
@@ -221,6 +256,7 @@ def seed(
                 decision_device=decision_device,
                 checkpoint_every=checkpoint_every,
                 reporter=reporter,
+                match_log=match_log,
             )
             summary = orch.seed(
                 dataset_path=dataset,
@@ -311,11 +347,23 @@ def update(
         bool,
         typer.Option("--quiet", "-q", help="Suppress progress bar and intermediate logs."),
     ] = False,
+    log_file: Annotated[
+        Path | None,
+        typer.Option("--log-file", help="Audit log path (default: <data_dir>/match_log.sqlite3)."),
+    ] = None,
+    no_log_file: Annotated[
+        bool, typer.Option("--no-log-file", help="Disable local SQLite match audit logging.")
+    ] = False,
 ) -> None:
     """Weekly incremental update: match new GOG IDs, due retries, and unverified entries."""
     reporter = _make_reporter(verbose=verbose, quiet=quiet)
+    resolved_log = _resolve_log_path(log_file, no_log_file, data_dir)
     try:
-        with _sigterm_as_keyboard_interrupt(), _make_http(reporter) as http:
+        with (
+            _sigterm_as_keyboard_interrupt(),
+            _make_http(reporter) as http,
+            _open_match_log(resolved_log, reporter) as match_log,
+        ):
             orch = _build_orchestrator(
                 data_dir=data_dir,
                 no_images=no_images,
@@ -328,6 +376,7 @@ def update(
                 decision_device=decision_device,
                 checkpoint_every=checkpoint_every,
                 reporter=reporter,
+                match_log=match_log,
             )
             summary = orch.update(
                 max_pages=max_pages,
@@ -401,11 +450,23 @@ def verify_pending_cmd(
         bool,
         typer.Option("--quiet", "-q", help="Suppress progress bar and intermediate logs."),
     ] = False,
+    log_file: Annotated[
+        Path | None,
+        typer.Option("--log-file", help="Audit log path (default: <data_dir>/match_log.sqlite3)."),
+    ] = None,
+    no_log_file: Annotated[
+        bool, typer.Option("--no-log-file", help="Disable local SQLite match audit logging.")
+    ] = False,
 ) -> None:
     """Verify cached games previously added without the decision model."""
     reporter = _make_reporter(verbose=verbose, quiet=quiet)
+    resolved_log = _resolve_log_path(log_file, no_log_file, data_dir)
     try:
-        with _sigterm_as_keyboard_interrupt(), _make_http(reporter) as http:
+        with (
+            _sigterm_as_keyboard_interrupt(),
+            _make_http(reporter) as http,
+            _open_match_log(resolved_log, reporter) as match_log,
+        ):
             orch = _build_orchestrator(
                 data_dir=data_dir,
                 no_images=no_images,
@@ -418,6 +479,7 @@ def verify_pending_cmd(
                 decision_device=decision_device,
                 checkpoint_every=checkpoint_every,
                 reporter=reporter,
+                match_log=match_log,
             )
             summary = orch.verify_pending(limit=limit, checkpoint_every=checkpoint_every)
     except KeyboardInterrupt:
@@ -549,10 +611,18 @@ def demo(
         bool,
         typer.Option("--quiet", "-q", help="Suppress progress bar and intermediate logs."),
     ] = False,
+    log_file: Annotated[
+        Path | None,
+        typer.Option("--log-file", help="Log path (default: <output_dir>/match_log.sqlite3)."),
+    ] = None,
+    no_log_file: Annotated[
+        bool, typer.Option("--no-log-file", help="Disable local SQLite match audit logging.")
+    ] = False,
 ) -> None:
     """Run a small bounded matching demo (never runs a full catalog crawl)."""
     reporter = _make_reporter(verbose=verbose, quiet=quiet)
-    with _make_http(reporter) as http:
+    resolved_log = _resolve_log_path(log_file, no_log_file, output_dir)
+    with _make_http(reporter) as http, _open_match_log(resolved_log, reporter) as match_log:
         orch = _build_orchestrator(
             data_dir=output_dir,
             no_images=no_images,
@@ -564,6 +634,7 @@ def demo(
             use_gpu=use_gpu,
             decision_device=decision_device,
             reporter=reporter,
+            match_log=match_log,
         )
         summary = orch.demo(limit=limit, output_dir=output_dir, offline=offline)
     typer.echo(
@@ -628,10 +699,18 @@ def match_one_cmd(
         bool,
         typer.Option("--quiet", "-q", help="Suppress intermediate logs."),
     ] = False,
+    log_file: Annotated[
+        Path | None,
+        typer.Option("--log-file", help="SQLite audit log path (default: data/match_log.sqlite3)."),
+    ] = None,
+    no_log_file: Annotated[
+        bool, typer.Option("--no-log-file", help="Disable local SQLite match audit logging.")
+    ] = False,
 ) -> None:
     """Match a single GOG product ID against Steam and print verifier breakdown."""
     reporter = _make_reporter(verbose=verbose, quiet=quiet)
-    with _make_http(reporter) as http:
+    resolved_log = _resolve_log_path(log_file, no_log_file, Path("data"))
+    with _make_http(reporter) as http, _open_match_log(resolved_log, reporter) as match_log:
         orch = _build_orchestrator(
             data_dir=Path("data"),
             no_images=no_images,
@@ -643,6 +722,7 @@ def match_one_cmd(
             use_gpu=use_gpu,
             decision_device=decision_device,
             reporter=reporter,
+            match_log=match_log,
         )
         details, decision = orch.match_one(gog_id=gog_id, dataset_path=dataset)
     typer.echo(
@@ -658,6 +738,61 @@ def match_one_cmd(
         typer.echo(
             f"  - {name}: score={vscore.score:.4f} available={vscore.available} ({vscore.details})"
         )
+
+
+@app.command("inspect-log")
+def inspect_log_cmd(
+    gog_id: Annotated[str | None, typer.Argument(help="GOG product ID to inspect.")] = None,
+    steam_appid: Annotated[
+        int | None, typer.Option("--steam-appid", help="Filter by matched Steam App ID.")
+    ] = None,
+    placement: Annotated[
+        str | None,
+        typer.Option(
+            "--placement",
+            help=(
+                "Filter by placement "
+                "(steam_to_gog, steam_to_gog_potential, unmatched_gog, excluded)."
+            ),
+        ),
+    ] = None,
+    run_type: Annotated[
+        str | None,
+        typer.Option(
+            "--run-type",
+            help="Filter by run type (seed, update, verify-pending, demo, match-one).",
+        ),
+    ] = None,
+    log_file: Annotated[
+        Path, typer.Option("--log-file", help="Path to SQLite match audit log.")
+    ] = Path("data") / DEFAULT_MATCH_LOG_FILENAME,
+    limit: Annotated[
+        int, typer.Option("--limit", help="Maximum entries to return.")
+    ] = 10,
+    json_output: Annotated[
+        bool,
+        typer.Option("--json/--pretty", help="Emit raw JSON instead of formatted summary."),
+    ] = False,
+) -> None:
+    """Query the local SQLite match audit log for per-game matching diagnostics."""
+    if not log_file.exists():
+        typer.echo(f"Match audit log not found: {log_file}")
+        raise typer.Exit(code=1)
+    with MatchAuditLog(log_file) as log:
+        entries = log.query_entries(
+            gog_id=gog_id,
+            steam_appid=steam_appid,
+            placement=placement,
+            run_type=run_type,
+            limit=limit,
+        )
+    if json_output:
+        typer.echo(json.dumps(entries, indent=2, ensure_ascii=False))
+        return
+    if not entries:
+        typer.echo("No matching log entries found.")
+        return
+    typer.echo("\n\n".join(format_audit_entry(entry) for entry in entries))
 
 
 @app.command("gpu-info")
