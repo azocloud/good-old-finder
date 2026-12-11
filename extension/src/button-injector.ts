@@ -8,6 +8,7 @@ const PURCHASE_SELECTORS = [
 ] as const;
 
 const BUTTON_MARKER_ATTR = 'data-gof-gog-button';
+const WRAPPER_MARKER_ATTR = 'data-gof-gog-wrapper';
 
 export function findPurchaseContainer(doc: Document): Element | null {
   for (const selector of PURCHASE_SELECTORS) {
@@ -78,6 +79,16 @@ export function injectGogButton(doc: Document, match: GogMatch | null | undefine
   link.appendChild(createExternalIconSvg(doc));
   link.appendChild(srNote);
 
-  container.appendChild(link);
+  const wrapper = doc.createElement('div');
+  wrapper.className = 'gof-gog-action-bg';
+  wrapper.setAttribute(WRAPPER_MARKER_ATTR, 'true');
+  wrapper.appendChild(link);
+
+  const existingActionBg = container.querySelector(':scope > .game_purchase_action_bg');
+  if (existingActionBg) {
+    container.insertBefore(wrapper, existingActionBg);
+  } else {
+    container.appendChild(wrapper);
+  }
   return true;
 }
