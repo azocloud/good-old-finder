@@ -79,6 +79,8 @@ To avoid wasteful re-crawling and ensure long runs survive interruptions without
 - **Exact Page Cursor (`sync_state`):** `data/gog_catalog_cache.json` persists `sync_state` (`last_completed_seed_at`, `last_completed_update_at`, and `in_progress_run` containing `run_type`, `started_at`, `catalog_page`, `catalog_done`). See [data-contracts.md](./data-contracts.md).
 - **`--resume` (Default) vs. `--fresh`:** By default (`--resume`), `seed` and `update` resume directly at `in_progress_run.catalog_page` (never re-fetching pages `1 .. catalog_page - 1`) and skip already-completed GOG IDs. Pass `--fresh` to discard `in_progress_run` and start from page `1`. `in_progress_run` is cleared (`null`) only when a full run finishes cleanly without interruption or `limit`/`max_pages` truncation. `verify-pending` automatically skips entries with `decision_verified=true` when re-run.
 
+For a complete step-by-step runbook covering initial seeding (`data/all.parquet`), weekly updates (with and without GPU), and crash/stop recovery, see [operations-guide.md](./operations-guide.md).
+
 ---
 
 ## 3. Manual Overrides

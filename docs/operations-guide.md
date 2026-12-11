@@ -1,0 +1,292 @@
+# Operations Guide: Initial Seed, Weekly Updates & Crash Recovery
+
+This step-by-step runbook covers running the **initial catalog seed** (using a manually downloaded `data/all.parquet`), running **weekly incremental updates**, and **recovering safely after a crash or interruption** — both **without** and **with** the Decision 3.0 (`vllm-sr/d3-mini`) model on GPU.
+
+---
+
+## 0. Prerequisites & One-Time Setup
+
+Run all commands from the repository root unless noted otherwise (`cd pipeline && ...`).
+
+### 0.1 Install Pipeline & Extension Dependencies
+
+```bash
+make setup
+```
+
+### 0.2 Optional: Install Decision 3.0 GPU Dependencies
+
+- **AMD ROCm GPU (e.g., Radeon RX 9070 XT / ROCm 7.2):**
+  ```bash
+  make setup-decision-model-rocm
+  # Optional override for a different ROCm PyTorch wheel index:
+  # make setup-decision-model-rocm ROCM_INDEX_URL=https://download.pytorch.org/whl/rocm7.1
+  ```
+- **NVIDIA CUDA GPU:**
+  ```bash
+  make setup-decision-model
+  ```
+
+### 0.3 Verify GPU Detection (Zero Model Downloads)
+
+```bash
+make pipeline-gpu-info
+# Direct CLI equivalent:
+# cd pipeline && uv run gof-pipeline gpu-info
+```
+
+Confirm `"gpu_available": true` and your GPU name under `"devices"` (e.g., `backend: rocm` or `cuda`) before running `--use-gpu`.
+
+### 0.4 Place & Verify `data/all.parquet` (Initial Seed Only)
+
+1. Download `parquet/all.parquet` manually from [`kolioaris/steam-games`](https://huggingface.co/datasets/kolioaris/steam-games) (licensed **CC-BY-NC-4.0**).
+2. Save it at `data/all.parquet`.
+3. Verify Git ignores it (`.gitignore` excludes `*.parquet` so it is never committed):
+   ```bash
+   ls -lh data/all.parquet
+   git check-ignore -v data/all.parquet
+   ```
+   Expected `git check-ignore` output includes `.gitignore:24:*.parquet	data/all.parquet`.
+
+> [!WARNING]
+> Never force-add or commit `data/all.parquet` (or any `*.parquet` / `*.csv` file). Only the minimal `data/*.json` files are tracked in Git.
+
+---
+
+## 1. Initial Seed (Using `data/all.parquet`)
+
+`seed` scans the full GOG game catalog, searches `data/all.parquet` locally by **title only** (`appid` + `name`) for the top 5 Steam candidates, fetches full metadata **transiently in memory** from official GOG & Steam APIs, scores each candidate, and checkpoints progress atomically after every finished game (`--checkpoint-every 1` by default).
+
+### Step 1.1: Optional Quick Sanity Run (5 Games)
+
+Before starting a multi-hour full crawl, verify API connectivity on a small bounded slice:
+
+```bash
+# Without decision model:
+cd pipeline && uv run gof-pipeline seed --dataset ../data/all.parquet --data-dir ../data --limit 5
+
+# Or with decision model on GPU:
+cd pipeline && uv run gof-pipeline seed --dataset ../data/all.parquet --data-dir ../data --with-decision-model --use-gpu --limit 5
+```
+
+### Step 1.2: Run the Full Initial Seed
+
+Pick **one** of the two modes below:
+
+#### Option A — Initial Seed WITHOUT Decision Model (Heuristics Only, Fastest)
+
+```bash
+# Via Makefile (DATASET defaults to data/all.parquet):
+make pipeline-seed DATASET=data/all.parquet
+
+# Or direct CLI:
+cd pipeline && uv run gof-pipeline seed --dataset ../data/all.parquet --data-dir ../data
+```
+
+#### Option B — Initial Seed WITH Decision Model on GPU (`vllm-sr/d3-mini`)
+
+Uses heuristic scoring + `vllm-sr/d3-mini` on GPU for uncertain matches (`0.20 .. 0.95`) and low-score rescue verification (`< 0.20` -> `data/steam_to_gog_potential.json`), while auto-accepting `> 0.95` matches without calling the model:
+
+```bash
+# Via Makefile (uses --with-decision-model --use-gpu):
+make pipeline-seed-decision-gpu DATASET=data/all.parquet
+
+# Or direct CLI:
+cd pipeline && uv run gof-pipeline seed --dataset ../data/all.parquet --data-dir ../data --with-decision-model --use-gpu
+```
+
+If you have multiple GPUs or want to target AMD ROCm / a specific device explicitly:
+
+```bash
+cd pipeline && uv run gof-pipeline seed \
+  --dataset ../data/all.parquet \
+  --data-dir ../data \
+  --with-decision-model \
+  --use-gpu \
+  --decision-device rocm:0
+```
+
+> [!TIP]
+> If you do **not** want the decision model to double-check `< 0.20` candidates into `data/steam_to_gog_potential.json`, add `--no-verify-low-score`.
+
+### Step 1.3: Post-Seed Overrides, Extension Rebuild & Commit
+
+1. Apply any corrections in `data/manual_overrides.json` (zero API requests):
+   ```bash
+   make pipeline-overrides
+   ```
+2. Rebuild Chrome and Firefox extension bundles with the updated `data/steam_to_gog*.json` and `licenses.json`:
+   ```bash
+   make build-extension
+   ```
+3. Run tests & verify `data/all.parquet` is not tracked:
+   ```bash
+   make test
+   git status
+   ```
+4. Commit only the generated minimal JSON artifacts:
+   ```bash
+   git add data/steam_to_gog.json data/steam_to_gog_potential.json data/gog_catalog_cache.json data/unmatched_gog.json data/manual_overrides.json
+   git commit -m "chore(data): update initial seed matches"
+   ```
+
+---
+
+## 2. Crash / Stop Recovery During Initial Seed
+
+### What Happens Automatically on `Ctrl+C`, `SIGTERM`, or Crash
+
+- Every finished game is written atomically to `data/gog_catalog_cache.json`, `data/unmatched_gog.json`, `data/steam_to_gog.json`, and `data/steam_to_gog_potential.json` immediately after completion (`--checkpoint-every 1`).
+- `data/gog_catalog_cache.json` persists `sync_state.in_progress_run` with:
+  - `run_type`: `"seed"`
+  - `started_at`: UTC timestamp of the run
+  - `catalog_page`: next/current GOG catalog page cursor
+  - `catalog_done`: `false` until the last catalog page completes
+- Pressing `Ctrl+C` (`SIGINT`) or sending `SIGTERM` flushes the latest completed game + `sync_state` atomically and exits with code **`130`**. Only the single in-flight game at the instant of termination is discarded.
+
+### Step-by-Step Seed Recovery
+
+1. **(Optional) Inspect the saved checkpoint cursor:**
+   ```bash
+   python3 -c "import json; print(json.dumps(json.load(open('data/gog_catalog_cache.json')).get('sync_state'), indent=2))"
+   ```
+   You will see `"in_progress_run": { "run_type": "seed", "catalog_page": <N>, ... }`.
+
+2. **Resume from the exact interrupted page** (re-run the same command — `--resume` is enabled by default):
+   ```bash
+   # If seeding WITHOUT the decision model:
+   cd pipeline && uv run gof-pipeline seed --dataset ../data/all.parquet --data-dir ../data
+
+   # If seeding WITH the decision model on GPU:
+   cd pipeline && uv run gof-pipeline seed --dataset ../data/all.parquet --data-dir ../data --with-decision-model --use-gpu
+   ```
+   Pages `1 .. N-1` are **not** re-fetched, already-cached `gog_id`s on page `N` are skipped immediately, and `in_progress_run` resets to `null` once the final page completes cleanly.
+
+3. **If you seeded without the decision model earlier and want to verify unverified games on GPU afterward:**
+   ```bash
+   make pipeline-verify-pending-gpu
+   # Direct CLI:
+   # cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data --use-gpu
+   ```
+   Entries already marked `decision_verified: true` (including `> 0.95` auto-accepts and manual overrides) are skipped automatically.
+
+4. **Force a full rescan from page 1 (rarely needed):**
+   Pass `--fresh` to discard `in_progress_run.catalog_page` and scan from page `1` (already-cached `gog_id`s are still skipped):
+   ```bash
+   cd pipeline && uv run gof-pipeline seed --dataset ../data/all.parquet --data-dir ../data --fresh
+   ```
+
+---
+
+## 3. Weekly Updates (Incremental, No Dataset Required)
+
+Weekly `update` does **not** use `data/all.parquet` (which becomes stale over time). Instead it:
+1. Scans the GOG catalog newest-first (`desc:releaseDate`) and **stops automatically once it sees `3` consecutive prior-known GOG games** from earlier runs (`known_streak_stop=3`, or a zero-new page) — never re-downloading the full GOG catalog.
+2. Uses the live Steam Store Search API (`storesearch`) + App Details API (`appdetails`) for newly added GOG games and due retries in `data/unmatched_gog.json` (`7d -> 7d -> 21d -> 42d -> 60d` backoff).
+3. When `--with-decision-model` is passed, also backfills any cached entries with `decision_verified: false`, while skipping entries already verified in prior weeks.
+
+### Step 3.1: Run the Weekly Update
+
+Pick **one** of the two modes below:
+
+#### Option A — Weekly Update WITHOUT Decision Model
+
+```bash
+# Via Makefile:
+make pipeline-update
+
+# Or direct CLI:
+cd pipeline && uv run gof-pipeline update --data-dir ../data
+```
+
+#### Option B — Weekly Update WITH Decision Model on GPU (`vllm-sr/d3-mini`)
+
+```bash
+# Via Makefile (uses --with-decision-model --use-gpu):
+make pipeline-update-decision-gpu
+
+# Or direct CLI:
+cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model --use-gpu
+```
+
+With an explicit device (e.g., AMD ROCm GPU index `0`):
+
+```bash
+cd pipeline && uv run gof-pipeline update \
+  --data-dir ../data \
+  --with-decision-model \
+  --use-gpu \
+  --decision-device rocm:0
+```
+
+#### Optional: Standalone GPU Backfill (`verify-pending`)
+
+If a previous week ran without `--with-decision-model` and you want to verify only those pending entries on GPU without scanning the GOG catalog:
+
+```bash
+make pipeline-verify-pending-gpu
+# Direct CLI:
+# cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data --use-gpu
+```
+
+### Step 3.2: Post-Update Overrides, Extension Rebuild & Commit
+
+1. If you edited `data/manual_overrides.json`, regenerate outputs deterministically:
+   ```bash
+   make pipeline-overrides
+   ```
+2. Rebuild Chrome & Firefox extension bundles:
+   ```bash
+   make build-extension
+   ```
+3. Verify tests & commit updated `data/*.json`:
+   ```bash
+   make test
+   git status
+   git add data/steam_to_gog.json data/steam_to_gog_potential.json data/gog_catalog_cache.json data/unmatched_gog.json data/manual_overrides.json
+   git commit -m "chore(data): weekly GOG-to-Steam index update"
+   ```
+
+---
+
+## 4. Crash / Stop Recovery During Weekly Updates
+
+### How Interrupted `update` & `verify-pending` Resume Safely
+
+- Progress is checkpointed atomically after every finished game across all three phases of `update`:
+  1. New GOG catalog pages (`catalog_page` cursor + `catalog_done` flag)
+  2. Due `unmatched_gog.json` retries
+  3. `--with-decision-model` backfill of `decision_verified: false` entries
+- Games processed earlier in the **same** interrupted `update` run have `first_seen_at >= in_progress_run.started_at`, so resuming does **not** falsely trigger the 3-known watermark early-stop — it skips already-finished games from this run, finishes the remaining new pages until it hits games from **earlier** runs, and then proceeds to due retries and decision backfill.
+- If the catalog scan already finished before the crash (`"catalog_done": true`), resuming skips GOG catalog downloads completely and jumps straight to remaining due retries and decision backfill.
+
+### Step-by-Step Weekly Update Recovery
+
+1. **(Optional) Inspect `sync_state`:**
+   ```bash
+   python3 -c "import json; print(json.dumps(json.load(open('data/gog_catalog_cache.json')).get('sync_state'), indent=2))"
+   ```
+
+2. **Resume the interrupted `update`** (re-run the exact same command; `--resume` is the default):
+   ```bash
+   # Without decision model:
+   cd pipeline && uv run gof-pipeline update --data-dir ../data
+
+   # With decision model on GPU:
+   cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model --use-gpu
+   ```
+
+3. **If you interrupted `verify-pending`:**
+   Simply re-run it — every completed game already has `decision_verified: true` in `data/gog_catalog_cache.json` and is skipped automatically:
+   ```bash
+   cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data --use-gpu
+   ```
+
+4. **Mixed-mode recovery tip:**
+   If you started an `update` *without* `--with-decision-model`, stopped it partway, and resume with `--with-decision-model --use-gpu`, the resumed run continues from `catalog_page` and also backfills the unverified games from the first part of the run.
+
+5. **Force a fresh update scan from page 1 (`--fresh`):**
+   Only needed if you want to discard `in_progress_run` and restart catalog scanning from page `1` (the 3-known watermark still prevents a full catalog crawl):
+   ```bash
+   cd pipeline && uv run gof-pipeline update --data-dir ../data --fresh
+   ```
