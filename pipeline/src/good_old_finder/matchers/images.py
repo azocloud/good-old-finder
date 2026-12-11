@@ -44,7 +44,9 @@ def _hash_similarity(
     d_bits = len(d_a.hash.flatten())
     p_sim = 1.0 - (int(p_a - p_b) / p_bits) if p_bits else 0.0
     d_sim = 1.0 - (int(d_a - d_b) / d_bits) if d_bits else 0.0
-    return max(0.0, min(1.0, 0.5 * p_sim + 0.5 * d_sim))
+    raw = 0.5 * p_sim + 0.5 * d_sim
+    calibrated = (raw - 0.55) / 0.45
+    return max(0.0, min(1.0, calibrated))
 
 
 def _unique_urls(urls: list[str | None], limit: int = 3) -> list[str]:

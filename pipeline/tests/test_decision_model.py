@@ -124,14 +124,56 @@ def test_build_and_parse_d3_request_and_image_fallback() -> None:
     cands = [
         _sample_candidate(111, "Star Odyssey Classic", 0.50),
         _sample_candidate(222, "Star Odyssey II", 0.45),
+        _sample_candidate(333, "Star Odyssey III", 0.40),
+        _sample_candidate(444, "Star Odyssey IV", 0.35),
+        _sample_candidate(555, "Star Odyssey V", 0.30),
     ]
     state, questions, images = build_d3_request(gog, cands, include_images=True)
     assert state["gog_game"]["title"] == "Star Odyssey"
-    assert len(state["steam_candidates"]) == 2
+    assert len(state["steam_candidates"]) == 5
     assert set(questions.keys()) == {"best_candidate", "is_match"}
     assert "app_111" in questions["best_candidate"]["criteria"]
     assert "none" in questions["best_candidate"]["criteria"]
-    assert len(images) == 3
+    assert "attached_images" in questions["best_candidate"]["instructions"]
+    assert "attached_images" in questions["is_match"]["instructions"]
+    assert len(images) == 6
+    assert state["attached_images"] == [
+        {"image_number": 1, "entity": "gog_game", "title": "Star Odyssey"},
+        {
+            "image_number": 2,
+            "entity": "steam_candidate",
+            "option_key": "app_111",
+            "name": "Star Odyssey Classic",
+        },
+        {
+            "image_number": 3,
+            "entity": "steam_candidate",
+            "option_key": "app_222",
+            "name": "Star Odyssey II",
+        },
+        {
+            "image_number": 4,
+            "entity": "steam_candidate",
+            "option_key": "app_333",
+            "name": "Star Odyssey III",
+        },
+        {
+            "image_number": 5,
+            "entity": "steam_candidate",
+            "option_key": "app_444",
+            "name": "Star Odyssey IV",
+        },
+        {
+            "image_number": 6,
+            "entity": "steam_candidate",
+            "option_key": "app_555",
+            "name": "Star Odyssey V",
+        },
+    ]
+
+    state_no_img, _, images_no_img = build_d3_request(gog, cands, include_images=False)
+    assert images_no_img == []
+    assert "attached_images" not in state_no_img
 
     stub = _StubModel(
         [
@@ -156,7 +198,28 @@ def test_build_and_parse_d3_request_and_image_fallback() -> None:
     assert stub.calls[1]["images"] is None
     assert verdict.is_match is True
     assert verdict.selected_appid == 111
+    assert verdict.candidate_appid == 111
+    assert verdict.noul_probability == 0.88
     assert verdict.confidence == 0.88
+
+    borderline_verdict = parse_d3_response(
+        {
+            "answers": {
+                "best_candidate": {
+                    "type": "choice",
+                    "choice": "app_222",
+                    "probabilities": {"none": 0.15, "app_222": 0.70},
+                },
+                "is_match": {"type": "noul", "noul": 0.42},
+            }
+        },
+        cands,
+        model_name="vllm-sr/d3-mini",
+    )
+    assert borderline_verdict.is_match is False
+    assert borderline_verdict.selected_appid is None
+    assert borderline_verdict.candidate_appid == 222
+    assert borderline_verdict.noul_probability == 0.42
 
     err_verdict = parse_d3_response(
         {"answers": {"best_candidate": {"error": "max_length_exceeded", "message": "too long"}}},
@@ -246,6 +309,69 @@ def test_resolve_match_decision_score_bands() -> None:
     assert v_empty.call_count == 0
     assert res_empty.match_tier == "none"
     assert res_empty.decision_verified is True
+
+    # 5) Band B borderline reject (0.35 <= yes < 0.55) with selected candidate -> potential
+    v_borderline = _RecordingVerifier(
+        DecisionVerdict(
+            selected_appid=None,
+            candidate_appid=222,
+            is_match=False,
+            confidence=0.58,
+            noul_probability=0.42,
+            model_name="vllm-sr/d3-mini",
+            reason="rejected (choice='app_222', yes=0.42 < 0.55)",
+        )
+    )
+    res_borderline = resolve_match_decision(
+        gog,
+        [
+            _sample_candidate(111, "Wrong Candidate", 0.62),
+            _sample_candidate(222, "Star Odyssey", 0.58),
+        ],
+        v_borderline,
+    )
+    assert v_borderline.call_count == 1
+    assert res_borderline.matched is False
+    assert res_borderline.match_tier == "potential"
+    assert res_borderline.steam_appid == 222
+    assert res_borderline.decision_verified is True
+    assert res_borderline.decision_confidence == 0.42
+    assert "borderline potential match" in res_borderline.reason
+
+    # 6) Band B reject with choice="none" (candidate_appid=None) or yes < 0.35 -> none
+    v_none_choice = _RecordingVerifier(
+        DecisionVerdict(
+            selected_appid=None,
+            candidate_appid=None,
+            is_match=False,
+            confidence=0.55,
+            noul_probability=0.45,
+            model_name="vllm-sr/d3-mini",
+            reason="rejected (choice='none', yes=0.45 < 0.55)",
+        )
+    )
+    res_none_choice = resolve_match_decision(
+        gog, [_sample_candidate(222, "Star Odyssey", 0.58)], v_none_choice
+    )
+    assert res_none_choice.match_tier == "none"
+    assert res_none_choice.steam_appid is None
+
+    v_too_low = _RecordingVerifier(
+        DecisionVerdict(
+            selected_appid=None,
+            candidate_appid=222,
+            is_match=False,
+            confidence=0.70,
+            noul_probability=0.30,
+            model_name="vllm-sr/d3-mini",
+            reason="rejected (choice='app_222', yes=0.30 < 0.55)",
+        )
+    )
+    res_too_low = resolve_match_decision(
+        gog, [_sample_candidate(222, "Star Odyssey", 0.58)], v_too_low
+    )
+    assert res_too_low.match_tier == "none"
+    assert res_too_low.steam_appid is None
 
 
 @respx.mock
