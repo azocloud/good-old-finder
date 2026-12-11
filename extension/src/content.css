@@ -1,0 +1,78 @@
+/* Scoped styles for Good Old Finder injected Steam store button */
+.gof-gog-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 32px;
+  padding: 6px 14px;
+  margin-inline-start: 8px;
+  border: 1px solid #a855ad;
+  border-radius: 3px;
+  background-color: #78387b;
+  color: #ffffff !important;
+  font-family: "Motiva Sans", Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none !important;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.gof-gog-btn:hover {
+  background-color: #924496;
+  border-color: #c274c7;
+  color: #ffffff !important;
+  text-decoration: none !important;
+}
+
+.gof-gog-btn:active {
+  background-color: #5e2b61;
+  border-color: #8c4591;
+}
+
+.gof-gog-btn:focus-visible {
+  outline: 3px solid #f4d6f6;
+  outline-offset: 2px;
+}
+
+.gof-gog-icon {
+  flex-shrink: 0;
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.gof-sr-only {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+@media (pointer: coarse) {
+  .gof-gog-btn {
+    min-block-size: 40px;
+    padding: 8px 16px;
+  }
+}
+
+@media (forced-colors: active) {
+  .gof-gog-btn {
+    background-color: ButtonFace;
+    color: ButtonText !important;
+    border: 2px solid ButtonText;
+  }
+
+  .gof-gog-btn:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}

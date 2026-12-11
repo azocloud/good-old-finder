@@ -1,0 +1,25 @@
+{
+  "name": "good-old-finder-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cross-browser Manifest V3 extension showing GOG store links on Steam game pages",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/generate-icons.mjs && node scripts/build.mjs",
+    "build:chrome": "node scripts/generate-icons.mjs && node scripts/build.mjs --target chrome",
+    "build:firefox": "node scripts/generate-icons.mjs && node scripts/build.mjs --target firefox",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests scripts",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^22.15.3",
+    "esbuild": "^0.25.4",
+    "eslint": "^9.39.1",
+    "jsdom": "^26.1.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.32.1",
+    "vitest": "^3.1.3"
+  }
+}
