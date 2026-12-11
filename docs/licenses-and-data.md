@@ -1,24 +1,36 @@
 # Licenses, Data Sources, and Redistribution Policy
 
-This document describes the licensing of **Good Old Finder**, its third-party data sources, and the strict technical controls that prevent unauthorized redistribution of third-party store metadata.
+This document describes the licensing of **Good Old Finder**, its third-party data sources and models, its automated extension license bundle, and the strict technical controls that prevent unauthorized redistribution of third-party store metadata.
 
 ---
 
-## 1. Software vs. Data Separation
+## 1. Project & Dependency Licensing
+
+- **Project Source Code (`LICENSE`):** Good Old Finder is licensed under the **MIT License** (`Copyright (c) 2026 azocloud`; see [../LICENSE](../LICENSE)).
+- **Third-Party Notices & Trademark Disclaimer (`NOTICE`):** [../NOTICE](../NOTICE) summarizes third-party attributions (`kolioaris/steam-games` and `vllm-sr/d3-mini`) and states that Good Old Finder is an independent, unofficial open-source project not affiliated with, endorsed by, or sponsored by Valve Corporation (Steam) or GOG sp. z o.o. (GOG.com).
+- **Verbatim Official License Texts (`licenses/`):** Committed offline so builds require zero network requests:
+  - [../licenses/CC-BY-NC-4.0.txt](../licenses/CC-BY-NC-4.0.txt) — Verbatim Creative Commons Attribution-NonCommercial 4.0 International legalcode for `kolioaris/steam-games` non-commercial seed attribution.
+  - [../licenses/APACHE-2.0.txt](../licenses/APACHE-2.0.txt) — Verbatim Apache License, Version 2.0 text for the optional `vllm-sr/d3-mini` (Decision 3.0) model.
+- **Automated Build-Time License Bundle (`dist/<target>/data/licenses.json`):** During `npm run build` / `make build-extension` (and standalone via `npm run generate:licenses`), `extension/scripts/generate-licenses.mjs` reads only local files (`LICENSE`, `NOTICE`, `licenses/*.txt`, `extension/package.json` + `node_modules/`, and `pipeline/pyproject.toml` + `.venv/*.dist-info` with `pipeline/uv.lock` fallback) to emit `dist/chrome/data/licenses.json` and `dist/firefox/data/licenses.json` offline.
+- **In-Extension Legal & Licenses Tab:** The browser extension popup provides two accessible WAI-ARIA tabs (**Status** | **Legal & Licenses**). Opening **Legal & Licenses** lazily loads the bundled `data/licenses.json` locally and displays disclaimers, data-source attributions, the MIT project license, and expandable verbatim licenses for all extension and pipeline dependencies.
+
+---
+
+## 2. Software vs. Data Separation
 
 Good Old Finder separates:
-1. **Source code** (`pipeline/`, `extension/`, `Makefile`, documentation)
+1. **Source code & license assets** (`pipeline/`, `extension/`, `Makefile`, `LICENSE`, `NOTICE`, `licenses/`, documentation)
 2. **Minimal committed lookup & cache artifacts** (`data/*.json`)
 3. **Local-only third-party datasets** (`datasets/`, `*.parquet`, `*.csv` — gitignored, never committed)
 
 ---
 
-## 2. Third-Party Dataset: `kolioaris/steam-games` (CC-BY-NC-4.0)
+## 3. Third-Party Dataset: `kolioaris/steam-games` (CC-BY-NC-4.0)
 
 During initial bulk catalog seeding (`seed`), the pipeline uses a local copy of the **`kolioaris/steam-games`** dataset (`all.parquet` or `all_appid_name.csv`) solely as a fast offline candidate search index (mapping Steam App IDs to game titles).
 
-- **License:** Creative Commons Attribution-NonCommercial 4.0 International (**CC-BY-NC-4.0**).
-- **Attribution:** `kolioaris/steam-games` dataset (Hugging Face / community dataset).
+- **License:** Creative Commons Attribution-NonCommercial 4.0 International (**CC-BY-NC-4.0** — verbatim legalcode at [../licenses/CC-BY-NC-4.0.txt](../licenses/CC-BY-NC-4.0.txt)).
+- **Attribution:** `kolioaris/steam-games` dataset (`https://huggingface.co/datasets/kolioaris/steam-games`).
 - **Non-Commercial & Local-Only Policy:**
   - The raw dataset is **strictly local-only** and MUST NEVER be committed to git, pushed to GitHub, or bundled in releases or the browser extension.
   - `.gitignore` explicitly blocks `datasets/`, `.data-local/`, `*.parquet`, `*.csv`, `*.jsonl`, `*.db`, `*.sqlite`, `*.sqlite3`, and `all_appid_name.csv`.
@@ -27,7 +39,7 @@ During initial bulk catalog seeding (`seed`), the pipeline uses a local copy of 
 
 ---
 
-## 3. Official Public Store APIs (GOG & Steam)
+## 4. Official Public Store APIs (GOG & Steam)
 
 All verification metadata (descriptions, release dates, developer/publisher names, genres/tags, and cover/screenshot images for perceptual hashing) is fetched **transiently in memory** from official public endpoints:
 
@@ -42,7 +54,7 @@ Requests are politely rate-limited per host with backoff on HTTP `429` and `5xx`
 
 ---
 
-## 4. Why Committed Caches Store Minimal Information Only
+## 5. Why Committed Caches Store Minimal Information Only
 
 All committed JSON files under `data/` (`steam_to_gog.json`, `gog_catalog_cache.json`, `unmatched_gog.json`, `manual_overrides.json`) are governed by the **Strict No-Redistribution / Minimal-Cache Invariant** defined in [data-contracts.md](./data-contracts.md):
 
@@ -54,9 +66,9 @@ All committed JSON files under `data/` (`steam_to_gog.json`, `gog_catalog_cache.
 
 ---
 
-## 5. Browser Extension Privacy & Data Origin
+## 6. Browser Extension Privacy & Data Origin
 
 The browser extension:
-- Ships with a static snapshot of `data/steam_to_gog.json` inside the extension package.
-- Optionally refreshes that mapping JSON from `https://raw.githubusercontent.com/azocloud/good-old-finder/main/data/steam_to_gog.json` and caches it locally in `storage.local`.
-- Performs all Steam App ID lookups locally inside the browser and never sends visited Steam URLs, user browsing history, or personal data to any external server.
+- Ships with a static snapshot of `data/steam_to_gog.json` (and optional `data/steam_to_gog_potential.json`) plus the build-time `data/licenses.json` bundle inside the extension package.
+- Optionally refreshes the Steam-to-GOG mapping JSON from `https://raw.githubusercontent.com/azocloud/good-old-finder/main/data/steam_to_gog.json` and caches it locally in `storage.local`.
+- Performs all Steam App ID lookups and **Legal & Licenses** rendering locally inside the browser and never sends visited Steam URLs, user browsing history, or personal data to any external server.

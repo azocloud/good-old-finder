@@ -35,7 +35,7 @@ make build-extension
 
 1. **Matching Pipeline (`pipeline/`)** — Matches GOG catalog entries to Steam App IDs using official public GOG & Steam APIs and a 10-verifier weighted confidence model with a sequel/DLC hard guard.
 2. **Minimal Committed Lookup (`data/`)** — Commits only `data/steam_to_gog.json` (primary Steam App ID → GOG ID + HTTPS URL) and `data/steam_to_gog_potential.json` (optional low-score matches rescued by the Decision 3.0 model) alongside lightweight incremental tracking caches (`data/gog_catalog_cache.json`, `data/unmatched_gog.json`) and `data/manual_overrides.json`.
-3. **Cross-Browser Extension (`extension/`)** — Bundles `data/steam_to_gog.json` (and optional `data/steam_to_gog_potential.json`) offline, refreshes optionally from GitHub (`24h` TTL or manual popup refresh), and performs instant local lookups on Steam store pages. Wraps the button in a Steam-native `.gof-gog-action-bg` (`32px` height / `36px` outer) container inserted before `.game_purchase_action_bg` so it aligns cleanly with Steam's purchase row without hiding OS platform icons. Users can opt into potential matches via the popup toggle.
+3. **Cross-Browser Extension (`extension/`)** — Bundles `data/steam_to_gog.json` (and optional `data/steam_to_gog_potential.json`) plus a build-time `data/licenses.json` bundle offline, refreshes match data optionally from GitHub (`24h` TTL or manual popup refresh), and performs instant local lookups on Steam store pages. Wraps the button in a Steam-native `.gof-gog-action-bg` (`32px` height / `36px` outer) container inserted before `.game_purchase_action_bg` so it aligns cleanly with Steam's purchase row without hiding OS platform icons. The popup features two accessible WAI-ARIA tabs (**Status** | **Legal & Licenses**), including a toggle to opt into potential matches.
 
 See [docs/architecture.md](docs/architecture.md) for the full system overview.
 
@@ -82,10 +82,12 @@ Weekly `update --with-decision-model` (or `make pipeline-verify-pending`) skips 
 
 ---
 
-## Weekly Incremental Caching & Descending Retry Backoff
+## Weekly Incremental Caching, Early-Stop & Resumability
 
-To avoid re-crawling the full GOG/Steam catalogs every week:
-- `data/gog_catalog_cache.json` records every processed GOG ID and its match status (`matched`, `unmatched`, or `excluded`). Already matched/excluded titles are skipped in weekly `update` runs.
+To avoid re-crawling the full GOG/Steam catalogs every week and to make long runs crash-safe:
+- `data/gog_catalog_cache.json` records every processed GOG ID and its match status (`matched`, `potential_match`, `unmatched`, or `excluded`) plus a lightweight `sync_state` (`last_completed_seed_at`, `last_completed_update_at`, and `in_progress_run` page cursor). Already matched/excluded titles are skipped in weekly `update` runs.
+- **Weekly `update` Watermark Early-Stop:** `update` scans the GOG catalog newest-first (`desc:releaseDate`) and stops automatically once it hits **3 consecutive prior-known GOG games** from earlier runs (`known_streak_stop=3`, or a page with zero new games and at least one prior-known game), never re-downloading the full GOG catalog.
+- **Per-Game Atomic Checkpointing & Safe Interruption:** `seed`, `update`, and `verify-pending` flush all `data/*.json` files atomically every `N` finished games (`--checkpoint-every`, default `1`) and on `Ctrl+C` / `SIGTERM` (exiting `130`). `seed` and `update` default to `--resume`, resuming directly from the saved `in_progress_run.catalog_page` without repeating completed games or pages (pass `--fresh` to restart from page `1`); `verify-pending` automatically skips entries already marked `decision_verified=true`.
 - `data/unmatched_gog.json` tracks unmatched GOG titles using a **descending retry backoff** (`RETRY_BACKOFF_DAYS = [7, 7, 21, 42, 60]`):
   - Check #1 fails → retry after **7 days**
   - Check #2 fails → retry after **7 days**
@@ -131,6 +133,8 @@ See [docs/extension.md](docs/extension.md) and [CHROMEWEBSTORE.md](CHROMEWEBSTOR
 
 ## Licenses & Data Policy Summary
 
+- **Project License & Notices:** Source code is licensed under the **MIT License** ([LICENSE](LICENSE)). Third-party attributions and independent project/trademark disclaimers live in [NOTICE](NOTICE), with verbatim official license texts committed offline at [licenses/CC-BY-NC-4.0.txt](licenses/CC-BY-NC-4.0.txt) (`kolioaris/steam-games`) and [licenses/APACHE-2.0.txt](licenses/APACHE-2.0.txt) (`vllm-sr/d3-mini`).
+- **Automated Extension License Bundle & Legal Tab:** `npm run build` / `make build-extension` automatically runs `extension/scripts/generate-licenses.mjs` (zero network calls) to generate `extension/dist/<target>/data/licenses.json`, which the popup renders in its **Legal & Licenses** tab.
 - **Strict Minimal-Cache / No-Redistribution Invariant:** Committed `data/*.json` files NEVER store descriptions, prices, screenshots, reviews, tags, or developer lists. A runtime storage guard rejects any forbidden field before writing.
 - **Local-Only Dataset (`kolioaris/steam-games`):** Used only locally during `seed` for `(appid, name)` candidate lookup under **CC-BY-NC-4.0**. Datasets (`datasets/`, `*.parquet`, `*.csv`) are gitignored and MUST NEVER be committed or redistributed.
 - See [docs/licenses-and-data.md](docs/licenses-and-data.md) for full details.

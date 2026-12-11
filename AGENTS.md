@@ -42,6 +42,11 @@ This repository contains **Good Old Finder**: an offline/weekly Python data pipe
    - Decision 3.0 runs on **CPU by default** (`device="cpu"` explicitly passed because `d3-mini` defaults to `cuda:0` when `device=None`).
    - AMD ROCm (via HIP) and CUDA GPU inference are strictly opt-in via `--use-gpu` or `--decision-device` (`cpu`, `rocm`, `rocm:N`, `hip:N`, `cuda:N`, `gpu`).
 
+7. **Resumable Checkpointing & Weekly Watermark Early-Stop**
+   - `seed`, `update`, and `verify-pending` flush checkpoints atomically every `--checkpoint-every` games (default `1`) and on `Ctrl+C` / `SIGTERM` (exiting `130`), persisting `sync_state` (`in_progress_run` with `run_type`, `started_at`, `catalog_page`, `catalog_done`) in `data/gog_catalog_cache.json`.
+   - `seed` and `update` default to `--resume` (resuming directly at `in_progress_run.catalog_page` without repeating completed pages or games; pass `--fresh` to restart from page `1`).
+   - Weekly `update` scans `desc:releaseDate` and stops automatically on consecutive prior-known GOG games (`known_streak_stop=3`), never re-downloading the full GOG catalog.
+
 ---
 
 ## 3. Git & Commit Workflow
@@ -63,9 +68,9 @@ This repository contains **Good Old Finder**: an offline/weekly Python data pipe
 | Pipeline tests | `make test-pipeline` | `cd pipeline && uv run pytest` |
 | Pipeline lint & types | `make lint-pipeline` | `cd pipeline && uv run ruff check . && uv run mypy src` |
 | Pipeline smoke demo | `make pipeline-demo` | `cd pipeline && uv run gof-pipeline demo --limit 3 --output-dir /tmp/gof-demo` |
-| Weekly update + D3 (CPU) | `make pipeline-update-decision` | `cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model` |
+| Weekly update + D3 (CPU) | `make pipeline-update-decision` | `cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model` (supports `--resume`/`--fresh`, `--checkpoint-every 1`) |
 | Weekly update + D3 (GPU) | `make pipeline-update-decision-gpu` | `cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model --use-gpu` |
-| Backfill unverified | `make pipeline-verify-pending` | `cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data` |
+| Backfill unverified | `make pipeline-verify-pending` | `cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data` (supports `--checkpoint-every 1`) |
 | Extension tests | `make test-extension` | `cd extension && npm test` |
 | Extension lint & types | `make lint-extension` | `cd extension && npm run lint && npm run typecheck` |
 | Build Chrome + Firefox | `make build-extension` | `cd extension && npm run build` |

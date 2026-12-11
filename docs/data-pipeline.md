@@ -54,10 +54,10 @@ When `--with-decision-model` is enabled, `decision_router.py` routes the top-5 s
 
 ---
 
-## 2. Weekly Incremental Caching & Descending Retry Backoff
+## 2. Weekly Incremental Caching, Early-Stop & Resumability
 
-To avoid wasteful re-crawling:
-1. `data/gog_catalog_cache.json` tracks every seen GOG ID with its `status` (`"matched"`, `"potential_match"`, `"unmatched"`, `"excluded"`), `steam_appid`, `match_score`, and `decision_verified` (`bool`).
+To avoid wasteful re-crawling and ensure long runs survive interruptions without redoing completed work:
+1. `data/gog_catalog_cache.json` tracks every seen GOG ID with its `status` (`"matched"`, `"potential_match"`, `"unmatched"`, `"excluded"`), `steam_appid`, `match_score`, `first_seen_at`, `last_seen_at`, and `decision_verified` (`bool`).
 2. Entries already marked `decision_verified: true` are **never re-run** through `d3-mini` on future `--with-decision-model` runs. Entries previously added without `--with-decision-model` (`decision_verified: false`) are automatically backfilled on the next `update --with-decision-model` or `verify-pending` run.
 3. Unmatched GOG games are recorded in `data/unmatched_gog.json` with `check_count` and `next_check_at`.
 4. Retry intervals follow `RETRY_BACKOFF_DAYS = (7, 7, 21, 42, 60)`:
@@ -66,6 +66,18 @@ To avoid wasteful re-crawling:
    - Check #3 fails → retry in **21 days**
    - Check #4 fails → retry in **42 days**
    - Check #5+ fails → retry every **60 days** (cap)
+
+### Weekly `update` Watermark Early-Stop
+`update` scans the GOG catalog ordered newest-first (`desc:releaseDate`) and never re-downloads the entire catalog once caught up:
+- Each GOG catalog entry checks whether its `first_seen_at` timestamp predates `in_progress_run.started_at` (ignoring games already processed earlier within the **same** interrupted run).
+- When `max_pages` is unset, scanning stops immediately (`reached_watermark = True`) as soon as it sees **`known_streak_stop = 3` consecutive prior-known GOG games** (or finishes a page containing zero new games and at least one prior-known game).
+- Once the watermark or final page is reached, `in_progress_run.catalog_done` is set to `true` and saved so any subsequent resume jumps straight to due unmatched retries and `--with-decision-model` backfill without re-scanning catalog pages.
+
+### Per-Game Atomic Checkpointing, Signal Handling & `--resume` / `--fresh`
+- **Atomic Checkpointing (`--checkpoint-every`, default `1`):** `PipelineOrchestrator` flushes `gog_catalog_cache.json`, `unmatched_gog.json`, `steam_to_gog.json`, and `steam_to_gog_potential.json` atomically after every `N` finished games (`_maybe_checkpoint`) and at page boundaries across `seed`, `update`, and `verify-pending`.
+- **Safe `Ctrl+C` / `SIGTERM` Interruption:** `cli.py` converts `SIGTERM` to `KeyboardInterrupt`, while `try ... finally` blocks inside `seed()`, `update()`, and `verify_pending()` atomically flush every completed game and the current `sync_state` before printing resume instructions and exiting with code **`130`**.
+- **Exact Page Cursor (`sync_state`):** `data/gog_catalog_cache.json` persists `sync_state` (`last_completed_seed_at`, `last_completed_update_at`, and `in_progress_run` containing `run_type`, `started_at`, `catalog_page`, `catalog_done`). See [data-contracts.md](./data-contracts.md).
+- **`--resume` (Default) vs. `--fresh`:** By default (`--resume`), `seed` and `update` resume directly at `in_progress_run.catalog_page` (never re-fetching pages `1 .. catalog_page - 1`) and skip already-completed GOG IDs. Pass `--fresh` to discard `in_progress_run` and start from page `1`. `in_progress_run` is cleared (`null`) only when a full run finishes cleanly without interruption or `limit`/`max_pages` truncation. `verify-pending` automatically skips entries with `decision_verified=true` when re-run.
 
 ---
 
@@ -91,12 +103,14 @@ Every write to `data/*.json` uses atomic file replacement and passes through a *
 Run from `pipeline/` via `uv run gof-pipeline <subcommand>` (note: `--data-dir` defaults to `data` relative to the current working directory, so pass `--data-dir ../data` when running inside `pipeline/`):
 
 - `demo [--limit 3] [--output-dir /tmp/gof-demo] [--offline] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE]` — Bounded live or offline smoke check.
-- `seed --dataset PATH [--data-dir data] [--max-pages INT] [--limit INT] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE]` — Initial bulk match against a local `kolioaris/steam-games` dataset. *(Never run automatically without explicit intent.)*
-- `update [--data-dir data] [--max-pages INT] [--limit INT] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE]` — Weekly incremental update for new GOG catalog entries, due unmatched retries, and (with `--with-decision-model`) unverified cache backfill.
-- `verify-pending [--data-dir data] [--limit INT] [--no-images] [--decision-model-id ID] [--use-gpu|--no-use-gpu] [--decision-device DEVICE]` — Run the Decision 3.0 verifier on cached games that have `decision_verified=false`.
+- `seed --dataset PATH [--data-dir data] [--max-pages INT] [--limit INT] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE] [--checkpoint-every INT] [--resume|--fresh]` — Initial bulk match against a local `kolioaris/steam-games` dataset. Checkpoints every `N` games (`--checkpoint-every`, default `1`) and resumes from `sync_state.in_progress_run` by default (`--resume`; pass `--fresh` to restart from page `1`). *(Never run automatically without explicit intent.)*
+- `update [--data-dir data] [--max-pages INT] [--limit INT] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE] [--checkpoint-every INT] [--resume|--fresh]` — Weekly incremental update for new GOG catalog entries (stopping early at `known_streak_stop=3` prior-known games), due unmatched retries, and (with `--with-decision-model`) unverified cache backfill. Resumes from `sync_state.in_progress_run` by default (`--resume`; pass `--fresh` to restart).
+- `verify-pending [--data-dir data] [--limit INT] [--no-images] [--decision-model-id ID] [--use-gpu|--no-use-gpu] [--decision-device DEVICE] [--checkpoint-every INT]` — Run the Decision 3.0 verifier on cached games that have `decision_verified=false`, checkpointing every `N` games (default `1`).
 - `apply-overrides [--data-dir data]` — Deterministically regenerate `steam_to_gog.json` and `steam_to_gog_potential.json` from `gog_catalog_cache.json` + `manual_overrides.json`.
 - `match-one GOG_ID [--dataset PATH] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE]` — Match or inspect a single GOG product ID against Steam and print the verifier breakdown.
 - `gpu-info` — Print PyTorch/Transformers availability, ROCm HIP vs CUDA backend, and visible GPU device names (zero model downloads).
+
+Interrupting `seed`, `update`, or `verify-pending` with `Ctrl+C` or `SIGTERM` flushes the latest atomic checkpoint, prints how to resume, and exits with status `130`.
 
 ---
 
