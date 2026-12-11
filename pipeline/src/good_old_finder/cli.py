@@ -13,6 +13,7 @@ from good_old_finder.matchers.decision_model import (
     DEFAULT_DECISION_MODEL_ID,
     DEFAULT_MIN_NOUL_PROBABILITY,
     D3DecisionVerifier,
+    detect_gpu_environment,
 )
 from good_old_finder.matchers.scorer import MatchScorer
 from good_old_finder.models import SteamToGogData
@@ -36,11 +37,15 @@ def _build_orchestrator(
     decision_model_id: str = DEFAULT_DECISION_MODEL_ID,
     decision_threshold: float = DEFAULT_MIN_NOUL_PROBABILITY,
     verify_low_score: bool = True,
+    use_gpu: bool = False,
+    decision_device: str | None = None,
 ) -> PipelineOrchestrator:
     decision_verifier = (
         D3DecisionVerifier(
             model_id=decision_model_id,
             min_noul_probability=decision_threshold,
+            use_gpu=use_gpu,
+            device=decision_device,
         )
         if with_decision_model
         else None
@@ -96,6 +101,20 @@ def seed(
             help="Also ask decision model on < 0.20 matches to populate potential matches.",
         ),
     ] = True,
+    use_gpu: Annotated[
+        bool,
+        typer.Option(
+            "--use-gpu/--no-use-gpu",
+            help="Run Decision 3.0 model on GPU (ROCm/CUDA) instead of CPU (opt-in).",
+        ),
+    ] = False,
+    decision_device: Annotated[
+        str | None,
+        typer.Option(
+            "--decision-device",
+            help="Explicit Decision 3.0 device override (e.g. cpu, rocm, rocm:0, cuda:0).",
+        ),
+    ] = None,
 ) -> None:
     """Initial seed matching GOG catalog games against a local Steam title index."""
     with PoliteHttpClient() as http:
@@ -107,6 +126,8 @@ def seed(
             decision_model_id=decision_model_id,
             decision_threshold=decision_threshold,
             verify_low_score=verify_low_score,
+            use_gpu=use_gpu,
+            decision_device=decision_device,
         )
         summary = orch.seed(dataset_path=dataset, max_pages=max_pages, limit=limit)
     typer.echo(
@@ -151,6 +172,20 @@ def update(
             help="Also ask decision model on < 0.20 matches to populate potential matches.",
         ),
     ] = True,
+    use_gpu: Annotated[
+        bool,
+        typer.Option(
+            "--use-gpu/--no-use-gpu",
+            help="Run Decision 3.0 model on GPU (ROCm/CUDA) instead of CPU (opt-in).",
+        ),
+    ] = False,
+    decision_device: Annotated[
+        str | None,
+        typer.Option(
+            "--decision-device",
+            help="Explicit Decision 3.0 device override (e.g. cpu, rocm, rocm:0, cuda:0).",
+        ),
+    ] = None,
 ) -> None:
     """Weekly incremental update: match new GOG IDs, due retries, and unverified entries."""
     with PoliteHttpClient() as http:
@@ -162,6 +197,8 @@ def update(
             decision_model_id=decision_model_id,
             decision_threshold=decision_threshold,
             verify_low_score=verify_low_score,
+            use_gpu=use_gpu,
+            decision_device=decision_device,
         )
         summary = orch.update(max_pages=max_pages, limit=limit)
     typer.echo(
@@ -197,6 +234,20 @@ def verify_pending_cmd(
             help="Also ask decision model on < 0.20 matches to populate potential matches.",
         ),
     ] = True,
+    use_gpu: Annotated[
+        bool,
+        typer.Option(
+            "--use-gpu/--no-use-gpu",
+            help="Run Decision 3.0 model on GPU (ROCm/CUDA) instead of CPU (opt-in).",
+        ),
+    ] = False,
+    decision_device: Annotated[
+        str | None,
+        typer.Option(
+            "--decision-device",
+            help="Explicit Decision 3.0 device override (e.g. cpu, rocm, rocm:0, cuda:0).",
+        ),
+    ] = None,
 ) -> None:
     """Verify cached games previously added without the decision model."""
     with PoliteHttpClient() as http:
@@ -208,6 +259,8 @@ def verify_pending_cmd(
             decision_model_id=decision_model_id,
             decision_threshold=decision_threshold,
             verify_low_score=verify_low_score,
+            use_gpu=use_gpu,
+            decision_device=decision_device,
         )
         summary = orch.verify_pending(limit=limit)
     typer.echo(
@@ -268,6 +321,20 @@ def demo(
             help="Also ask decision model on < 0.20 matches to populate potential matches.",
         ),
     ] = True,
+    use_gpu: Annotated[
+        bool,
+        typer.Option(
+            "--use-gpu/--no-use-gpu",
+            help="Run Decision 3.0 model on GPU (ROCm/CUDA) instead of CPU (opt-in).",
+        ),
+    ] = False,
+    decision_device: Annotated[
+        str | None,
+        typer.Option(
+            "--decision-device",
+            help="Explicit Decision 3.0 device override (e.g. cpu, rocm, rocm:0, cuda:0).",
+        ),
+    ] = None,
 ) -> None:
     """Run a small bounded matching demo (never runs a full catalog crawl)."""
     with PoliteHttpClient() as http:
@@ -279,6 +346,8 @@ def demo(
             decision_model_id=decision_model_id,
             decision_threshold=decision_threshold,
             verify_low_score=verify_low_score,
+            use_gpu=use_gpu,
+            decision_device=decision_device,
         )
         summary = orch.demo(limit=limit, output_dir=output_dir, offline=offline)
     typer.echo(
@@ -321,6 +390,20 @@ def match_one_cmd(
             help="Also ask decision model on < 0.20 matches to populate potential matches.",
         ),
     ] = True,
+    use_gpu: Annotated[
+        bool,
+        typer.Option(
+            "--use-gpu/--no-use-gpu",
+            help="Run Decision 3.0 model on GPU (ROCm/CUDA) instead of CPU (opt-in).",
+        ),
+    ] = False,
+    decision_device: Annotated[
+        str | None,
+        typer.Option(
+            "--decision-device",
+            help="Explicit Decision 3.0 device override (e.g. cpu, rocm, rocm:0, cuda:0).",
+        ),
+    ] = None,
 ) -> None:
     """Match a single GOG product ID against Steam and print verifier breakdown."""
     with PoliteHttpClient() as http:
@@ -332,6 +415,8 @@ def match_one_cmd(
             decision_model_id=decision_model_id,
             decision_threshold=decision_threshold,
             verify_low_score=verify_low_score,
+            use_gpu=use_gpu,
+            decision_device=decision_device,
         )
         details, decision = orch.match_one(gog_id=gog_id, dataset_path=dataset)
     typer.echo(
@@ -347,6 +432,25 @@ def match_one_cmd(
         typer.echo(
             f"  - {name}: score={vscore.score:.4f} available={vscore.available} ({vscore.details})"
         )
+
+
+@app.command("gpu-info")
+def gpu_info_cmd() -> None:
+    """Inspect PyTorch/Transformers availability and ROCm/CUDA GPU devices (no downloads)."""
+    info = detect_gpu_environment()
+    typer.echo(f"torch_installed: {info['torch_installed']}")
+    typer.echo(f"transformers_installed: {info['transformers_installed']}")
+    typer.echo(f"gpu_available: {info['gpu_available']}")
+    typer.echo(f"backend: {info['backend']}")
+    typer.echo(f"hip_version: {info['hip_version'] or 'none'}")
+    typer.echo(f"cuda_version: {info['cuda_version'] or 'none'}")
+    typer.echo(f"device_count: {info['device_count']}")
+    devices = info["devices"]
+    if devices:
+        for idx, name in enumerate(devices):
+            typer.echo(f"  - cuda:{idx} ({name})")
+    else:
+        typer.echo("devices: none (CPU default)")
 
 
 def main() -> None:
