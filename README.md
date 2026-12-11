@@ -80,7 +80,23 @@ Weekly `update --with-decision-model` (or `make pipeline-verify-pending`) skips 
 > make pipeline-demo
 > ```
 >
-> For step-by-step commands covering initial seeding (`data/all.parquet`), weekly updates, GPU execution, and crash recovery, see [docs/operations-guide.md](docs/operations-guide.md).
+> For step-by-step commands covering initial seeding (`data/all.parquet`), weekly updates, GPU execution, crash recovery, and audit log inspection, see [docs/operations-guide.md](docs/operations-guide.md).
+
+### Local Match Audit Log (`match_log.sqlite3` & `inspect-log`)
+
+By default, `seed`, `update`, `verify-pending`, `demo`, and `match-one` write a local-only SQLite WAL audit log to `<data_dir>/match_log.sqlite3` (`<output_dir>/match_log.sqlite3` for `demo`; gitignored via `data/match_log.sqlite3*` and `*.sqlite3*`). Pass `--log-file PATH` to override or `--no-log-file` to disable.
+
+- **Indexed $O(\log N)$ lookup:** Indexed on `gog_id`, `steam_appid`, and `placement` so any game's full evaluation history can be queried instantaneously without reading the entire log.
+- **Diagnostics only:** Stores only pipeline-generated diagnostics (never third-party descriptions, images, prices, or reviews): candidate shortlist, all 10 individual verifier scores/details per candidate, combined scores, Decision 3.0 verdict (`choice_key`, candidate probabilities, `noul` confidence, image count / text-only fallback), exact `decision_band`, `placement` (`steam_to_gog`, `steam_to_gog_potential`, `unmatched_gog`, `excluded`), timestamps, `next_check_at`, and per-game duration.
+- **Inspect decisions:**
+  ```bash
+  # From repository root:
+  make pipeline-inspect-log GOG_ID=1207664643
+
+  # Or directly from pipeline/ (--log-file defaults to data/match_log.sqlite3 relative to CWD):
+  cd pipeline && uv run gof-pipeline inspect-log 1207664643 --log-file ../data/match_log.sqlite3
+  ```
+  Supports `[GOG_ID]`, `--steam-appid INT`, `--placement STR` (`steam_to_gog`, `steam_to_gog_potential`, `unmatched_gog`, `excluded`), `--run-type STR`, `--log-file PATH`, `--limit INT`, and `--json` / `--pretty`.
 
 ---
 
@@ -137,6 +153,6 @@ See [docs/extension.md](docs/extension.md) and [CHROMEWEBSTORE.md](CHROMEWEBSTOR
 
 - **Project License & Notices:** Source code is licensed under the **MIT License** ([LICENSE](LICENSE)). Third-party attributions and independent project/trademark disclaimers live in [NOTICE](NOTICE), with verbatim official license texts committed offline at [licenses/CC-BY-NC-4.0.txt](licenses/CC-BY-NC-4.0.txt) (`kolioaris/steam-games`) and [licenses/APACHE-2.0.txt](licenses/APACHE-2.0.txt) (`vllm-sr/d3-mini`).
 - **Automated Extension License Bundle & Legal Tab:** `npm run build` / `make build-extension` automatically runs `extension/scripts/generate-licenses.mjs` (zero network calls) to generate `extension/dist/<target>/data/licenses.json`, which the popup renders in its **Legal & Licenses** tab.
-- **Strict Minimal-Cache / No-Redistribution Invariant:** Committed `data/*.json` files NEVER store descriptions, prices, screenshots, reviews, tags, or developer lists. A runtime storage guard rejects any forbidden field before writing.
+- **Strict Minimal-Cache / No-Redistribution Invariant:** Committed `data/*.json` files NEVER store descriptions, prices, screenshots, reviews, tags, or developer lists. A runtime storage guard rejects any forbidden field before writing, including in the local-only, gitignored `match_log.sqlite3` (`data/match_log.sqlite3*`, `*.sqlite3*`) audit log.
 - **Local-Only Dataset (`kolioaris/steam-games`):** Used only locally during `seed` for `(appid, name)` candidate lookup under **CC-BY-NC-4.0**. Datasets (`datasets/`, `*.parquet`, `*.csv`) are gitignored and MUST NEVER be committed or redistributed.
 - See [docs/licenses-and-data.md](docs/licenses-and-data.md) for full details.
