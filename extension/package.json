@@ -8,6 +8,7 @@
     "build": "node scripts/generate-icons.mjs && node scripts/build.mjs",
     "build:chrome": "node scripts/generate-icons.mjs && node scripts/build.mjs --target chrome",
     "build:firefox": "node scripts/generate-icons.mjs && node scripts/build.mjs --target firefox",
+    "generate:licenses": "node scripts/generate-licenses.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests scripts",
     "test": "vitest run"
