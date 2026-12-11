@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-11T12:00:00Z",
+  "games": {
+    "1207664643": {
+      "gog_id": "1207664643",
+      "title": "The Witcher 3: Wild Hunt",
+      "url": "https://www.gog.com/en/game/the_witcher_3_wild_hunt",
+      "first_seen_at": "2026-12-11T12:00:00Z",
+      "last_seen_at": "2026-12-11T12:00:00Z",
+      "status": "matched",
+      "steam_appid": 292030,
+      "match_score": 1.0
+    },
+    "1423049311": {
+      "gog_id": "1423049311",
+      "title": "Cyberpunk 2077",
+      "url": "https://www.gog.com/en/game/cyberpunk_2077",
+      "first_seen_at": "2026-12-11T12:00:00Z",
+      "last_seen_at": "2026-12-11T12:00:00Z",
+      "status": "matched",
+      "steam_appid": 1091500,
+      "match_score": 1.0
+    }
+  }
+}

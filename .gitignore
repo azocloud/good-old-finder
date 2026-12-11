@@ -1,0 +1,40 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / TypeScript / Extension builds
+node_modules/
+extension/dist/
+extension/build/
+*.zip
+*.xpi
+*.crx
+
+# Local datasets & raw scrapes (NEVER commit datasets)
+datasets/
+.data-local/
+*.parquet
+*.csv
+*.jsonl
+*.db
+*.sqlite
+*.sqlite3
+all_appid_name.csv
+
+# Explicitly keep committed JSON files under data/
+!data/*.json
+
+# OS / Editor / Environment
+.DS_Store
+.env
+.env.*
+.vscode/
+.idea/
