@@ -117,6 +117,11 @@ Minimal catalog index used for weekly incremental updates so previously processe
 {
   "version": 1,
   "updated_at": "2026-12-11T12:00:00Z",
+  "sync_state": {
+    "last_completed_seed_at": "2026-12-11T12:00:00Z",
+    "last_completed_update_at": "2026-12-18T12:00:00Z",
+    "in_progress_run": null
+  },
   "games": {
     "1207664643": {
       "gog_id": "1207664643",
@@ -136,6 +141,10 @@ Minimal catalog index used for weekly incremental updates so previously processe
 }
 ```
 
+- `sync_state`: optional on read (defaults to empty state for backwards compatibility) and contains zero third-party metadata keys:
+  - `last_completed_seed_at`: UTC ISO-8601 timestamp `str | null` of the most recent cleanly completed `seed` run.
+  - `last_completed_update_at`: UTC ISO-8601 timestamp `str | null` of the most recent cleanly completed `update` run.
+  - `in_progress_run`: `null` when idle, or `{ "run_type": "seed" | "update", "started_at": str, "catalog_page": int (>= 1), "catalog_done": bool }` recording the exact atomic resume cursor when a run is interrupted or truncated.
 - `status`: `"matched" | "potential_match" | "unmatched" | "excluded"`.
 - `steam_appid`: `int | null`.
 - `match_score`: `float | null`.

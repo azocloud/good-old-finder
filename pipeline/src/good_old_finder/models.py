@@ -111,11 +111,29 @@ class GogCatalogGameEntry(BaseModel):
     decision_confidence: float | None = None
 
 
+class InProgressRunState(BaseModel):
+    """Minimal resumable cursor for an in-progress or interrupted seed/update run."""
+
+    run_type: Literal["seed", "update"]
+    started_at: str
+    catalog_page: int = Field(ge=1, default=1)
+    catalog_done: bool = False
+
+
+class CatalogSyncState(BaseModel):
+    """Minimal sync watermarks and active run cursor persisted in gog_catalog_cache.json."""
+
+    last_completed_seed_at: str | None = None
+    last_completed_update_at: str | None = None
+    in_progress_run: InProgressRunState | None = None
+
+
 class GogCatalogCacheData(BaseModel):
     """Root schema for data/gog_catalog_cache.json."""
 
     version: int = 1
     updated_at: str = Field(default_factory=utc_now_iso)
+    sync_state: CatalogSyncState = Field(default_factory=CatalogSyncState)
     games: dict[str, GogCatalogGameEntry] = Field(default_factory=dict)
 
 

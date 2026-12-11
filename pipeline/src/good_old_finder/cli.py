@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import signal
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Annotated
+from types import FrameType
+from typing import Annotated, NoReturn
 
 import typer
 
@@ -28,6 +33,44 @@ app = typer.Typer(
 )
 
 
+@contextmanager
+def _sigterm_as_keyboard_interrupt() -> Iterator[None]:
+    """Translate SIGTERM into KeyboardInterrupt so finally blocks flush checkpoints."""
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+
+    def _handle_sigterm(_signum: int, _frame: FrameType | None) -> None:
+        raise KeyboardInterrupt
+
+    previous = signal.signal(signal.SIGTERM, _handle_sigterm)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+
+
+def _validate_checkpoint_every(value: int) -> int:
+    if value < 1:
+        raise typer.BadParameter("must be >= 1")
+    return value
+
+
+def _exit_on_interrupt(command_name: str, data_dir: Path) -> NoReturn:
+    resume_cmd = f"gof-pipeline {command_name} --data-dir {data_dir}"
+    if command_name in {"seed", "update"}:
+        typer.echo(
+            f"\nInterrupted {command_name}: atomic checkpoint saved in {data_dir}. "
+            f"Re-run `{resume_cmd}` to resume (or pass `--fresh` to restart)."
+        )
+    else:
+        typer.echo(
+            f"\nInterrupted {command_name}: atomic checkpoint saved in {data_dir}. "
+            f"Re-run `{resume_cmd}` to continue."
+        )
+    raise typer.Exit(code=130)
+
+
 def _build_orchestrator(
     data_dir: Path,
     no_images: bool,
@@ -39,6 +82,7 @@ def _build_orchestrator(
     verify_low_score: bool = True,
     use_gpu: bool = False,
     decision_device: str | None = None,
+    checkpoint_every: int = 1,
 ) -> PipelineOrchestrator:
     decision_verifier = (
         D3DecisionVerifier(
@@ -58,6 +102,7 @@ def _build_orchestrator(
         decision_verifier=decision_verifier,
         verify_low_score=verify_low_score,
         include_decision_images=not no_images,
+        checkpoint_every=checkpoint_every,
     )
 
 
@@ -115,26 +160,52 @@ def seed(
             help="Explicit Decision 3.0 device override (e.g. cpu, rocm, rocm:0, cuda:0).",
         ),
     ] = None,
+    checkpoint_every: Annotated[
+        int,
+        typer.Option(
+            "--checkpoint-every",
+            callback=_validate_checkpoint_every,
+            help="Atomically flush checkpoints every N finished games.",
+        ),
+    ] = 1,
+    resume: Annotated[
+        bool,
+        typer.Option(
+            "--resume/--fresh",
+            help="Resume an interrupted seed run from saved sync_state, or start fresh.",
+        ),
+    ] = True,
 ) -> None:
     """Initial seed matching GOG catalog games against a local Steam title index."""
-    with PoliteHttpClient() as http:
-        orch = _build_orchestrator(
-            data_dir=data_dir,
-            no_images=no_images,
-            http=http,
-            with_decision_model=with_decision_model,
-            decision_model_id=decision_model_id,
-            decision_threshold=decision_threshold,
-            verify_low_score=verify_low_score,
-            use_gpu=use_gpu,
-            decision_device=decision_device,
-        )
-        summary = orch.seed(dataset_path=dataset, max_pages=max_pages, limit=limit)
+    try:
+        with _sigterm_as_keyboard_interrupt(), PoliteHttpClient() as http:
+            orch = _build_orchestrator(
+                data_dir=data_dir,
+                no_images=no_images,
+                http=http,
+                with_decision_model=with_decision_model,
+                decision_model_id=decision_model_id,
+                decision_threshold=decision_threshold,
+                verify_low_score=verify_low_score,
+                use_gpu=use_gpu,
+                decision_device=decision_device,
+                checkpoint_every=checkpoint_every,
+            )
+            summary = orch.seed(
+                dataset_path=dataset,
+                max_pages=max_pages,
+                limit=limit,
+                resume=resume,
+                checkpoint_every=checkpoint_every,
+            )
+    except KeyboardInterrupt:
+        _exit_on_interrupt("seed", data_dir)
     typer.echo(
         f"Seed complete: processed={summary.processed}, matched={summary.matched}, "
         f"potential={summary.potential_matched}, unmatched={summary.unmatched}, "
         f"excluded={summary.excluded}, output_matches={summary.output_matches}, "
-        f"potential_output_matches={summary.potential_output_matches}"
+        f"potential_output_matches={summary.potential_output_matches}, "
+        f"resumed={summary.resumed}, pages={summary.catalog_pages_fetched}"
     )
 
 
@@ -186,27 +257,52 @@ def update(
             help="Explicit Decision 3.0 device override (e.g. cpu, rocm, rocm:0, cuda:0).",
         ),
     ] = None,
+    checkpoint_every: Annotated[
+        int,
+        typer.Option(
+            "--checkpoint-every",
+            callback=_validate_checkpoint_every,
+            help="Atomically flush checkpoints every N finished games.",
+        ),
+    ] = 1,
+    resume: Annotated[
+        bool,
+        typer.Option(
+            "--resume/--fresh",
+            help="Resume an interrupted update run from saved sync_state, or start fresh.",
+        ),
+    ] = True,
 ) -> None:
     """Weekly incremental update: match new GOG IDs, due retries, and unverified entries."""
-    with PoliteHttpClient() as http:
-        orch = _build_orchestrator(
-            data_dir=data_dir,
-            no_images=no_images,
-            http=http,
-            with_decision_model=with_decision_model,
-            decision_model_id=decision_model_id,
-            decision_threshold=decision_threshold,
-            verify_low_score=verify_low_score,
-            use_gpu=use_gpu,
-            decision_device=decision_device,
-        )
-        summary = orch.update(max_pages=max_pages, limit=limit)
+    try:
+        with _sigterm_as_keyboard_interrupt(), PoliteHttpClient() as http:
+            orch = _build_orchestrator(
+                data_dir=data_dir,
+                no_images=no_images,
+                http=http,
+                with_decision_model=with_decision_model,
+                decision_model_id=decision_model_id,
+                decision_threshold=decision_threshold,
+                verify_low_score=verify_low_score,
+                use_gpu=use_gpu,
+                decision_device=decision_device,
+                checkpoint_every=checkpoint_every,
+            )
+            summary = orch.update(
+                max_pages=max_pages,
+                limit=limit,
+                resume=resume,
+                checkpoint_every=checkpoint_every,
+            )
+    except KeyboardInterrupt:
+        _exit_on_interrupt("update", data_dir)
     typer.echo(
         f"Update complete: processed={summary.processed}, retried={summary.retried}, "
         f"backfilled={summary.decision_backfilled}, matched={summary.matched}, "
         f"potential={summary.potential_matched}, unmatched={summary.unmatched}, "
         f"output_matches={summary.output_matches}, "
-        f"potential_output_matches={summary.potential_output_matches}"
+        f"potential_output_matches={summary.potential_output_matches}, "
+        f"resumed={summary.resumed}, pages={summary.catalog_pages_fetched}"
     )
 
 
@@ -248,21 +344,33 @@ def verify_pending_cmd(
             help="Explicit Decision 3.0 device override (e.g. cpu, rocm, rocm:0, cuda:0).",
         ),
     ] = None,
+    checkpoint_every: Annotated[
+        int,
+        typer.Option(
+            "--checkpoint-every",
+            callback=_validate_checkpoint_every,
+            help="Atomically flush checkpoints every N finished games.",
+        ),
+    ] = 1,
 ) -> None:
     """Verify cached games previously added without the decision model."""
-    with PoliteHttpClient() as http:
-        orch = _build_orchestrator(
-            data_dir=data_dir,
-            no_images=no_images,
-            http=http,
-            with_decision_model=True,
-            decision_model_id=decision_model_id,
-            decision_threshold=decision_threshold,
-            verify_low_score=verify_low_score,
-            use_gpu=use_gpu,
-            decision_device=decision_device,
-        )
-        summary = orch.verify_pending(limit=limit)
+    try:
+        with _sigterm_as_keyboard_interrupt(), PoliteHttpClient() as http:
+            orch = _build_orchestrator(
+                data_dir=data_dir,
+                no_images=no_images,
+                http=http,
+                with_decision_model=True,
+                decision_model_id=decision_model_id,
+                decision_threshold=decision_threshold,
+                verify_low_score=verify_low_score,
+                use_gpu=use_gpu,
+                decision_device=decision_device,
+                checkpoint_every=checkpoint_every,
+            )
+            summary = orch.verify_pending(limit=limit, checkpoint_every=checkpoint_every)
+    except KeyboardInterrupt:
+        _exit_on_interrupt("verify-pending", data_dir)
     typer.echo(
         f"Verify pending complete: backfilled={summary.decision_backfilled}, "
         f"matched={summary.matched}, potential={summary.potential_matched}, "
