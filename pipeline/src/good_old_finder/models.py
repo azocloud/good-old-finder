@@ -224,6 +224,22 @@ class VerifierScore(BaseModel):
     details: str = ""
 
 
+class DecisionVerdict(BaseModel):
+    """Outcome returned by the multimodal decision model over top-K candidates."""
+
+    selected_appid: int | None = None
+    candidate_appid: int | None = None
+    is_match: bool
+    confidence: float = Field(ge=0.0, le=1.0)
+    noul_probability: float | None = Field(default=None, ge=0.0, le=1.0)
+    model_name: str
+    reason: str = ""
+    choice_key: str | None = None
+    choice_probabilities: dict[str, float] = Field(default_factory=dict)
+    images_sent: int = 0
+    text_only_fallback: bool = False
+
+
 class MatchDecision(BaseModel):
     """Combined matching outcome for a GOG game vs. a Steam candidate."""
 
@@ -236,6 +252,8 @@ class MatchDecision(BaseModel):
     decision_verified: bool = False
     decision_model: str | None = None
     decision_confidence: float | None = None
+    decision_band: str | None = None
+    decision_verdict: DecisionVerdict | None = None
     reason: str = ""
 
 
@@ -244,15 +262,3 @@ class ScoredCandidate(BaseModel):
 
     steam: SteamFullDetails
     decision: MatchDecision
-
-
-class DecisionVerdict(BaseModel):
-    """Outcome returned by the multimodal decision model over top-K candidates."""
-
-    selected_appid: int | None = None
-    candidate_appid: int | None = None
-    is_match: bool
-    confidence: float = Field(ge=0.0, le=1.0)
-    noul_probability: float | None = Field(default=None, ge=0.0, le=1.0)
-    model_name: str
-    reason: str = ""

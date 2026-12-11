@@ -384,6 +384,8 @@ def parse_d3_response(
     *,
     model_name: str,
     min_noul_probability: float = DEFAULT_MIN_NOUL_PROBABILITY,
+    images_sent: int = 0,
+    text_only_fallback: bool = False,
 ) -> DecisionVerdict:
     """Parse `model.system_one(...)` output into a single-AppID `DecisionVerdict`."""
     answers = result.get("answers", {})
@@ -394,6 +396,8 @@ def parse_d3_response(
             confidence=0.0,
             model_name=model_name,
             reason="decision model returned malformed answers payload",
+            images_sent=images_sent,
+            text_only_fallback=text_only_fallback,
         )
 
     best_ans = answers.get("best_candidate", {})
@@ -407,16 +411,24 @@ def parse_d3_response(
                 confidence=0.0,
                 model_name=model_name,
                 reason=f"decision model error on {label}: {msg}",
+                images_sent=images_sent,
+                text_only_fallback=text_only_fallback,
             )
 
     choice_key = best_ans.get("choice") if isinstance(best_ans, dict) else None
+    choice_key_str = str(choice_key) if choice_key else None
     probs = best_ans.get("probabilities", {}) if isinstance(best_ans, dict) else {}
-    choice_prob = float(probs.get(choice_key, 0.0)) if isinstance(probs, dict) else 0.0
+    choice_probabilities = (
+        {str(k): round(float(v), 4) for k, v in probs.items()}
+        if isinstance(probs, dict)
+        else {}
+    )
+    choice_prob = float(probs.get(choice_key, 0.0) or 0.0) if isinstance(probs, dict) else 0.0
     noul_prob = float(noul_ans.get("noul", 0.0) or 0.0) if isinstance(noul_ans, dict) else 0.0
     clamped_noul = round(max(0.0, min(1.0, noul_prob)), 4)
 
     key_to_appid = {f"app_{cand.steam.appid}": cand.steam.appid for cand in candidates}
-    selected_appid = key_to_appid.get(str(choice_key)) if choice_key else None
+    selected_appid = key_to_appid.get(choice_key_str) if choice_key_str else None
 
     accepted = selected_appid is not None and noul_prob >= min_noul_probability
     if accepted:
@@ -429,6 +441,10 @@ def parse_d3_response(
             noul_probability=clamped_noul,
             model_name=model_name,
             reason=f"selected app_{selected_appid} (choice={choice_prob:.2f}, yes={noul_prob:.2f})",
+            choice_key=choice_key_str,
+            choice_probabilities=choice_probabilities,
+            images_sent=images_sent,
+            text_only_fallback=text_only_fallback,
         )
 
     reject_conf = round(max(0.0, min(1.0, 1.0 - noul_prob)), 4)
@@ -443,6 +459,10 @@ def parse_d3_response(
             f"rejected (choice={choice_key!r}, "
             f"yes={noul_prob:.2f} < {min_noul_probability:.2f})"
         ),
+        choice_key=choice_key_str,
+        choice_probabilities=choice_probabilities,
+        images_sent=images_sent,
+        text_only_fallback=text_only_fallback,
     )
 
 
@@ -537,6 +557,7 @@ class D3DecisionVerifier:
             include_images=include_images,
             max_description_chars=self.max_description_chars,
         )
+        fell_back_to_text = False
         try:
             result = model.system_one(
                 state=state,
@@ -553,6 +574,7 @@ class D3DecisionVerifier:
                 f"Image context failed for GOG {gog.gog_id} ({type(exc).__name__}: {exc}); "
                 "retrying Decision 3.0 text-only"
             )
+            fell_back_to_text = True
             result = model.system_one(state=state, questions=questions, images=None)
 
         return parse_d3_response(
@@ -560,4 +582,6 @@ class D3DecisionVerifier:
             candidates,
             model_name=self.model_name,
             min_noul_probability=self.min_noul_probability,
+            images_sent=len(images),
+            text_only_fallback=fell_back_to_text,
         )

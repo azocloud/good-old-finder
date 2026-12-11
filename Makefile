@@ -6,7 +6,7 @@
 	build-extension build-chrome build-firefox \
 	pipeline-demo pipeline-seed pipeline-seed-decision-gpu pipeline-update pipeline-update-decision \
 	pipeline-update-decision-gpu pipeline-verify-pending pipeline-verify-pending-gpu \
-	pipeline-sync-missing pipeline-overrides pipeline-gpu-info \
+	pipeline-sync-missing pipeline-overrides pipeline-gpu-info pipeline-inspect-log \
 	check-file-limits clean
 
 PIPELINE_DIR := pipeline
@@ -95,6 +95,9 @@ pipeline-overrides: ## Regenerate primary and potential JSONs with data/manual_o
 
 pipeline-gpu-info: ## Show detected PyTorch/Transformers and ROCm/CUDA GPU status
 	cd $(PIPELINE_DIR) && uv run gof-pipeline gpu-info
+
+pipeline-inspect-log: ## Query local data/match_log.sqlite3 (pass GOG_ID=<id>)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline inspect-log $(if $(GOG_ID),$(GOG_ID),) --log-file "$(DATA_DIR)/match_log.sqlite3"
 
 check-file-limits: ## Verify all source files under pipeline/ and extension/{src,tests,scripts} are < 1000 lines
 	@failed=0; \

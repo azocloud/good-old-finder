@@ -45,6 +45,7 @@ def resolve_match_decision(
             verifier_scores={},
             decision_verified=(decision_verifier is not None),
             decision_model=("no_candidates" if decision_verifier is not None else None),
+            decision_band="no_candidates",
             reason="no Steam candidates found",
         )
 
@@ -66,12 +67,14 @@ def resolve_match_decision(
                 combined_score=best_score,
                 verifier_scores=best.decision.verifier_scores,
                 decision_verified=False,
+                decision_band="heuristic_only",
                 reason=f"combined score {best_score:.3f} below cutoff {low_score_cutoff:.2f}",
             )
         return best.decision.model_copy(
             update={
                 "match_tier": "primary" if best.decision.matched else "none",
                 "decision_verified": False,
+                "decision_band": "heuristic_only",
             }
         )
 
@@ -84,6 +87,7 @@ def resolve_match_decision(
                 "decision_verified": True,
                 "decision_model": "auto_high_score",
                 "decision_confidence": best_score,
+                "decision_band": "auto_high_score",
                 "reason": f"auto-accepted (score {best_score:.3f} > {auto_accept_score:.2f})",
             }
         )
@@ -101,6 +105,7 @@ def resolve_match_decision(
                 decision_verified=True,
                 decision_model="low_score_skip",
                 decision_confidence=round(1.0 - best_score, 4),
+                decision_band="band_c_skipped",
                 reason=f"low score {best_score:.3f} < {low_score_cutoff:.2f} (skipped model)",
             )
 
@@ -117,6 +122,8 @@ def resolve_match_decision(
                 decision_verified=True,
                 decision_model=verdict.model_name,
                 decision_confidence=verdict.confidence,
+                decision_band="band_c_low_score",
+                decision_verdict=verdict,
                 reason=f"decision model rescued low-score potential match ({verdict.reason})",
             )
         return MatchDecision(
@@ -129,6 +136,8 @@ def resolve_match_decision(
             decision_verified=True,
             decision_model=verdict.model_name,
             decision_confidence=verdict.confidence,
+            decision_band="band_c_low_score",
+            decision_verdict=verdict,
             reason=f"decision model confirmed no match ({verdict.reason})",
         )
 
@@ -146,6 +155,8 @@ def resolve_match_decision(
             decision_verified=True,
             decision_model=verdict.model_name,
             decision_confidence=verdict.confidence,
+            decision_band="band_b_uncertain",
+            decision_verdict=verdict,
             reason=f"decision model confirmed primary match ({verdict.reason})",
         )
 
@@ -166,6 +177,8 @@ def resolve_match_decision(
                 decision_verified=True,
                 decision_model=verdict.model_name,
                 decision_confidence=verdict.noul_probability,
+                decision_band="band_b_uncertain",
+                decision_verdict=verdict,
                 reason=f"decision model borderline potential match ({verdict.reason})",
             )
 
@@ -179,5 +192,7 @@ def resolve_match_decision(
         decision_verified=True,
         decision_model=verdict.model_name,
         decision_confidence=verdict.confidence,
+        decision_band="band_b_uncertain",
+        decision_verdict=verdict,
         reason=f"decision model rejected match ({verdict.reason})",
     )
