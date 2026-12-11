@@ -578,11 +578,13 @@ def test_detect_gpu_environment_and_cli_gpu_info(
     )
     monkeypatch.setitem(sys.modules, "torch", rocm_torch)
     monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace())
+    monkeypatch.setitem(sys.modules, "fla", SimpleNamespace())
 
     env = detect_gpu_environment()
     assert env == {
         "torch_installed": True,
         "transformers_installed": True,
+        "flash_linear_attention_installed": True,
         "gpu_available": True,
         "backend": "rocm",
         "hip_version": "7.2.4",
@@ -598,6 +600,7 @@ def test_detect_gpu_environment_and_cli_gpu_info(
     res = runner.invoke(app, ["gpu-info"])
     assert res.exit_code == 0
     assert "backend: rocm" in res.stdout
+    assert "flash_linear_attention_installed: True" in res.stdout
     assert "triton_ok:" in res.stdout
     assert "AMD Radeon RX 9070 XT" in res.stdout
 

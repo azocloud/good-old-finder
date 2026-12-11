@@ -629,6 +629,9 @@ def gpu_info_cmd() -> None:
     info = detect_gpu_environment()
     typer.echo(f"torch_installed: {info['torch_installed']}")
     typer.echo(f"transformers_installed: {info['transformers_installed']}")
+    typer.echo(
+        f"flash_linear_attention_installed: {info['flash_linear_attention_installed']}"
+    )
     typer.echo(f"gpu_available: {info['gpu_available']}")
     typer.echo(f"backend: {info['backend']}")
     typer.echo(f"hip_version: {info['hip_version'] or 'none'}")

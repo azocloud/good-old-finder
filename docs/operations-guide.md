@@ -37,10 +37,12 @@ make pipeline-gpu-info
 # cd pipeline && uv run gof-pipeline gpu-info
 ```
 
-Confirm `"gpu_available": true`, `"triton_ok": true`, and your GPU name under `"devices"` (e.g., `backend: rocm` or `cuda`) before running `--use-gpu`.
+Confirm `"gpu_available": true`, `"triton_ok": true`, `"flash_linear_attention_installed": true`, and your GPU name under `"devices"` (e.g., `backend: rocm` or `cuda`) before running `--use-gpu`.
 
 > [!NOTE]
-> **Troubleshooting ROCm Triton circular `ImportError`:** If an older two-step install left both `triton` (PyPI CUDA) and `triton-rocm` installed in `pipeline/.venv`, `gpu-info` reports `triton_ok: false` and `gof-pipeline` fails fast before loading model weights. Re-run `make setup-decision-model-rocm` (or `cd pipeline && uv sync --extra decision-model-rocm --reinstall-package triton-rocm`) to restore a clean ROCm-only `triton-rocm` environment. Also note that the very first run downloads `vllm-sr/d3-mini` (~9 GB) once into the Hugging Face cache; subsequent runs reuse the local cache and load quickly.
+> - **`flash-linear-attention` is GPU-only:** `make setup-decision-model-rocm` installs `flash-linear-attention` for faster Triton `chunk_gated_delta_rule` kernels on GPU. Because `vllm-sr/d3-mini` treats `flash-linear-attention` as GPU-only, always pass `--use-gpu` in that environment (or run `make setup-decision-model` for CPU-only runs).
+> - **Benign `causal_conv1d` warning:** If you see `[transformers] causal_conv1d_fn is falling back to its reference PyTorch implementation`, you can safely ignore it on consumer AMD GPUs (e.g., RX 9070 XT).
+> - **Troubleshooting ROCm Triton circular `ImportError`:** If an older two-step install left both `triton` (PyPI CUDA) and `triton-rocm` installed in `pipeline/.venv`, `gpu-info` reports `triton_ok: false` and `gof-pipeline` fails fast before loading model weights. Re-run `make setup-decision-model-rocm` (or `cd pipeline && uv sync --extra decision-model-rocm --reinstall-package triton-rocm`) to restore a clean ROCm-only `triton-rocm` environment. Also note that the very first run downloads `vllm-sr/d3-mini` (~9 GB) once into the Hugging Face cache; subsequent runs reuse the local cache and load quickly.
 
 ### 0.4 Place & Verify `data/all.parquet` (Initial Seed Only)
 
