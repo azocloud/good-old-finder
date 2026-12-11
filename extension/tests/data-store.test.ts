@@ -1,0 +1,179 @@
+import { describe, expect, it } from 'vitest';
+import {
+  DEFAULT_TTL_MS,
+  REMOTE_DATA_URL,
+  STORAGE_KEY,
+  loadDataset,
+  lookupApp,
+  refreshDataset,
+  validateSteamToGogData,
+  type DataStoreDeps,
+} from '../src/data-store.ts';
+import type { SteamToGogData } from '../src/types.ts';
+
+const BUNDLED_FIXTURE: SteamToGogData = {
+  version: 1,
+  generated_at: '2026-12-11T12:00:00Z',
+  matches: {
+    '292030': {
+      gog_id: '1207664643',
+      url: 'https://www.gog.com/en/game/the_witcher_3_wild_hunt',
+    },
+  },
+};
+
+const REMOTE_FIXTURE: SteamToGogData = {
+  version: 1,
+  generated_at: '2026-12-12T00:00:00Z',
+  matches: {
+    '292030': {
+      gog_id: '1207664643',
+      url: 'https://www.gog.com/en/game/the_witcher_3_wild_hunt',
+    },
+    '1091500': {
+      gog_id: '1423049311',
+      url: 'https://www.gog.com/en/game/cyberpunk_2077',
+    },
+  },
+};
+
+function createTestDeps(options: {
+  initialStorage?: Record<string, unknown>;
+  nowMs?: number;
+  remoteResponse?: () => Promise<Response>;
+  bundledResponse?: () => Promise<Response>;
+} = {}): { deps: DataStoreDeps; store: Record<string, unknown> } {
+  const store: Record<string, unknown> = { ...(options.initialStorage ?? {}) };
+  const nowMs = options.nowMs ?? Date.parse('2026-12-11T13:00:00Z');
+
+  const deps: DataStoreDeps = {
+    async storageGet(keys) {
+      const result: Record<string, unknown> = {};
+      for (const key of keys) {
+        if (key in store) {
+          result[key] = store[key];
+        }
+      }
+      return result;
+    },
+    async storageSet(items) {
+      Object.assign(store, items);
+    },
+    getExtensionUrl(path) {
+      return `chrome-extension://test-id/${path}`;
+    },
+    async fetchFn(input) {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url === REMOTE_DATA_URL) {
+        if (options.remoteResponse) {
+          return options.remoteResponse();
+        }
+        return new Response(JSON.stringify(REMOTE_FIXTURE), { status: 200 });
+      }
+      if (url.endsWith('data/steam_to_gog.json')) {
+        if (options.bundledResponse) {
+          return options.bundledResponse();
+        }
+        return new Response(JSON.stringify(BUNDLED_FIXTURE), { status: 200 });
+      }
+      return new Response('Not found', { status: 404 });
+    },
+    now: () => nowMs,
+  };
+
+  return { deps, store };
+}
+
+describe('validateSteamToGogData', () => {
+  it('accepts valid contract data and rejects malformed or unsafe entries', () => {
+    expect(validateSteamToGogData(BUNDLED_FIXTURE)).toEqual(BUNDLED_FIXTURE);
+    expect(validateSteamToGogData(null)).toBeNull();
+    expect(validateSteamToGogData({ ...BUNDLED_FIXTURE, version: 2 })).toBeNull();
+    expect(
+      validateSteamToGogData({
+        ...BUNDLED_FIXTURE,
+        matches: {
+          '292030': { gog_id: '123', url: 'http://www.gog.com/game/bad' },
+        },
+      }),
+    ).toBeNull();
+    expect(
+      validateSteamToGogData({
+        ...BUNDLED_FIXTURE,
+        matches: {
+          not_an_id: { gog_id: '123', url: 'https://www.gog.com/game/bad' },
+        },
+      }),
+    ).toBeNull();
+  });
+});
+
+describe('data-store', () => {
+  it('falls back to bundled JSON on empty storage and caches it', async () => {
+    const { deps, store } = createTestDeps();
+    const loaded = await loadDataset({}, deps);
+
+    expect(loaded.source).toBe('bundled');
+    expect(loaded.data).toEqual(BUNDLED_FIXTURE);
+    expect(store[STORAGE_KEY]).toBeDefined();
+
+    const match = await lookupApp('292030', deps);
+    expect(match).toEqual(BUNDLED_FIXTURE.matches['292030']);
+  });
+
+  it('serves fresh local cache without network requests', async () => {
+    const nowMs = Date.parse('2026-12-11T15:00:00Z');
+    const { deps } = createTestDeps({
+      nowMs,
+      initialStorage: {
+        [STORAGE_KEY]: {
+          data: BUNDLED_FIXTURE,
+          cachedAt: '2026-12-11T14:00:00Z',
+          source: 'bundled',
+        },
+      },
+      remoteResponse: async () => {
+        throw new Error('Should not hit network while cache is fresh');
+      },
+    });
+
+    const loaded = await loadDataset({}, deps);
+    expect(loaded.source).toBe('cache');
+    expect(loaded.stale).toBe(false);
+  });
+
+  it('refreshes from remote when cache TTL has expired and gracefully falls back on errors', async () => {
+    const nowMs = Date.parse('2026-12-13T12:00:00Z');
+    const expiredCachedAt = new Date(nowMs - DEFAULT_TTL_MS - 60_000).toISOString();
+
+    const { deps: okDeps } = createTestDeps({
+      nowMs,
+      initialStorage: {
+        [STORAGE_KEY]: {
+          data: BUNDLED_FIXTURE,
+          cachedAt: expiredCachedAt,
+          source: 'bundled',
+        },
+      },
+    });
+    const refreshed = await loadDataset({}, okDeps);
+    expect(refreshed.source).toBe('remote');
+    expect(Object.keys(refreshed.data.matches)).toHaveLength(2);
+
+    const { deps: failingDeps } = createTestDeps({
+      nowMs,
+      initialStorage: {
+        [STORAGE_KEY]: {
+          data: BUNDLED_FIXTURE,
+          cachedAt: expiredCachedAt,
+          source: 'bundled',
+        },
+      },
+      remoteResponse: async () => new Response('Server error', { status: 500 }),
+    });
+    const result = await refreshDataset(failingDeps);
+    expect(result.refreshed).toBe(false);
+    expect(result.status.indexedCount).toBe(1);
+    expect(result.warning).toBeDefined();
+  });
+});

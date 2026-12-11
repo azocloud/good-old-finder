@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Good Old Finder</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header class="gof-popup-header">
+    <h1>Good Old Finder</h1>
+    <p class="gof-subtitle">Steam to GOG store link index</p>
+  </header>
+
+  <main class="gof-popup-main">
+    <dl class="gof-stats">
+      <div class="gof-stat-row">
+        <dt>Indexed games</dt>
+        <dd id="indexed-count">—</dd>
+      </div>
+      <div class="gof-stat-row">
+        <dt>Last sync</dt>
+        <dd id="last-sync">—</dd>
+      </div>
+      <div class="gof-stat-row">
+        <dt>Data source</dt>
+        <dd id="data-source">—</dd>
+      </div>
+    </dl>
+
+    <div class="gof-actions">
+      <button type="button" id="refresh-btn" class="gof-refresh-btn">Refresh Data</button>
+    </div>
+
+    <p id="status-message" class="gof-status-message" role="status" aria-live="polite"></p>
+  </main>
+
+  <footer class="gof-popup-footer">
+    <p>Active on Steam store app pages.</p>
+  </footer>
+</body>
+</html>

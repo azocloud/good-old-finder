@@ -1,0 +1,168 @@
+:root {
+  color-scheme: light dark;
+  --gof-bg: #f8f7fa;
+  --gof-surface: #ffffff;
+  --gof-border: #d5cedc;
+  --gof-text: #1c1821;
+  --gof-muted: #524a5c;
+  --gof-accent: #78387b;
+  --gof-accent-hover: #924496;
+  --gof-accent-active: #5e2b61;
+  --gof-accent-text: #ffffff;
+  --gof-focus: #5e2b61;
+  --gof-error: #a61b2b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --gof-bg: #15121a;
+    --gof-surface: #201c28;
+    --gof-border: #3d354a;
+    --gof-text: #f3eff7;
+    --gof-muted: #c2b8cf;
+    --gof-accent: #78387b;
+    --gof-accent-hover: #924496;
+    --gof-accent-active: #5e2b61;
+    --gof-accent-text: #ffffff;
+    --gof-focus: #f4d6f6;
+    --gof-error: #ff8a95;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  inline-size: 320px;
+  margin: 0;
+  padding: 16px;
+  background-color: var(--gof-bg);
+  color: var(--gof-text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.gof-popup-header {
+  margin-block-end: 12px;
+}
+
+.gof-popup-header h1 {
+  margin: 0 0 2px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.gof-subtitle {
+  margin: 0;
+  color: var(--gof-muted);
+  font-size: 12px;
+}
+
+.gof-stats {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  background-color: var(--gof-surface);
+  border: 1px solid var(--gof-border);
+  border-radius: 6px;
+}
+
+.gof-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-block: 4px;
+}
+
+.gof-stat-row + .gof-stat-row {
+  border-block-start: 1px solid var(--gof-border);
+}
+
+.gof-stat-row dt {
+  color: var(--gof-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.gof-stat-row dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: end;
+}
+
+.gof-actions {
+  display: flex;
+}
+
+.gof-refresh-btn {
+  inline-size: 100%;
+  min-block-size: 36px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background-color: var(--gof-accent);
+  color: var(--gof-accent-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.gof-refresh-btn:hover:not(:disabled) {
+  background-color: var(--gof-accent-hover);
+}
+
+.gof-refresh-btn:active:not(:disabled) {
+  background-color: var(--gof-accent-active);
+}
+
+.gof-refresh-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.gof-refresh-btn:focus-visible {
+  outline: 3px solid var(--gof-focus);
+  outline-offset: 2px;
+}
+
+.gof-status-message {
+  min-block-size: 18px;
+  margin: 10px 0 0;
+  color: var(--gof-muted);
+  font-size: 12px;
+}
+
+.gof-status-message.is-error {
+  color: var(--gof-error);
+}
+
+.gof-popup-footer {
+  margin-block-start: 12px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--gof-border);
+}
+
+.gof-popup-footer p {
+  margin: 0;
+  color: var(--gof-muted);
+  font-size: 11px;
+}
+
+@media (forced-colors: active) {
+  .gof-refresh-btn {
+    border: 2px solid ButtonText;
+    background-color: ButtonFace;
+    color: ButtonText;
+  }
+
+  .gof-refresh-btn:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}
