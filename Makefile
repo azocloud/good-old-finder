@@ -1,0 +1,91 @@
+.DEFAULT_GOAL := help
+
+.PHONY: help setup setup-pipeline setup-extension \
+	test test-pipeline test-extension \
+	lint lint-pipeline lint-extension \
+	build-extension build-chrome build-firefox \
+	pipeline-demo pipeline-seed pipeline-update pipeline-overrides \
+	check-file-limits clean
+
+PIPELINE_DIR := pipeline
+EXTENSION_DIR := extension
+DATA_DIR := $(abspath data)
+DATASET ?= datasets/all.parquet
+MAX_LINES := 1000
+
+help: ## Show available targets
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | \
+		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-22s\033[0m %s\n", $$1, $$2}'
+
+setup: setup-pipeline setup-extension ## Install dependencies for both pipeline and extension
+
+setup-pipeline: ## Install Python pipeline dependencies with uv
+	cd $(PIPELINE_DIR) && uv sync
+
+setup-extension: ## Install Node dependencies for the browser extension
+	cd $(EXTENSION_DIR) && npm install
+
+test: test-pipeline test-extension ## Run all pipeline and extension tests
+
+test-pipeline: ## Run Python pipeline unit tests
+	cd $(PIPELINE_DIR) && uv run pytest
+
+test-extension: ## Run browser extension Vitest suite
+	cd $(EXTENSION_DIR) && npm test
+
+lint: lint-pipeline lint-extension ## Run linters and typecheckers for pipeline and extension
+
+lint-pipeline: ## Run ruff and mypy on the pipeline
+	cd $(PIPELINE_DIR) && uv run ruff check . && uv run mypy src
+
+lint-extension: ## Run eslint and TypeScript typecheck on the extension
+	cd $(EXTENSION_DIR) && npm run lint && npm run typecheck
+
+build-extension: ## Build both Chrome and Firefox MV3 extension bundles
+	cd $(EXTENSION_DIR) && npm run build
+
+build-chrome: ## Build Chrome MV3 extension bundle
+	cd $(EXTENSION_DIR) && npm run build:chrome
+
+build-firefox: ## Build Firefox MV3 extension bundle
+	cd $(EXTENSION_DIR) && npm run build:firefox
+
+pipeline-demo: ## Run bounded 3-game live API smoke demo into /tmp/gof-demo
+	cd $(PIPELINE_DIR) && uv run gof-pipeline demo --limit 3 --output-dir /tmp/gof-demo
+
+pipeline-seed: ## Run initial catalog seed (override DATASET=path/to/all.parquet)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline seed --dataset "$(abspath $(DATASET))" --data-dir "$(DATA_DIR)"
+
+pipeline-update: ## Run weekly incremental GOG-to-Steam update
+	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)"
+
+pipeline-overrides: ## Regenerate data/steam_to_gog.json with data/manual_overrides.json
+	cd $(PIPELINE_DIR) && uv run gof-pipeline apply-overrides --data-dir "$(DATA_DIR)"
+
+check-file-limits: ## Verify all source files under pipeline/ and extension/{src,tests,scripts} are < 1000 lines
+	@failed=0; \
+	files=$$( { \
+		[ -d $(PIPELINE_DIR) ] && find $(PIPELINE_DIR) \
+			\( -name '.venv' -o -name '__pycache__' -o -name '.pytest_cache' -o -name '.mypy_cache' -o -name '.ruff_cache' -o -name 'dist' -o -name 'build' -o -name '*.egg-info' \) -prune -o \
+			-type f \( -name '*.py' -o -path '$(PIPELINE_DIR)/src/*' -o -path '$(PIPELINE_DIR)/tests/*' \) -print; \
+		for d in $(EXTENSION_DIR)/src $(EXTENSION_DIR)/tests $(EXTENSION_DIR)/scripts; do \
+			[ -d "$$d" ] && find "$$d" -type f; \
+		done; \
+	} ); \
+	for f in $$files; do \
+		lines=$$(wc -l < "$$f"); \
+		if [ "$$lines" -ge $(MAX_LINES) ]; then \
+			echo "FAIL: $$f has $$lines lines (limit < $(MAX_LINES))"; \
+			failed=1; \
+		fi; \
+	done; \
+	if [ "$$failed" -ne 0 ]; then \
+		exit 1; \
+	fi; \
+	echo "OK: all checked source files are under $(MAX_LINES) lines."
+
+clean: ## Remove build artifacts and caches (preserves data/*.json and datasets/)
+	rm -rf $(EXTENSION_DIR)/dist $(EXTENSION_DIR)/build \
+		$(PIPELINE_DIR)/.pytest_cache $(PIPELINE_DIR)/.mypy_cache $(PIPELINE_DIR)/.ruff_cache \
+		/tmp/gof-demo
+	[ -d $(PIPELINE_DIR) ] && find $(PIPELINE_DIR) -type d -name '__pycache__' -exec rm -rf {} + 2>/dev/null || true

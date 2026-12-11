@@ -1,0 +1,79 @@
+# Architecture Overview
+
+**Good Old Finder** connects Steam store pages to DRM-free GOG releases through a two-part architecture: an offline/weekly **GOG-to-Steam matching pipeline** and a lightweight **Manifest V3 browser extension**.
+
+---
+
+## System Diagram
+
+```
++-------------------------------------------------------------------------+
+|                        Offline / Weekly Pipeline                         |
+|                                                                         |
+|  Local Steam Index (seed)      Official Public APIs (transient RAM)     |
+|  kolioaris/steam-games         - GOG Catalog & Product API              |
+|  (appid + name ONLY)           - Steam Storesearch & Appdetails API     |
+|             \                             /                             |
+|              v                           v                              |
+|         Candidate Retrieval  --->  5-Verifier Weighted Matcher          |
+|         (Top-K = 5)                (Title, Desc, Date, Meta, Images)    |
+|                                          |                              |
+|                                          v                              |
+|                     Deterministic Override & Storage Layer              |
+|                     (Runtime forbidden-key guard + atomic write)        |
++-------------------------------------------------------------------------+
+                                           |
+          commits minimal JSON             v
+      +-------------------------------------------------------------------+
+      |  data/                                                            |
+      |  - steam_to_gog.json       (Extension lookup map: appid -> url)   |
+      |  - gog_catalog_cache.json  (Processed GOG IDs & match status)     |
+      |  - unmatched_gog.json      (Retry queue: 7d, 7d, 21d, 42d, 60d)   |
+      |  - manual_overrides.json   (Human force_match / force_exclude)    |
+      +-------------------------------------------------------------------+
+                                           |
+         bundled at build + optional 24h   v
+         raw GitHub refresh
+      +-------------------------------------------------------------------+
+      |                    Browser Extension (Chrome & Firefox MV3)       |
+      |                                                                   |
+      |  Background Service Worker / Script                               |
+      |   - Loads data/steam_to_gog.json from storage.local or bundle     |
+      |   - Optional refresh from raw.githubusercontent.com               |
+      |                                                                   |
+      |  Content Script (store.steampowered.com/app/*)                    |
+      |   - Extracts Steam App ID                                         |
+      |   - Queries background via LOOKUP_APP                             |
+      |   - Idempotently injects "Available on GOG" link if matched       |
+      |                                                                   |
+      |  Popup UI                                                         |
+      |   - Displays indexed count, sync timestamp, source, Refresh btn   |
+      +-------------------------------------------------------------------+
+```
+
+---
+
+## Core Design Principles
+
+1. **Static Lookup at Runtime (Zero Store Scraping in Browser)**
+   - The browser extension never calls Steam or GOG APIs and never sends user browsing activity to any server.
+   - All matching happens ahead of time in the Python pipeline; the extension performs instant O(1) dictionary lookups against `data/steam_to_gog.json`.
+
+2. **Minimal-Cache / No-Redistribution Invariant**
+   - Full third-party game details (descriptions, screenshots, pricing, reviews, tags, developers) are fetched transiently in memory for verification and immediately discarded.
+   - Committed JSON files under `data/` contain only IDs, titles/URLs where specified by contract, timestamps, match status/scores, and retry schedules. See [data-contracts.md](./data-contracts.md) and [licenses-and-data.md](./licenses-and-data.md).
+
+3. **Weekly Incremental Updates with Descending Retry Backoff**
+   - Rather than re-crawling all Steam/GOG titles every week, `gog_catalog_cache.json` tracks already-processed GOG IDs and `unmatched_gog.json` schedules retries with descending frequency (`7, 7, 21, 42, 60` days).
+
+4. **Human-in-the-Loop Determinism**
+   - Edge cases (editions, bundles, false positives, regional variants) are resolved deterministically via `data/manual_overrides.json` without modifying matcher heuristics or re-running API scrapes.
+
+---
+
+## Related Documentation
+
+- [Data Contracts & Minimal-Cache Invariants](./data-contracts.md)
+- [Data Pipeline](./data-pipeline.md)
+- [Browser Extension](./extension.md)
+- [Licenses, Data Sources, and Redistribution Policy](./licenses-and-data.md)
