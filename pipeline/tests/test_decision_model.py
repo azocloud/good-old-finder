@@ -2,20 +2,27 @@
 
 from __future__ import annotations
 
+import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import httpx
 import pytest
 import respx
+from typer.testing import CliRunner
 
+from good_old_finder.cli import app
 from good_old_finder.clients.gog import GogClient
 from good_old_finder.clients.steam import SteamClient
 from good_old_finder.matchers.decision_model import (
     D3DecisionVerifier,
+    DeviceSelection,
     build_d3_request,
+    detect_gpu_environment,
     parse_d3_response,
+    resolve_decision_device,
 )
 from good_old_finder.matchers.decision_router import resolve_match_decision
 from good_old_finder.matchers.scorer import MatchScorer
@@ -431,3 +438,212 @@ def test_weekly_backfill_only_rechecks_unverified_entries(tmp_path: Path) -> Non
     assert set(primary.matches.keys()) == {"10010", "10020"}
     assert set(potential.matches.keys()) == {"10030"}
     http.close()
+
+
+def _make_fake_torch(
+    *,
+    available: bool,
+    hip: str | None = None,
+    cuda: str | None = None,
+    device_names: list[str] | None = None,
+) -> SimpleNamespace:
+    names = device_names if device_names is not None else []
+    return SimpleNamespace(
+        version=SimpleNamespace(hip=hip, cuda=cuda),
+        cuda=SimpleNamespace(
+            is_available=lambda: available,
+            device_count=lambda: len(names),
+            get_device_name=lambda idx: names[idx],
+        ),
+    )
+
+
+def test_resolve_decision_device_cpu_default_and_rocm_aliases() -> None:
+    # Default: strictly CPU without touching torch
+    cpu_sel = resolve_decision_device()
+    assert cpu_sel == DeviceSelection(device="cpu", backend="cpu", device_name=None)
+
+    # Explicit "cpu" overrides use_gpu=True
+    assert resolve_decision_device(use_gpu=True, requested_device="cpu") == DeviceSelection(
+        device="cpu", backend="cpu", device_name=None
+    )
+
+    rocm_torch = _make_fake_torch(
+        available=True,
+        hip="7.2.4",
+        cuda=None,
+        device_names=["AMD Radeon RX 9070 XT", "AMD Radeon RX 7900 XTX"],
+    )
+    sel0 = resolve_decision_device(use_gpu=True, torch_module=rocm_torch)
+    assert sel0 == DeviceSelection(
+        device="cuda:0", backend="rocm", device_name="AMD Radeon RX 9070 XT"
+    )
+
+    sel1 = resolve_decision_device(requested_device="rocm:1", torch_module=rocm_torch)
+    assert sel1 == DeviceSelection(
+        device="cuda:1", backend="rocm", device_name="AMD Radeon RX 7900 XTX"
+    )
+
+    assert resolve_decision_device(requested_device="hip", torch_module=rocm_torch).device == (
+        "cuda:0"
+    )
+    assert resolve_decision_device(requested_device="hip:1", torch_module=rocm_torch).device == (
+        "cuda:1"
+    )
+    assert resolve_decision_device(requested_device="gpu", torch_module=rocm_torch).device == (
+        "cuda:0"
+    )
+
+    cuda_torch = _make_fake_torch(
+        available=True, hip=None, cuda="12.4", device_names=["NVIDIA RTX 4090"]
+    )
+    assert resolve_decision_device(use_gpu=True, torch_module=cuda_torch) == DeviceSelection(
+        device="cuda:0", backend="cuda", device_name="NVIDIA RTX 4090"
+    )
+
+
+def test_resolve_decision_device_errors_when_gpu_unavailable_or_invalid() -> None:
+    no_gpu_torch = _make_fake_torch(available=False, hip=None, cuda=None, device_names=[])
+    with pytest.raises(RuntimeError, match="make setup-decision-model-rocm"):
+        resolve_decision_device(use_gpu=True, torch_module=no_gpu_torch)
+
+    one_gpu_torch = _make_fake_torch(
+        available=True, hip="7.2.4", device_names=["AMD Radeon RX 9070 XT"]
+    )
+    with pytest.raises(RuntimeError, match="sees 1 GPU"):
+        resolve_decision_device(requested_device="rocm:1", torch_module=one_gpu_torch)
+
+    with pytest.raises(ValueError, match="Unsupported decision device"):
+        resolve_decision_device(requested_device="tpu:0", torch_module=one_gpu_torch)
+
+
+def test_d3_load_model_passes_explicit_device_and_falls_back_on_typeerror(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    recorded_calls: list[dict[str, Any]] = []
+
+    class _FakeModel:
+        def __init__(self) -> None:
+            self.moved_to: str | None = None
+
+        def to(self, device: str) -> _FakeModel:
+            self.moved_to = device
+            return self
+
+    class _FakeAutoModel:
+        @staticmethod
+        def from_pretrained(model_id: str, **kwargs: Any) -> _FakeModel:
+            recorded_calls.append({"model_id": model_id, **kwargs})
+            return _FakeModel()
+
+    monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(AutoModel=_FakeAutoModel))
+
+    # Default use_gpu=False MUST explicitly pass device="cpu" (never None)
+    verifier_cpu = D3DecisionVerifier()
+    verifier_cpu._load_model()
+    assert recorded_calls[-1]["device"] == "cpu"
+    assert recorded_calls[-1]["trust_remote_code"] is True
+
+    # ROCm GPU selection passes device="cuda:0"
+    rocm_torch = _make_fake_torch(
+        available=True, hip="7.2.4", device_names=["AMD Radeon RX 9070 XT"]
+    )
+    monkeypatch.setitem(sys.modules, "torch", rocm_torch)
+    verifier_gpu = D3DecisionVerifier(use_gpu=True)
+    verifier_gpu._load_model()
+    assert recorded_calls[-1]["device"] == "cuda:0"
+    assert verifier_gpu.device_selection == DeviceSelection(
+        device="cuda:0", backend="rocm", device_name="AMD Radeon RX 9070 XT"
+    )
+
+    # Custom model rejecting `device` kwarg falls back to `.to(selection.device)`
+    class _LegacyAutoModel:
+        @staticmethod
+        def from_pretrained(model_id: str, trust_remote_code: bool = False) -> _FakeModel:
+            assert trust_remote_code is True
+            return _FakeModel()
+
+    monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(AutoModel=_LegacyAutoModel))
+    verifier_legacy = D3DecisionVerifier(device="rocm:0")
+    loaded = verifier_legacy._load_model()
+    assert loaded.moved_to == "cuda:0"
+
+
+def test_detect_gpu_environment_and_cli_gpu_info(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    rocm_torch = _make_fake_torch(
+        available=True, hip="7.2.4", device_names=["AMD Radeon RX 9070 XT"]
+    )
+    monkeypatch.setitem(sys.modules, "torch", rocm_torch)
+    monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace())
+
+    env = detect_gpu_environment()
+    assert env == {
+        "torch_installed": True,
+        "transformers_installed": True,
+        "gpu_available": True,
+        "backend": "rocm",
+        "hip_version": "7.2.4",
+        "cuda_version": None,
+        "device_count": 1,
+        "devices": ["AMD Radeon RX 9070 XT"],
+    }
+
+    runner = CliRunner()
+    res = runner.invoke(app, ["gpu-info"])
+    assert res.exit_code == 0
+    assert "backend: rocm" in res.stdout
+    assert "AMD Radeon RX 9070 XT" in res.stdout
+
+    # Also verify all GPU-aware commands advertise --use-gpu / --no-use-gpu and --decision-device
+    for subcmd in ("seed", "update", "verify-pending", "demo", "match-one"):
+        help_res = runner.invoke(app, [subcmd, "--help"])
+        assert help_res.exit_code == 0, help_res.stdout
+        assert "--use-gpu" in help_res.stdout
+        assert "--no-use-gpu" in help_res.stdout
+        assert "--decision-device" in help_res.stdout
+
+    # Verify CLI --use-gpu / --decision-device flags wire into D3DecisionVerifier
+    captured_kwargs: list[dict[str, Any]] = []
+
+    class _StubVerifier:
+        model_name = "vllm-sr/d3-mini"
+
+        def __init__(self, **kwargs: Any) -> None:
+            captured_kwargs.append(kwargs)
+
+        def decide(
+            self,
+            gog: GogFullDetails,
+            candidates: list[ScoredCandidate],
+            *,
+            include_images: bool = True,
+        ) -> DecisionVerdict:
+            return DecisionVerdict(
+                selected_appid=candidates[0].steam.appid if candidates else None,
+                is_match=bool(candidates),
+                confidence=0.9,
+                model_name=self.model_name,
+            )
+
+    monkeypatch.setattr("good_old_finder.cli.D3DecisionVerifier", _StubVerifier)
+    demo_out = tmp_path / "demo-out"
+    demo_res = runner.invoke(
+        app,
+        [
+            "demo",
+            "--offline",
+            "--limit",
+            "1",
+            "--output-dir",
+            str(demo_out),
+            "--with-decision-model",
+            "--use-gpu",
+            "--decision-device",
+            "rocm:0",
+        ],
+    )
+    assert demo_res.exit_code == 0, demo_res.stdout
+    assert captured_kwargs[-1]["use_gpu"] is True
+    assert captured_kwargs[-1]["device"] == "rocm:0"

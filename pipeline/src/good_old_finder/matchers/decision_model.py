@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any, Protocol
+import importlib.util
+import sys
+from dataclasses import dataclass
+from typing import Any, Literal, Protocol
 
 from bs4 import BeautifulSoup
 
@@ -17,6 +20,147 @@ DEFAULT_DECISION_MODEL_ID = "vllm-sr/d3-mini"
 DEFAULT_MIN_NOUL_PROBABILITY = 0.55
 DEFAULT_MAX_DESCRIPTION_CHARS = 800
 MAX_CONTEXT_IMAGES = 3
+ROCM_PYTORCH_INDEX_URL = "https://download.pytorch.org/whl/rocm7.2"
+
+
+@dataclass(frozen=True)
+class DeviceSelection:
+    """Resolved execution device and backend for the Decision 3.0 model."""
+
+    device: str
+    backend: Literal["cpu", "rocm", "cuda"]
+    device_name: str | None = None
+
+
+def _normalize_device_request(
+    use_gpu: bool,
+    requested_device: str | None,
+) -> tuple[str, int | None]:
+    if requested_device is None or not requested_device.strip():
+        return ("cuda:0", 0) if use_gpu else ("cpu", None)
+
+    raw = requested_device.strip().lower()
+    if raw == "cpu":
+        return "cpu", None
+    if raw in {"gpu", "rocm", "hip", "cuda"}:
+        return "cuda:0", 0
+    if ":" in raw:
+        prefix, idx_str = raw.split(":", 1)
+        if prefix in {"gpu", "rocm", "hip", "cuda"} and idx_str.isdigit():
+            idx = int(idx_str)
+            return f"cuda:{idx}", idx
+
+    raise ValueError(
+        f"Unsupported decision device {requested_device!r}. "
+        "Expected 'cpu', 'gpu', 'rocm[:N]', 'hip[:N]', or 'cuda[:N]'."
+    )
+
+
+def _import_torch(torch_module: Any | None) -> Any | None:
+    if torch_module is not None:
+        return torch_module
+    try:
+        import torch
+    except ImportError:
+        return None
+    return torch
+
+
+def resolve_decision_device(
+    use_gpu: bool = False,
+    requested_device: str | None = None,
+    torch_module: Any | None = None,
+) -> DeviceSelection:
+    """Resolve CPU vs opt-in ROCm/CUDA GPU device without ever passing device=None."""
+    normalized, device_index = _normalize_device_request(use_gpu, requested_device)
+    if normalized == "cpu" or device_index is None:
+        return DeviceSelection(device="cpu", backend="cpu", device_name=None)
+
+    torch_mod = _import_torch(torch_module)
+    if torch_mod is None:
+        raise RuntimeError(
+            "GPU execution was requested, but PyTorch is not installed. "
+            "Install Decision 3.0 dependencies with `cd pipeline && uv sync --extra "
+            "decision-model` "
+            f"(for AMD ROCm GPUs: `make setup-decision-model-rocm` using "
+            f"{ROCM_PYTORCH_INDEX_URL}), or omit --use-gpu to run on CPU."
+        )
+
+    cuda_ns = getattr(torch_mod, "cuda", None)
+    if cuda_ns is None or not cuda_ns.is_available():
+        raise RuntimeError(
+            "GPU execution was requested, but no ROCm or CUDA GPU was detected by PyTorch "
+            "(torch.cuda.is_available() is False). "
+            "For AMD GPUs, install ROCm PyTorch wheels with `make setup-decision-model-rocm` "
+            f"(using {ROCM_PYTORCH_INDEX_URL} for ROCm 7.2), "
+            "or omit --use-gpu to run on CPU."
+        )
+
+    device_count = int(cuda_ns.device_count())
+    if device_index < 0 or device_index >= device_count:
+        raise RuntimeError(
+            f"Requested GPU device {normalized!r} (index {device_index}), "
+            f"but PyTorch sees {device_count} GPU device(s)."
+        )
+
+    version_ns = getattr(torch_mod, "version", None)
+    hip_version = getattr(version_ns, "hip", None) if version_ns is not None else None
+    backend: Literal["rocm", "cuda"] = "rocm" if hip_version else "cuda"
+    device_name = str(cuda_ns.get_device_name(device_index))
+    return DeviceSelection(
+        device=normalized,
+        backend=backend,
+        device_name=device_name,
+    )
+
+
+def detect_gpu_environment(torch_module: Any | None = None) -> dict[str, Any]:
+    """Inspect PyTorch, Transformers, and ROCm/CUDA GPU availability without downloads."""
+    if "transformers" in sys.modules:
+        transformers_installed = sys.modules["transformers"] is not None
+    else:
+        try:
+            transformers_installed = importlib.util.find_spec("transformers") is not None
+        except (ImportError, ValueError):
+            transformers_installed = False
+
+    torch_mod = _import_torch(torch_module)
+    if torch_mod is None:
+        return {
+            "torch_installed": False,
+            "transformers_installed": transformers_installed,
+            "gpu_available": False,
+            "backend": "cpu",
+            "hip_version": None,
+            "cuda_version": None,
+            "device_count": 0,
+            "devices": [],
+        }
+
+    version_ns = getattr(torch_mod, "version", None)
+    hip_version = getattr(version_ns, "hip", None) if version_ns is not None else None
+    cuda_version = getattr(version_ns, "cuda", None) if version_ns is not None else None
+    cuda_ns = getattr(torch_mod, "cuda", None)
+    gpu_available = bool(cuda_ns is not None and cuda_ns.is_available())
+    device_count = int(cuda_ns.device_count()) if gpu_available and cuda_ns is not None else 0
+    devices = (
+        [str(cuda_ns.get_device_name(idx)) for idx in range(device_count)]
+        if cuda_ns is not None
+        else []
+    )
+    backend: Literal["cpu", "rocm", "cuda"] = (
+        ("rocm" if hip_version else "cuda") if gpu_available else "cpu"
+    )
+    return {
+        "torch_installed": True,
+        "transformers_installed": transformers_installed,
+        "gpu_available": gpu_available,
+        "backend": backend,
+        "hip_version": hip_version,
+        "cuda_version": cuda_version,
+        "device_count": device_count,
+        "devices": devices,
+    }
 
 
 class DecisionVerifier(Protocol):
@@ -214,18 +358,25 @@ class D3DecisionVerifier:
         model_id: str = DEFAULT_DECISION_MODEL_ID,
         min_noul_probability: float = DEFAULT_MIN_NOUL_PROBABILITY,
         max_description_chars: int = DEFAULT_MAX_DESCRIPTION_CHARS,
+        use_gpu: bool = False,
         device: str | None = None,
         model: Any | None = None,
     ) -> None:
         self.model_name = model_id
         self.min_noul_probability = min_noul_probability
         self.max_description_chars = max_description_chars
+        self.use_gpu = use_gpu
         self.device = device
+        self.device_selection: DeviceSelection | None = None
         self._model = model
 
     def _load_model(self) -> Any:
         if self._model is not None:
             return self._model
+        selection = resolve_decision_device(
+            use_gpu=self.use_gpu,
+            requested_device=self.device,
+        )
         try:
             from transformers import AutoModel
         except ImportError as exc:
@@ -234,9 +385,17 @@ class D3DecisionVerifier:
                 "Install them with: cd pipeline && uv sync --extra decision-model"
             ) from exc
 
-        loaded = AutoModel.from_pretrained(self.model_name, trust_remote_code=True)
-        if self.device is not None and hasattr(loaded, "to"):
-            loaded = loaded.to(self.device)
+        try:
+            loaded = AutoModel.from_pretrained(
+                self.model_name,
+                trust_remote_code=True,
+                device=selection.device,
+            )
+        except TypeError:
+            loaded = AutoModel.from_pretrained(self.model_name, trust_remote_code=True)
+            if hasattr(loaded, "to"):
+                loaded = loaded.to(selection.device)
+        self.device_selection = selection
         self._model = loaded
         return loaded
 
