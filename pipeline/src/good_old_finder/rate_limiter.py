@@ -10,6 +10,8 @@ from urllib.parse import urlparse
 
 import httpx
 
+RetryCallback = Callable[[str, int, float, int, int], None]
+
 DEFAULT_HOST_INTERVALS: dict[str, float] = {
     "store.steampowered.com": 1.5,
     "catalog.gog.com": 0.5,
@@ -97,6 +99,7 @@ class PoliteHttpClient:
         max_backoff: float = 60.0,
         sleep_fn: Callable[[float], None] = time.sleep,
         timeout: float = 20.0,
+        on_retry: RetryCallback | None = None,
     ) -> None:
         self._owns_client = client is None
         self._client = client or httpx.Client(
@@ -109,6 +112,7 @@ class PoliteHttpClient:
         self._base_backoff = base_backoff
         self._max_backoff = max_backoff
         self._sleep = sleep_fn
+        self._on_retry = on_retry
 
     def close(self) -> None:
         """Close the underlying httpx.Client if owned by this instance."""
@@ -124,6 +128,7 @@ class PoliteHttpClient:
     def get(self, url: str, params: dict[str, str | int] | None = None) -> httpx.Response:
         """Issue a rate-limited GET request, retrying on 429/5xx and transport errors."""
         last_error: Exception | None = None
+        host = urlparse(url).netloc.lower()
         for attempt in range(self._max_retries + 1):
             self._limiter.wait_for(url)
             try:
@@ -133,6 +138,8 @@ class PoliteHttpClient:
                 if attempt >= self._max_retries:
                     raise
                 delay = min(self._max_backoff, self._base_backoff * (2**attempt))
+                if self._on_retry is not None:
+                    self._on_retry(host, 0, delay, attempt + 1, self._max_retries)
                 self._sleep(delay)
                 continue
 
@@ -146,6 +153,10 @@ class PoliteHttpClient:
             retry_after = parse_retry_after(response.headers.get("Retry-After"))
             backoff = min(self._max_backoff, self._base_backoff * (2**attempt))
             delay = min(self._max_backoff, retry_after if retry_after is not None else backoff)
+            if self._on_retry is not None:
+                self._on_retry(
+                    host, response.status_code, delay, attempt + 1, self._max_retries
+                )
             self._sleep(delay)
 
         assert last_error is not None

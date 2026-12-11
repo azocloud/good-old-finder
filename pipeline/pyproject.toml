@@ -15,6 +15,7 @@ dependencies = [
     "imagehash>=4.3.1",
     "beautifulsoup4>=4.12.3",
     "pydantic>=2.8.0",
+    "rich>=13.0.0",
     "typer>=0.12.5",
 ]
 

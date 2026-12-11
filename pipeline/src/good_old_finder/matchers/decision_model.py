@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
@@ -361,6 +363,7 @@ class D3DecisionVerifier:
         use_gpu: bool = False,
         device: str | None = None,
         model: Any | None = None,
+        on_status: Callable[[str], None] | None = None,
     ) -> None:
         self.model_name = model_id
         self.min_noul_probability = min_noul_probability
@@ -369,6 +372,11 @@ class D3DecisionVerifier:
         self.device = device
         self.device_selection: DeviceSelection | None = None
         self._model = model
+        self._on_status = on_status
+
+    def _emit(self, message: str) -> None:
+        if self._on_status is not None:
+            self._on_status(message)
 
     def _load_model(self) -> Any:
         if self._model is not None:
@@ -377,6 +385,13 @@ class D3DecisionVerifier:
             use_gpu=self.use_gpu,
             requested_device=self.device,
         )
+        device_label = (
+            f"{selection.backend}:{selection.device} ({selection.device_name})"
+            if selection.device_name
+            else f"{selection.backend} ({selection.device})"
+        )
+        self._emit(f"Loading Decision 3.0 model {self.model_name} on {device_label}...")
+        t0 = time.monotonic()
         try:
             from transformers import AutoModel
         except ImportError as exc:
@@ -395,6 +410,8 @@ class D3DecisionVerifier:
             loaded = AutoModel.from_pretrained(self.model_name, trust_remote_code=True)
             if hasattr(loaded, "to"):
                 loaded = loaded.to(selection.device)
+        elapsed = time.monotonic() - t0
+        self._emit(f"Loaded Decision 3.0 model {self.model_name} in {elapsed:.1f}s")
         self.device_selection = selection
         self._model = loaded
         return loaded
@@ -433,6 +450,9 @@ class D3DecisionVerifier:
             if not images:
                 raise
             # Retry text-only if a remote image URL fails to fetch or decode.
+            self._emit(
+                f"Image context failed for GOG {gog.gog_id}; retrying Decision 3.0 text-only"
+            )
             result = model.system_one(state=state, questions=questions, images=None)
 
         return parse_d3_response(

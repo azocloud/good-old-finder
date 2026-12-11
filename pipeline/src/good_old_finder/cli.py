@@ -23,6 +23,7 @@ from good_old_finder.matchers.decision_model import (
 from good_old_finder.matchers.scorer import MatchScorer
 from good_old_finder.models import SteamToGogData
 from good_old_finder.orchestrator import PipelineOrchestrator
+from good_old_finder.progress import ProgressReporter, RichProgressReporter
 from good_old_finder.rate_limiter import PoliteHttpClient
 from good_old_finder.storage.store import DataStore, load_json_model
 
@@ -71,6 +72,22 @@ def _exit_on_interrupt(command_name: str, data_dir: Path) -> NoReturn:
     raise typer.Exit(code=130)
 
 
+def _make_reporter(verbose: bool, quiet: bool) -> RichProgressReporter:
+    return RichProgressReporter(verbose=verbose, quiet=quiet)
+
+
+def _make_http(reporter: ProgressReporter) -> PoliteHttpClient:
+    def _on_retry(
+        host: str, status_code: int, delay: float, attempt: int, max_retries: int
+    ) -> None:
+        reason = f"HTTP {status_code}" if status_code else "network error"
+        reporter.warning(
+            f"{host} returned {reason}; retrying in {delay:.1f}s ({attempt}/{max_retries})"
+        )
+
+    return PoliteHttpClient(on_retry=_on_retry)
+
+
 def _build_orchestrator(
     data_dir: Path,
     no_images: bool,
@@ -83,6 +100,7 @@ def _build_orchestrator(
     use_gpu: bool = False,
     decision_device: str | None = None,
     checkpoint_every: int = 1,
+    reporter: ProgressReporter | None = None,
 ) -> PipelineOrchestrator:
     decision_verifier = (
         D3DecisionVerifier(
@@ -90,6 +108,7 @@ def _build_orchestrator(
             min_noul_probability=decision_threshold,
             use_gpu=use_gpu,
             device=decision_device,
+            on_status=(reporter.info if reporter is not None else None),
         )
         if with_decision_model
         else None
@@ -103,6 +122,7 @@ def _build_orchestrator(
         verify_low_score=verify_low_score,
         include_decision_images=not no_images,
         checkpoint_every=checkpoint_every,
+        reporter=reporter,
     )
 
 
@@ -175,10 +195,19 @@ def seed(
             help="Resume an interrupted seed run from saved sync_state, or start fresh.",
         ),
     ] = True,
+    verbose: Annotated[
+        bool,
+        typer.Option("--verbose", "-v", help="Show detailed candidate and verifier logs."),
+    ] = False,
+    quiet: Annotated[
+        bool,
+        typer.Option("--quiet", "-q", help="Suppress progress bar and intermediate logs."),
+    ] = False,
 ) -> None:
     """Initial seed matching GOG catalog games against a local Steam title index."""
+    reporter = _make_reporter(verbose=verbose, quiet=quiet)
     try:
-        with _sigterm_as_keyboard_interrupt(), PoliteHttpClient() as http:
+        with _sigterm_as_keyboard_interrupt(), _make_http(reporter) as http:
             orch = _build_orchestrator(
                 data_dir=data_dir,
                 no_images=no_images,
@@ -190,6 +219,7 @@ def seed(
                 use_gpu=use_gpu,
                 decision_device=decision_device,
                 checkpoint_every=checkpoint_every,
+                reporter=reporter,
             )
             summary = orch.seed(
                 dataset_path=dataset,
@@ -272,10 +302,19 @@ def update(
             help="Resume an interrupted update run from saved sync_state, or start fresh.",
         ),
     ] = True,
+    verbose: Annotated[
+        bool,
+        typer.Option("--verbose", "-v", help="Show detailed candidate and verifier logs."),
+    ] = False,
+    quiet: Annotated[
+        bool,
+        typer.Option("--quiet", "-q", help="Suppress progress bar and intermediate logs."),
+    ] = False,
 ) -> None:
     """Weekly incremental update: match new GOG IDs, due retries, and unverified entries."""
+    reporter = _make_reporter(verbose=verbose, quiet=quiet)
     try:
-        with _sigterm_as_keyboard_interrupt(), PoliteHttpClient() as http:
+        with _sigterm_as_keyboard_interrupt(), _make_http(reporter) as http:
             orch = _build_orchestrator(
                 data_dir=data_dir,
                 no_images=no_images,
@@ -287,6 +326,7 @@ def update(
                 use_gpu=use_gpu,
                 decision_device=decision_device,
                 checkpoint_every=checkpoint_every,
+                reporter=reporter,
             )
             summary = orch.update(
                 max_pages=max_pages,
@@ -352,10 +392,19 @@ def verify_pending_cmd(
             help="Atomically flush checkpoints every N finished games.",
         ),
     ] = 1,
+    verbose: Annotated[
+        bool,
+        typer.Option("--verbose", "-v", help="Show detailed candidate and verifier logs."),
+    ] = False,
+    quiet: Annotated[
+        bool,
+        typer.Option("--quiet", "-q", help="Suppress progress bar and intermediate logs."),
+    ] = False,
 ) -> None:
     """Verify cached games previously added without the decision model."""
+    reporter = _make_reporter(verbose=verbose, quiet=quiet)
     try:
-        with _sigterm_as_keyboard_interrupt(), PoliteHttpClient() as http:
+        with _sigterm_as_keyboard_interrupt(), _make_http(reporter) as http:
             orch = _build_orchestrator(
                 data_dir=data_dir,
                 no_images=no_images,
@@ -367,6 +416,7 @@ def verify_pending_cmd(
                 use_gpu=use_gpu,
                 decision_device=decision_device,
                 checkpoint_every=checkpoint_every,
+                reporter=reporter,
             )
             summary = orch.verify_pending(limit=limit, checkpoint_every=checkpoint_every)
     except KeyboardInterrupt:
@@ -382,10 +432,21 @@ def verify_pending_cmd(
 @app.command("apply-overrides")
 def apply_overrides_cmd(
     data_dir: Annotated[Path, typer.Option("--data-dir", help="Data directory.")] = Path("data"),
+    verbose: Annotated[
+        bool,
+        typer.Option("--verbose", "-v", help="Show detailed logs."),
+    ] = False,
+    quiet: Annotated[
+        bool,
+        typer.Option("--quiet", "-q", help="Suppress intermediate logs."),
+    ] = False,
 ) -> None:
     """Recompute primary and potential Steam-to-GOG JSONs using manual_overrides.json."""
-    with PoliteHttpClient() as http:
-        orch = _build_orchestrator(data_dir=data_dir, no_images=True, http=http)
+    reporter = _make_reporter(verbose=verbose, quiet=quiet)
+    with _make_http(reporter) as http:
+        orch = _build_orchestrator(
+            data_dir=data_dir, no_images=True, http=http, reporter=reporter
+        )
         output = orch.apply_overrides()
     store = DataStore(data_dir)
     potential_data = load_json_model(store.potential_steam_to_gog_path, SteamToGogData)
@@ -443,9 +504,18 @@ def demo(
             help="Explicit Decision 3.0 device override (e.g. cpu, rocm, rocm:0, cuda:0).",
         ),
     ] = None,
+    verbose: Annotated[
+        bool,
+        typer.Option("--verbose", "-v", help="Show detailed candidate and verifier logs."),
+    ] = False,
+    quiet: Annotated[
+        bool,
+        typer.Option("--quiet", "-q", help="Suppress progress bar and intermediate logs."),
+    ] = False,
 ) -> None:
     """Run a small bounded matching demo (never runs a full catalog crawl)."""
-    with PoliteHttpClient() as http:
+    reporter = _make_reporter(verbose=verbose, quiet=quiet)
+    with _make_http(reporter) as http:
         orch = _build_orchestrator(
             data_dir=output_dir,
             no_images=no_images,
@@ -456,6 +526,7 @@ def demo(
             verify_low_score=verify_low_score,
             use_gpu=use_gpu,
             decision_device=decision_device,
+            reporter=reporter,
         )
         summary = orch.demo(limit=limit, output_dir=output_dir, offline=offline)
     typer.echo(
@@ -512,9 +583,18 @@ def match_one_cmd(
             help="Explicit Decision 3.0 device override (e.g. cpu, rocm, rocm:0, cuda:0).",
         ),
     ] = None,
+    verbose: Annotated[
+        bool,
+        typer.Option("--verbose", "-v", help="Show detailed candidate and verifier logs."),
+    ] = False,
+    quiet: Annotated[
+        bool,
+        typer.Option("--quiet", "-q", help="Suppress intermediate logs."),
+    ] = False,
 ) -> None:
     """Match a single GOG product ID against Steam and print verifier breakdown."""
-    with PoliteHttpClient() as http:
+    reporter = _make_reporter(verbose=verbose, quiet=quiet)
+    with _make_http(reporter) as http:
         orch = _build_orchestrator(
             data_dir=Path("data"),
             no_images=no_images,
@@ -525,6 +605,7 @@ def match_one_cmd(
             verify_low_score=verify_low_score,
             use_gpu=use_gpu,
             decision_device=decision_device,
+            reporter=reporter,
         )
         details, decision = orch.match_one(gog_id=gog_id, dataset_path=dataset)
     typer.echo(
