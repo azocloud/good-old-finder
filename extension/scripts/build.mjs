@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
+import { generateLicensesBundle } from './generate-licenses.mjs';
 
 const currentFile = fileURLToPath(import.meta.url);
 const extensionRoot = resolve(dirname(currentFile), '..');
@@ -70,6 +71,13 @@ async function buildTarget(target) {
   await cp(
     resolve(repoRoot, 'data', 'steam_to_gog_potential.json'),
     resolve(outDir, 'data', 'steam_to_gog_potential.json'),
+  );
+
+  const licensesBundle = await generateLicensesBundle(repoRoot, extensionRoot);
+  await writeFile(
+    resolve(outDir, 'data', 'licenses.json'),
+    `${JSON.stringify(licensesBundle, null, 2)}\n`,
+    'utf8',
   );
 
   await buildManifest(target, outDir);

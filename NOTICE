@@ -1,0 +1,45 @@
+Good Old Finder
+Copyright (c) 2026 azocloud
+Repository: https://github.com/azocloud/good-old-finder
+
+This software is licensed under the MIT License (see LICENSE).
+
+================================================================================
+THIRD-PARTY DATA SOURCES & MODELS
+================================================================================
+
+1. kolioaris/steam-games
+   - Source: https://huggingface.co/datasets/kolioaris/steam-games
+   - License: Creative Commons Attribution-NonCommercial 4.0 International
+     (CC-BY-NC-4.0) — see licenses/CC-BY-NC-4.0.txt
+   - Role & Attribution: Used exclusively as an offline, local-only,
+     title-only initial candidate seed index (Steam App ID and game title)
+     during pipeline seeding. The raw dataset is never committed, bundled,
+     or redistributed. Use of this dataset is subject to the CC-BY-NC-4.0
+     non-commercial terms.
+
+2. vllm-sr/d3-mini (Decision 3.0)
+   - Source: https://huggingface.co/vllm-sr/d3-mini
+   - License: Apache License, Version 2.0 (Apache-2.0) — see
+     licenses/APACHE-2.0.txt
+   - Role & Attribution: Optional multimodal decision model used during
+     offline pipeline verification (--with-decision-model). Weights are not
+     bundled in this repository or extension packages.
+
+================================================================================
+TRADEMARK & AFFILIATION DISCLAIMER
+================================================================================
+
+Good Old Finder is an independent, unofficial open-source project and is not
+affiliated with, endorsed by, or sponsored by Valve Corporation (Steam) or
+GOG sp. z o.o. (GOG.com). All trademarks, service marks, product names, and
+logos are the property of their respective owners.
+
+================================================================================
+THIRD-PARTY SOFTWARE LIBRARIES
+================================================================================
+
+The browser extension and data pipeline use open-source third-party libraries
+declared in extension/package.json and pipeline/pyproject.toml. Built extension
+packages include a complete, automatically generated manifest and verbatim
+license bundle at data/licenses.json.

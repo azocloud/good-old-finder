@@ -50,6 +50,36 @@ function readPngDimensions(filePath: string): { width: number; height: number } 
   };
 }
 
+interface LicensesBundleContract {
+  version: number;
+  generated_at: string;
+  project: {
+    name: string;
+    license: string;
+    repository: string;
+    notice: string;
+    license_text: string;
+  };
+  disclaimers: string[];
+  data_sources: Array<{
+    name: string;
+    role: string;
+    license: string;
+    url: string;
+    license_url: string;
+    attribution: string;
+    license_text: string;
+  }>;
+  libraries: Array<{
+    name: string;
+    version: string;
+    scope: string;
+    license: string;
+    repository: string | null;
+    license_text: string;
+  }>;
+}
+
 function assertNoForbiddenFields(value: unknown): void {
   if (typeof value !== 'object' || value === null) {
     return;
@@ -122,6 +152,51 @@ describe('built extension manifests and assets', () => {
       const potentialJson: unknown = JSON.parse(readFileSync(potentialDataPath, 'utf8'));
       expect(validateSteamToGogData(potentialJson)).not.toBeNull();
       assertNoForbiddenFields(potentialJson);
+
+      const licensesPath = resolve(distDir, 'data', 'licenses.json');
+      expect(existsSync(licensesPath)).toBe(true);
+      const licenses = JSON.parse(readFileSync(licensesPath, 'utf8')) as LicensesBundleContract;
+      expect(licenses.version).toBe(1);
+      expect(licenses.generated_at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+      expect(licenses.project.name).toBe('Good Old Finder');
+      expect(licenses.project.license).toBe('MIT');
+      expect(licenses.project.license_text).toContain('MIT License');
+      expect(licenses.project.license_text).toContain('Copyright (c) 2026 azocloud');
+      expect(licenses.project.notice).toContain('kolioaris/steam-games');
+      expect(licenses.project.notice).toContain('vllm-sr/d3-mini');
+
+      expect(licenses.disclaimers.length).toBeGreaterThanOrEqual(1);
+      expect(licenses.disclaimers.join(' ')).toContain('Valve Corporation');
+      expect(licenses.disclaimers.join(' ')).toContain('GOG');
+
+      const steamGames = licenses.data_sources.find((d) => d.name === 'kolioaris/steam-games');
+      expect(steamGames).toBeDefined();
+      expect(steamGames?.license).toBe('CC-BY-NC-4.0');
+      expect(steamGames?.license_text).toContain('Attribution-NonCommercial 4.0 International');
+      expect(steamGames?.license_text).toContain('Creative Commons Corporation');
+
+      const d3Mini = licenses.data_sources.find((d) => d.name.includes('vllm-sr/d3-mini'));
+      expect(d3Mini).toBeDefined();
+      expect(d3Mini?.license).toBe('Apache-2.0');
+      expect(d3Mini?.license_text).toContain('Apache License');
+      expect(d3Mini?.license_text).toContain('Version 2.0, January 2004');
+
+      expect(licenses.libraries.length).toBeGreaterThan(0);
+      const scopes = new Set(licenses.libraries.map((lib) => lib.scope));
+      expect(scopes.has('extension-build')).toBe(true);
+      expect(scopes.has('pipeline-runtime')).toBe(true);
+      expect(scopes.has('pipeline-optional')).toBe(true);
+      expect(licenses.libraries.some((lib) => lib.name === 'esbuild')).toBe(true);
+      expect(licenses.libraries.some((lib) => lib.name === 'httpx')).toBe(true);
+      expect(licenses.libraries.some((lib) => lib.name === 'transformers')).toBe(true);
+
+      for (const lib of licenses.libraries) {
+        expect(lib.name.length).toBeGreaterThan(0);
+        expect(lib.version.length).toBeGreaterThan(0);
+        expect(lib.scope.length).toBeGreaterThan(0);
+        expect(lib.license.length).toBeGreaterThan(0);
+        expect(lib.license_text.trim().length).toBeGreaterThan(0);
+      }
     });
   }
 });
