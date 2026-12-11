@@ -136,6 +136,12 @@ class GogCatalogItem(BaseModel):
     tags: list[str] = Field(default_factory=list)
     cover_url: str | None = None
     screenshots: list[str] = Field(default_factory=list)
+    product_type: str = "game"
+    platforms: list[str] = Field(default_factory=list)
+    features: list[str] = Field(default_factory=list)
+    languages: list[str] = Field(default_factory=list)
+    base_price_usd: float | None = None
+    is_free: bool | None = None
 
 
 class GogFullDetails(BaseModel):
@@ -153,6 +159,12 @@ class GogFullDetails(BaseModel):
     tags: list[str] = Field(default_factory=list)
     cover_url: str | None = None
     screenshots: list[str] = Field(default_factory=list)
+    product_type: str = "game"
+    platforms: list[str] = Field(default_factory=list)
+    features: list[str] = Field(default_factory=list)
+    languages: list[str] = Field(default_factory=list)
+    base_price_usd: float | None = None
+    is_free: bool | None = None
 
 
 class SteamCandidate(BaseModel):
@@ -178,6 +190,11 @@ class SteamFullDetails(BaseModel):
     categories: list[str] = Field(default_factory=list)
     header_image: str | None = None
     screenshots: list[str] = Field(default_factory=list)
+    app_type: str = "game"
+    platforms: list[str] = Field(default_factory=list)
+    supported_languages: list[str] = Field(default_factory=list)
+    base_price_usd: float | None = None
+    is_free: bool | None = None
 
 
 class VerifierScore(BaseModel):
