@@ -82,5 +82,6 @@
 
 - [Data Contracts & Minimal-Cache Invariants](./data-contracts.md)
 - [Data Pipeline](./data-pipeline.md)
+- [Operations Guide (Seed, Weekly Updates & Recovery)](./operations-guide.md)
 - [Browser Extension](./extension.md)
 - [Licenses, Data Sources, and Redistribution Policy](./licenses-and-data.md)

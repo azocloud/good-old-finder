@@ -79,6 +79,8 @@ Weekly `update --with-decision-model` (or `make pipeline-verify-pending`) skips 
 > ```bash
 > make pipeline-demo
 > ```
+>
+> For step-by-step commands covering initial seeding (`data/all.parquet`), weekly updates, GPU execution, and crash recovery, see [docs/operations-guide.md](docs/operations-guide.md).
 
 ---
 
