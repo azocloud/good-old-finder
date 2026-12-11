@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -26,6 +27,7 @@ from good_old_finder.models import (
     UnmatchedGogData,
     utc_now_iso,
 )
+from good_old_finder.progress import NullProgressReporter, ProgressReporter
 from good_old_finder.search.local_index import LocalSteamIndex
 from good_old_finder.storage.cache_ops import (
     apply_manual_override_status,
@@ -70,6 +72,7 @@ class PipelineOrchestrator:
         verify_low_score: bool = True,
         include_decision_images: bool = True,
         checkpoint_every: int = 1,
+        reporter: ProgressReporter | None = None,
     ) -> None:
         if checkpoint_every < 1:
             raise ValueError("checkpoint_every must be >= 1")
@@ -82,6 +85,7 @@ class PipelineOrchestrator:
         self.verify_low_score = verify_low_score
         self.include_decision_images = include_decision_images
         self.checkpoint_every = checkpoint_every
+        self.reporter: ProgressReporter = reporter or NullProgressReporter()
 
     def _find_candidates(
         self, title: str, use_live_search: bool, top_k: int = 5
@@ -103,15 +107,28 @@ class PipelineOrchestrator:
         top_k: int = 5,
     ) -> MatchDecision:
         """Find candidates and resolve a single final MatchDecision for a GOG game."""
+        search_mode = (
+            "Steam storesearch"
+            if (use_live_search or self.local_index is None)
+            else "local Steam index"
+        )
         candidates = self._find_candidates(
             gog_details.title, use_live_search=use_live_search, top_k=top_k
+        )
+        self.reporter.detail(
+            f"GOG {gog_details.gog_id} ({gog_details.title}): "
+            f"{len(candidates)} candidate(s) via {search_mode}"
         )
         excluded = excluded_steam or set()
         scored_candidates: list[ScoredCandidate] = []
 
         for candidate in candidates:
             if str(candidate.appid) in excluded:
+                self.reporter.detail(f"Skipping excluded Steam AppID {candidate.appid}")
                 continue
+            self.reporter.detail(
+                f"Fetching Steam appdetails for {candidate.appid} ({candidate.name})"
+            )
             steam_details = self.steam.fetch_app_details(candidate.appid)
             if steam_details is None:
                 continue
@@ -144,12 +161,30 @@ class PipelineOrchestrator:
         if manual_status == "excluded":
             summary.excluded += 1
             summary.processed += 1
+            self.reporter.log_decision(
+                item,
+                MatchDecision(gog_id=item.gog_id, matched=False, combined_score=0.0),
+                manual_status="excluded",
+            )
             return
         if manual_status == "matched":
+            fm = overrides.force_match[item.gog_id]
             summary.matched += 1
             summary.processed += 1
+            self.reporter.log_decision(
+                item,
+                MatchDecision(
+                    gog_id=item.gog_id,
+                    steam_appid=fm.steam_appid,
+                    matched=True,
+                    match_tier="primary",
+                    combined_score=1.0,
+                ),
+                manual_status="matched",
+            )
             return
 
+        self.reporter.detail(f"Fetching GOG product details for {item.gog_id} ({item.title})")
         details = self.gog.fetch_product_details(item.gog_id, catalog_item=item)
         decision = self.match_details(
             details, excluded_steam=excluded_steam, use_live_search=use_live_search
@@ -162,6 +197,22 @@ class PipelineOrchestrator:
             summary.potential_matched += 1
         else:
             summary.unmatched += 1
+        unmatched_entry = unmatched.entries.get(item.gog_id)
+        self.reporter.log_decision(
+            item,
+            decision,
+            next_check_at=(unmatched_entry.next_check_at if unmatched_entry else None),
+        )
+
+    def _status_line(self, summary: RunSummary, current_title: str = "") -> str:
+        counts = (
+            f"matched={summary.matched} potential={summary.potential_matched} "
+            f"unmatched={summary.unmatched}"
+        )
+        if not current_title:
+            return counts
+        short_title = current_title[:28] + ("..." if len(current_title) > 28 else "")
+        return f"{counts} | {short_title}"
 
     def _resolve_checkpoint_every(self, checkpoint_every: int | None) -> int:
         value = self.checkpoint_every if checkpoint_every is None else checkpoint_every
@@ -183,6 +234,9 @@ class PipelineOrchestrator:
     ) -> int:
         if force or games_since_save >= checkpoint_every:
             self._save_outputs(cache, unmatched, overrides, ref_now, summary)
+            self.reporter.detail(
+                f"Checkpoint saved ({len(cache.games)} cached, {len(unmatched.entries)} unmatched)"
+            )
             return 0
         return games_since_save
 
@@ -215,7 +269,12 @@ class PipelineOrchestrator:
     ) -> RunSummary:
         """Initial bulk seed matching GOG catalog against local Steam title index."""
         effective_checkpoint_every = self._resolve_checkpoint_every(checkpoint_every)
+        self.reporter.info(f"Loading local Steam dataset from {dataset_path}...")
+        t0 = time.monotonic()
         self.local_index = LocalSteamIndex.from_file(dataset_path)
+        self.reporter.info(
+            f"Indexed {len(self.local_index):,} Steam titles in {time.monotonic() - t0:.2f}s"
+        )
         ref_now = (now or datetime.now(UTC)).astimezone(UTC)
         now_iso = utc_now_iso(ref_now)
         cache, unmatched, overrides = self.store.load_all()
@@ -227,6 +286,10 @@ class PipelineOrchestrator:
             in_progress = existing_run
             start_page = in_progress.catalog_page
             summary.resumed = True
+            self.reporter.info(
+                f"Resuming interrupted seed at GOG catalog page {start_page} "
+                f"({len(cache.games)} already cached)"
+            )
         else:
             in_progress = InProgressRunState(
                 run_type="seed",
@@ -236,48 +299,94 @@ class PipelineOrchestrator:
             )
             cache.sync_state.in_progress_run = in_progress
             start_page = 1
+            self.reporter.info(
+                f"Starting fresh seed ({len(cache.games)} already cached, "
+                f"checkpoint_every={effective_checkpoint_every})"
+            )
 
         games_since_save = 0
         hit_limit = False
         truncated_by_max_pages = False
         page = start_page
+        estimated_total: int | None = limit
 
         try:
-            while True:
-                if limit is not None and summary.processed >= limit:
-                    hit_limit = True
-                    break
-                items, total_pages = self.gog.fetch_catalog_page(page=page)
-                summary.catalog_pages_fetched += 1
-                for item in items:
+            with self.reporter.phase("Seeding GOG catalog", total=estimated_total) as bar:
+                while True:
                     if limit is not None and summary.processed >= limit:
                         hit_limit = True
                         break
-                    if item.gog_id in cache.games:
-                        cache.games[item.gog_id].last_seen_at = now_iso
-                        continue
-                    self._process_item(
-                        item, cache, unmatched, overrides, excluded_steam, False, ref_now, summary
+                    self.reporter.info(f"Fetching GOG catalog page {page}...")
+                    items, total_pages = self.gog.fetch_catalog_page(page=page)
+                    summary.catalog_pages_fetched += 1
+                    if limit is None and estimated_total is None and items:
+                        remaining_pages = (
+                            (max_pages if max_pages is not None else total_pages) - page + 1
+                        )
+                        estimated_total = max(1, remaining_pages * len(items))
+                        bar.set_total(estimated_total)
+                    self.reporter.detail(
+                        f"Page {page}/{total_pages}: {len(items)} item(s) returned"
                     )
-                    games_since_save += 1
-                    games_since_save = self._maybe_checkpoint(
-                        games_since_save,
-                        effective_checkpoint_every,
-                        cache,
-                        unmatched,
-                        overrides,
-                        ref_now,
-                        summary,
-                    )
+                    skipped_on_page = 0
+                    for item in items:
+                        if limit is not None and summary.processed >= limit:
+                            hit_limit = True
+                            break
+                        if item.gog_id in cache.games:
+                            cache.games[item.gog_id].last_seen_at = now_iso
+                            skipped_on_page += 1
+                            continue
+                        bar.set_status(self._status_line(summary, item.title))
+                        self._process_item(
+                            item,
+                            cache,
+                            unmatched,
+                            overrides,
+                            excluded_steam,
+                            False,
+                            ref_now,
+                            summary,
+                        )
+                        bar.advance(1, status=self._status_line(summary, item.title))
+                        games_since_save += 1
+                        games_since_save = self._maybe_checkpoint(
+                            games_since_save,
+                            effective_checkpoint_every,
+                            cache,
+                            unmatched,
+                            overrides,
+                            ref_now,
+                            summary,
+                        )
 
-                if hit_limit:
-                    break
-                if page >= total_pages:
-                    in_progress.catalog_done = True
-                    break
-                if max_pages is not None and page >= max_pages:
+                    if skipped_on_page:
+                        self.reporter.detail(
+                            f"Page {page}: skipped {skipped_on_page} already-cached GOG game(s)"
+                        )
+                    if hit_limit:
+                        self.reporter.info(f"Reached --limit={limit}; stopping seed run.")
+                        break
+                    if page >= total_pages:
+                        in_progress.catalog_done = True
+                        break
+                    if max_pages is not None and page >= max_pages:
+                        in_progress.catalog_page = page + 1
+                        truncated_by_max_pages = True
+                        games_since_save = self._maybe_checkpoint(
+                            games_since_save,
+                            effective_checkpoint_every,
+                            cache,
+                            unmatched,
+                            overrides,
+                            ref_now,
+                            summary,
+                            force=True,
+                        )
+                        self.reporter.info(f"Reached --max-pages={max_pages}; checkpoint saved.")
+                        break
+
                     in_progress.catalog_page = page + 1
-                    truncated_by_max_pages = True
                     games_since_save = self._maybe_checkpoint(
                         games_since_save,
                         effective_checkpoint_every,
@@ -288,26 +397,15 @@ class PipelineOrchestrator:
                         summary,
                         force=True,
                     )
-                    break
-
-                in_progress.catalog_page = page + 1
-                games_since_save = self._maybe_checkpoint(
-                    games_since_save,
-                    effective_checkpoint_every,
-                    cache,
-                    unmatched,
-                    overrides,
-                    ref_now,
-                    summary,
-                    force=True,
-                )
-                page += 1
+                    page += 1
 
             if not hit_limit and not truncated_by_max_pages:
                 cache.sync_state.in_progress_run = None
                 cache.sync_state.last_completed_seed_at = utc_now_iso(ref_now)
+                self.reporter.info("Completed full seed catalog scan; cleared in_progress_run.")
         except KeyboardInterrupt:
             summary.interrupted = True
+            self.reporter.warning("Seed interrupted; flushing final checkpoint...")
             raise
         finally:
             self._save_outputs(cache, unmatched, overrides, ref_now, summary)
@@ -337,34 +435,55 @@ class PipelineOrchestrator:
             and not entry.decision_verified
             and entry.status in {"matched", "unmatched"}
         ]
+        if not pending_ids:
+            self.reporter.detail("No unverified cache entries pending Decision 3.0 backfill.")
+            return games_since_save, False
+
+        remaining_budget = (
+            max(0, limit - summary.processed) if limit is not None else len(pending_ids)
+        )
+        bar_total = min(len(pending_ids), remaining_budget)
+        self.reporter.info(
+            f"Backfilling {len(pending_ids)} unverified game(s) with Decision 3.0..."
+        )
         hit_limit = False
-        for gog_id in pending_ids:
-            if limit is not None and summary.processed >= limit:
-                hit_limit = True
-                break
-            entry = cache.games[gog_id]
-            stub = GogCatalogItem(gog_id=entry.gog_id, title=entry.title, url=entry.url)
-            before = summary.processed
-            self._process_item(
-                stub, cache, unmatched, overrides, excluded_steam, use_live_search, ref_now, summary
-            )
-            if (
-                summary.processed > before
-                and gog_id not in overrides.force_match
-                and gog_id not in overrides.force_exclude_gog
-            ):
-                summary.decision_backfilled += 1
-            if summary.processed > before:
-                games_since_save += 1
-                games_since_save = self._maybe_checkpoint(
-                    games_since_save,
-                    checkpoint_every,
+        with self.reporter.phase("Decision 3.0 backfill", total=bar_total) as bar:
+            for gog_id in pending_ids:
+                if limit is not None and summary.processed >= limit:
+                    hit_limit = True
+                    break
+                entry = cache.games[gog_id]
+                stub = GogCatalogItem(gog_id=entry.gog_id, title=entry.title, url=entry.url)
+                before = summary.processed
+                bar.set_status(self._status_line(summary, stub.title))
+                self._process_item(
+                    stub,
                     cache,
                     unmatched,
                     overrides,
+                    excluded_steam,
+                    use_live_search,
                     ref_now,
                     summary,
                 )
+                if (
+                    summary.processed > before
+                    and gog_id not in overrides.force_match
+                    and gog_id not in overrides.force_exclude_gog
+                ):
+                    summary.decision_backfilled += 1
+                if summary.processed > before:
+                    bar.advance(1, status=self._status_line(summary, stub.title))
+                    games_since_save += 1
+                    games_since_save = self._maybe_checkpoint(
+                        games_since_save,
+                        checkpoint_every,
+                        cache,
+                        unmatched,
+                        overrides,
+                        ref_now,
+                        summary,
+                    )
         return games_since_save, hit_limit
 
     def update(
@@ -392,6 +511,10 @@ class PipelineOrchestrator:
             in_progress = existing_run
             run_started_at = parse_iso_utc(in_progress.started_at)
             summary.resumed = True
+            self.reporter.info(
+                f"Resuming interrupted update at page {in_progress.catalog_page} "
+                f"(catalog_done={in_progress.catalog_done}, {len(cache.games)} cached)"
+            )
         else:
             run_started_at = ref_now
             in_progress = InProgressRunState(
@@ -401,6 +524,10 @@ class PipelineOrchestrator:
                 catalog_done=False,
             )
             cache.sync_state.in_progress_run = in_progress
+            self.reporter.info(
+                f"Starting weekly update ({len(cache.games)} cached, "
+                f"{len(unmatched.entries)} unmatched tracked)"
+            )
 
         games_since_save = 0
         hit_limit = False
@@ -409,75 +536,98 @@ class PipelineOrchestrator:
             if not in_progress.catalog_done:
                 page = in_progress.catalog_page
                 consecutive_prior_known = 0
-                while True:
-                    if limit is not None and summary.processed >= limit:
-                        hit_limit = True
-                        break
-                    items, total_pages = self.gog.fetch_catalog_page(page=page)
-                    summary.catalog_pages_fetched += 1
-                    saw_new_on_page = False
-                    saw_prior_known_on_page = False
-                    reached_watermark = False
-
-                    for item in items:
+                with self.reporter.phase("Weekly update: new GOG games", total=limit) as bar:
+                    while True:
                         if limit is not None and summary.processed >= limit:
                             hit_limit = True
                             break
-                        if item.gog_id in cache.games:
-                            cache.games[item.gog_id].last_seen_at = now_iso
-                            entry_first_seen = parse_iso_utc(
-                                cache.games[item.gog_id].first_seen_at
+                        self.reporter.info(f"Fetching GOG catalog page {page}...")
+                        items, total_pages = self.gog.fetch_catalog_page(page=page)
+                        summary.catalog_pages_fetched += 1
+                        saw_new_on_page = False
+                        saw_prior_known_on_page = False
+                        reached_watermark = False
+
+                        for item in items:
+                            if limit is not None and summary.processed >= limit:
+                                hit_limit = True
+                                break
+                            if item.gog_id in cache.games:
+                                cache.games[item.gog_id].last_seen_at = now_iso
+                                entry_first_seen = parse_iso_utc(
+                                    cache.games[item.gog_id].first_seen_at
+                                )
+                                if entry_first_seen < run_started_at:
+                                    saw_prior_known_on_page = True
+                                    consecutive_prior_known += 1
+                                    if (
+                                        max_pages is None
+                                        and consecutive_prior_known >= known_streak_stop
+                                    ):
+                                        reached_watermark = True
+                                        break
+                                continue
+
+                            saw_new_on_page = True
+                            consecutive_prior_known = 0
+                            processed_ids.add(item.gog_id)
+                            bar.set_status(self._status_line(summary, item.title))
+                            self._process_item(
+                                item,
+                                cache,
+                                unmatched,
+                                overrides,
+                                excluded_steam,
+                                True,
+                                ref_now,
+                                summary,
                             )
-                            if entry_first_seen < run_started_at:
-                                saw_prior_known_on_page = True
-                                consecutive_prior_known += 1
-                                if (
-                                    max_pages is None
-                                    and consecutive_prior_known >= known_streak_stop
-                                ):
-                                    reached_watermark = True
-                                    break
-                            continue
+                            bar.advance(1, status=self._status_line(summary, item.title))
+                            games_since_save += 1
+                            games_since_save = self._maybe_checkpoint(
+                                games_since_save,
+                                effective_checkpoint_every,
+                                cache,
+                                unmatched,
+                                overrides,
+                                ref_now,
+                                summary,
+                            )
 
-                        saw_new_on_page = True
-                        consecutive_prior_known = 0
-                        processed_ids.add(item.gog_id)
-                        self._process_item(
-                            item,
-                            cache,
-                            unmatched,
-                            overrides,
-                            excluded_steam,
-                            True,
-                            ref_now,
-                            summary,
-                        )
-                        games_since_save += 1
-                        games_since_save = self._maybe_checkpoint(
-                            games_since_save,
-                            effective_checkpoint_every,
-                            cache,
-                            unmatched,
-                            overrides,
-                            ref_now,
-                            summary,
-                        )
+                        if hit_limit:
+                            self.reporter.info(f"Reached --limit={limit}; stopping update.")
+                            break
+                        if (
+                            max_pages is None
+                            and not saw_new_on_page
+                            and saw_prior_known_on_page
+                        ):
+                            reached_watermark = True
 
-                    if hit_limit:
-                        break
-                    if (
-                        max_pages is None
-                        and not saw_new_on_page
-                        and saw_prior_known_on_page
-                    ):
-                        reached_watermark = True
+                        if reached_watermark:
+                            self.reporter.info(
+                                f"Reached prior-run watermark on page {page} — "
+                                "stopping GOG catalog scan early."
+                            )
+                        if (
+                            reached_watermark
+                            or page >= total_pages
+                            or (max_pages is not None and page >= max_pages)
+                        ):
+                            in_progress.catalog_done = True
+                            games_since_save = self._maybe_checkpoint(
+                                games_since_save,
+                                effective_checkpoint_every,
+                                cache,
+                                unmatched,
+                                overrides,
+                                ref_now,
+                                summary,
+                                force=True,
+                            )
+                            break
 
-                    if (
-                        reached_watermark
-                        or page >= total_pages
-                        or (max_pages is not None and page >= max_pages)
-                    ):
-                        in_progress.catalog_done = True
+                        in_progress.catalog_page = page + 1
                         games_since_save = self._maybe_checkpoint(
                             games_since_save,
                             effective_checkpoint_every,
@@ -488,75 +638,91 @@ class PipelineOrchestrator:
                             summary,
                             force=True,
                         )
-                        break
-
-                    in_progress.catalog_page = page + 1
-                    games_since_save = self._maybe_checkpoint(
-                        games_since_save,
-                        effective_checkpoint_every,
-                        cache,
-                        unmatched,
-                        overrides,
-                        ref_now,
-                        summary,
-                        force=True,
-                    )
-                    page += 1
+                        page += 1
+            else:
+                self.reporter.info(
+                    "Catalog scan already marked done for this run; "
+                    "skipping to retries/backfill."
+                )
 
             due_ids = [
                 gid
                 for gid, entry in unmatched.entries.items()
                 if gid not in processed_ids and parse_iso_utc(entry.next_check_at) <= ref_now
             ]
-            for gog_id in due_ids:
-                if limit is not None and summary.processed >= limit:
-                    hit_limit = True
-                    break
-                entry = unmatched.entries[gog_id]
-                stub = GogCatalogItem(gog_id=entry.gog_id, title=entry.title, url=entry.url)
-                before_processed = summary.processed
-                processed_ids.add(gog_id)
-                self._process_item(
-                    stub, cache, unmatched, overrides, excluded_steam, True, ref_now, summary
+            if due_ids and not hit_limit:
+                remaining_budget = (
+                    max(0, limit - summary.processed) if limit is not None else len(due_ids)
                 )
-                if (
-                    summary.processed > before_processed
-                    and gog_id not in overrides.force_match
-                    and gog_id not in overrides.force_exclude_gog
-                ):
-                    summary.retried += 1
-                if summary.processed > before_processed:
-                    games_since_save += 1
-                    games_since_save = self._maybe_checkpoint(
-                        games_since_save,
-                        effective_checkpoint_every,
-                        cache,
-                        unmatched,
-                        overrides,
-                        ref_now,
-                        summary,
-                    )
+                self.reporter.info(
+                    f"Retrying {len(due_ids)} due unmatched GOG game(s)..."
+                )
+                with self.reporter.phase(
+                    "Retrying due unmatched", total=min(len(due_ids), remaining_budget)
+                ) as retry_bar:
+                    for gog_id in due_ids:
+                        if limit is not None and summary.processed >= limit:
+                            hit_limit = True
+                            break
+                        entry = unmatched.entries[gog_id]
+                        stub = GogCatalogItem(
+                            gog_id=entry.gog_id, title=entry.title, url=entry.url
+                        )
+                        before_processed = summary.processed
+                        processed_ids.add(gog_id)
+                        retry_bar.set_status(self._status_line(summary, stub.title))
+                        self._process_item(
+                            stub,
+                            cache,
+                            unmatched,
+                            overrides,
+                            excluded_steam,
+                            True,
+                            ref_now,
+                            summary,
+                        )
+                        if (
+                            summary.processed > before_processed
+                            and gog_id not in overrides.force_match
+                            and gog_id not in overrides.force_exclude_gog
+                        ):
+                            summary.retried += 1
+                        if summary.processed > before_processed:
+                            retry_bar.advance(1, status=self._status_line(summary, stub.title))
+                            games_since_save += 1
+                            games_since_save = self._maybe_checkpoint(
+                                games_since_save,
+                                effective_checkpoint_every,
+                                cache,
+                                unmatched,
+                                overrides,
+                                ref_now,
+                                summary,
+                            )
 
-            games_since_save, backfill_hit_limit = self._run_decision_backfill(
-                cache,
-                unmatched,
-                overrides,
-                excluded_steam,
-                processed_ids,
-                use_live_search=True,
-                limit=limit,
-                ref_now=ref_now,
-                summary=summary,
-                checkpoint_every=effective_checkpoint_every,
-                games_since_save=games_since_save,
-            )
-            hit_limit = hit_limit or backfill_hit_limit
+            if not hit_limit:
+                games_since_save, backfill_hit_limit = self._run_decision_backfill(
+                    cache,
+                    unmatched,
+                    overrides,
+                    excluded_steam,
+                    processed_ids,
+                    use_live_search=True,
+                    limit=limit,
+                    ref_now=ref_now,
+                    summary=summary,
+                    checkpoint_every=effective_checkpoint_every,
+                    games_since_save=games_since_save,
+                )
+                hit_limit = hit_limit or backfill_hit_limit
 
             if not hit_limit:
                 cache.sync_state.in_progress_run = None
                 cache.sync_state.last_completed_update_at = utc_now_iso(ref_now)
+                self.reporter.info("Weekly update finished cleanly; cleared in_progress_run.")
         except KeyboardInterrupt:
             summary.interrupted = True
+            self.reporter.warning("Update interrupted; flushing final checkpoint...")
             raise
         finally:
             self._save_outputs(cache, unmatched, overrides, ref_now, summary)
@@ -576,6 +742,7 @@ class PipelineOrchestrator:
         cache, unmatched, overrides = self.store.load_all()
         excluded_steam = set(overrides.force_exclude_steam.keys())
         summary = RunSummary()
+        self.reporter.info(f"Loaded {len(cache.games)} cached entries for pending verification")
 
         try:
             self._run_decision_backfill(
@@ -592,6 +759,7 @@ class PipelineOrchestrator:
             )
         except KeyboardInterrupt:
             summary.interrupted = True
+            self.reporter.warning("Verification interrupted; flushing final checkpoint...")
             raise
         finally:
             self._save_outputs(cache, unmatched, overrides, ref_now, summary)
@@ -602,6 +770,11 @@ class PipelineOrchestrator:
         ref_now = (now or datetime.now(UTC)).astimezone(UTC)
         now_iso = utc_now_iso(ref_now)
         cache, unmatched, overrides = self.store.load_all()
+        self.reporter.info(
+            f"Applying manual overrides (force_match={len(overrides.force_match)}, "
+            f"exclude_gog={len(overrides.force_exclude_gog)}, "
+            f"exclude_steam={len(overrides.force_exclude_steam)})..."
+        )
         for gog_id in overrides.force_exclude_gog:
             if gog_id in cache.games:
                 cache.games[gog_id].status = "excluded"
@@ -626,7 +799,10 @@ class PipelineOrchestrator:
                 existing.decision_confidence = 1.0
             unmatched.entries.pop(gog_id, None)
 
-        primary, _ = self._save_outputs(cache, unmatched, overrides, ref_now)
+        primary, potential = self._save_outputs(cache, unmatched, overrides, ref_now)
+        self.reporter.info(
+            f"Saved {len(primary.matches)} primary and {len(potential.matches)} potential matches"
+        )
         return primary
 
     def match_one(
@@ -634,7 +810,10 @@ class PipelineOrchestrator:
     ) -> tuple[GogFullDetails, MatchDecision]:
         """Run matching for a single GOG product ID without writing cache files."""
         if dataset_path is not None:
+            self.reporter.info(f"Loading local Steam dataset from {dataset_path}...")
             self.local_index = LocalSteamIndex.from_file(dataset_path)
+            self.reporter.info(f"Indexed {len(self.local_index):,} Steam titles")
+        self.reporter.info(f"Fetching GOG product details for {gog_id}...")
         details = self.gog.fetch_product_details(gog_id)
         decision = self.match_details(details, use_live_search=(self.local_index is None))
         return details, decision
@@ -656,11 +835,16 @@ class PipelineOrchestrator:
         summary = RunSummary()
 
         if offline:
+            self.reporter.info(f"Running offline demo with up to {limit} fixture game(s)...")
             pairs = offline_demo_samples()[:limit]
         else:
+            self.reporter.info(
+                f"Running live demo (limit={limit}); fetching GOG catalog page 1..."
+            )
             items, _ = self.gog.fetch_catalog_page(page=1, limit=max(limit, 3))
             pairs = []
             for item in items[:limit]:
+                self.reporter.detail(f"Fetching live details/candidates for {item.title}...")
                 details = self.gog.fetch_product_details(item.gog_id, catalog_item=item)
                 cands = self._find_candidates(details.title, use_live_search=True)
                 steam_list = [
@@ -670,29 +854,38 @@ class PipelineOrchestrator:
                 ]
                 pairs.append((details, steam_list))
 
-        for gog_details, steam_list in pairs:
-            scored = [
-                ScoredCandidate(steam=sd, decision=self.scorer.score(gog_details, sd))
-                for sd in steam_list
-            ]
-            best = resolve_match_decision(
-                gog_details,
-                scored,
-                decision_verifier=self.decision_verifier,
-                include_images=self.include_decision_images,
-                verify_low_score=self.verify_low_score,
-            )
-            item = GogCatalogItem(
-                gog_id=gog_details.gog_id, title=gog_details.title, url=gog_details.url
-            )
-            record_match_decision(item, best, cache, unmatched, ref_now)
-            summary.processed += 1
-            if best.match_tier == "primary" or best.matched:
-                summary.matched += 1
-            elif best.match_tier == "potential":
-                summary.potential_matched += 1
-            else:
-                summary.unmatched += 1
+        with self.reporter.phase("Demo matching", total=len(pairs)) as bar:
+            for gog_details, steam_list in pairs:
+                bar.set_status(self._status_line(summary, gog_details.title))
+                scored = [
+                    ScoredCandidate(steam=sd, decision=self.scorer.score(gog_details, sd))
+                    for sd in steam_list
+                ]
+                best = resolve_match_decision(
+                    gog_details,
+                    scored,
+                    decision_verifier=self.decision_verifier,
+                    include_images=self.include_decision_images,
+                    verify_low_score=self.verify_low_score,
+                )
+                item = GogCatalogItem(
+                    gog_id=gog_details.gog_id, title=gog_details.title, url=gog_details.url
+                )
+                record_match_decision(item, best, cache, unmatched, ref_now)
+                summary.processed += 1
+                if best.match_tier == "primary" or best.matched:
+                    summary.matched += 1
+                elif best.match_tier == "potential":
+                    summary.potential_matched += 1
+                else:
+                    summary.unmatched += 1
+                unmatched_entry = unmatched.entries.get(item.gog_id)
+                self.reporter.log_decision(
+                    item,
+                    best,
+                    next_check_at=(unmatched_entry.next_check_at if unmatched_entry else None),
+                )
+                bar.advance(1, status=self._status_line(summary, gog_details.title))
 
         primary, potential = apply_overrides_and_build_outputs(cache, overrides, now=ref_now)
         target_store.save_all(
@@ -704,4 +897,5 @@ class PipelineOrchestrator:
         )
         summary.output_matches = len(primary.matches)
         summary.potential_output_matches = len(potential.matches)
+        self.reporter.info(f"Demo outputs written to {target_store.data_dir}")
         return summary

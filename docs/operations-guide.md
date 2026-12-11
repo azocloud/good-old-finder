@@ -107,7 +107,7 @@ cd pipeline && uv run gof-pipeline seed \
 ```
 
 > [!TIP]
-> If you do **not** want the decision model to double-check `< 0.20` candidates into `data/steam_to_gog_potential.json`, add `--no-verify-low-score`.
+> All `gof-pipeline` commands display a live progress bar, step logs (dataset load, catalog page fetches, `[MATCH]`/`[POTENTIAL]`/`[UNMATCHED]`/`[EXCLUDED]` outcomes, and HTTP retry backoff waits) by default. Pass `--verbose` (`-v`) for candidate shortlists, per-verifier scores, and checkpoint notices, or `--quiet` (`-q`) for cron jobs. If you do **not** want the decision model to double-check `< 0.20` candidates into `data/steam_to_gog_potential.json`, add `--no-verify-low-score`.
 
 ### Step 1.3: Post-Seed Overrides, Extension Rebuild & Commit
 
