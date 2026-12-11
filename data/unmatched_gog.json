@@ -1,5 +1,3476 @@
 {
   "version": 1,
-  "updated_at": "2026-12-11T12:00:00Z",
-  "entries": {}
+  "updated_at": "2026-12-11T15:01:59Z",
+  "entries": {
+    "1897263287": {
+      "gog_id": "1897263287",
+      "title": "MR. RECORDS",
+      "url": "https://www.gog.com/en/game/mr_records",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4734
+    },
+    "1834507906": {
+      "gog_id": "1834507906",
+      "title": "Eyes Of The ElderWood",
+      "url": "https://www.gog.com/en/game/eyes_of_the_elderwood",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5595
+    },
+    "1538036261": {
+      "gog_id": "1538036261",
+      "title": "Panzer Dragoon Zwei: Remake",
+      "url": "https://www.gog.com/en/game/panzer_dragoon_zwei_remake",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5431
+    },
+    "1904413710": {
+      "gog_id": "1904413710",
+      "title": "Sanitarium Enhanced",
+      "url": "https://www.gog.com/en/game/sanitarium_enhanced",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5474
+    },
+    "2112482189": {
+      "gog_id": "2112482189",
+      "title": "Taboo University Book Two",
+      "url": "https://www.gog.com/en/game/taboo_university_book_two",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5922
+    },
+    "1546243932": {
+      "gog_id": "1546243932",
+      "title": "Saimin Gakuen: Intrusion Edition",
+      "url": "https://www.gog.com/en/game/saimin_gakuen_intrusion_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4001
+    },
+    "2025428837": {
+      "gog_id": "2025428837",
+      "title": "The Chained Destiny Bundle",
+      "url": "https://www.gog.com/en/game/the_chained_destiny_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5085
+    },
+    "1827618302": {
+      "gog_id": "1827618302",
+      "title": "HavenCraft",
+      "url": "https://www.gog.com/en/game/havencraft",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5155
+    },
+    "2023805306": {
+      "gog_id": "2023805306",
+      "title": "HavenCraft Game and Soundtrack",
+      "url": "https://www.gog.com/en/game/havencraft_game_and_soundtrack",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4854
+    },
+    "1526275635": {
+      "gog_id": "1526275635",
+      "title": "Theatre of War: Rearmed",
+      "url": "https://www.gog.com/en/game/theatre_of_war_rearmed",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5296
+    },
+    "1106360719": {
+      "gog_id": "1106360719",
+      "title": "SOMBRAS: negative frames",
+      "url": "https://www.gog.com/en/game/sombras_negative_frames",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4801
+    },
+    "1882162135": {
+      "gog_id": "1882162135",
+      "title": "Suzerain - Stories Edition",
+      "url": "https://www.gog.com/en/game/suzerain_stories_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4406
+    },
+    "1477689565": {
+      "gog_id": "1477689565",
+      "title": "Thief: The Dark Project Remastered",
+      "url": "https://www.gog.com/en/game/thief_the_dark_project_remastered",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5851
+    },
+    "1234906600": {
+      "gog_id": "1234906600",
+      "title": "Thief: The Dark Project Remastered Digital Deluxe Edition",
+      "url": "https://www.gog.com/en/game/thief_the_dark_project_remastered_digital_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4895
+    },
+    "1109486327": {
+      "gog_id": "1109486327",
+      "title": "HORSES – Anniversary Edition",
+      "url": "https://www.gog.com/en/game/horses_anniversary_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4729
+    },
+    "1337976038": {
+      "gog_id": "1337976038",
+      "title": "Mile High Club",
+      "url": "https://www.gog.com/en/game/mile_high_club",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4341
+    },
+    "1460568694": {
+      "gog_id": "1460568694",
+      "title": "I Opened an Idle Bar So I Can GOON to HOT GIRLS",
+      "url": "https://www.gog.com/en/game/i_opened_an_idle_bar_so_i_can_goon_to_hot_girls",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4702
+    },
+    "1600485159": {
+      "gog_id": "1600485159",
+      "title": "LoveR Kiss Endless Memories - DLC Costume Set (7 Types)",
+      "url": "https://www.gog.com/en/game/lover_kiss_endless_memories_dlc_costume_set_7_types",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3616
+    },
+    "1552190876": {
+      "gog_id": "1552190876",
+      "title": "SNEG Strategy Black Friday Bundle",
+      "url": "https://www.gog.com/en/game/sneg_strategy_black_friday_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6754
+    },
+    "1731348684": {
+      "gog_id": "1731348684",
+      "title": "Soldiers at War",
+      "url": "https://www.gog.com/en/game/soldiers_at_war",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4838
+    },
+    "1355762673": {
+      "gog_id": "1355762673",
+      "title": "Theocracy",
+      "url": "https://www.gog.com/en/game/theocracy",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5324
+    },
+    "1462962180": {
+      "gog_id": "1462962180",
+      "title": "Warlords IV: Heroes of Etheria",
+      "url": "https://www.gog.com/en/game/warlords_iv_heroes_of_etheria",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4419
+    },
+    "1554433587": {
+      "gog_id": "1554433587",
+      "title": "Gently Packed",
+      "url": "https://www.gog.com/en/game/gently_packed",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4633
+    },
+    "1146209589": {
+      "gog_id": "1146209589",
+      "title": "Monkeys!¡",
+      "url": "https://www.gog.com/en/game/monkeys",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5083
+    },
+    "1238962664": {
+      "gog_id": "1238962664",
+      "title": "Baldur's Gate: Deluxe Edition",
+      "url": "https://www.gog.com/en/game/baldurs_gate_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.7781
+    },
+    "1082666085": {
+      "gog_id": "1082666085",
+      "title": "Baldur's Gate: The Classic Saga Bundle",
+      "url": "https://www.gog.com/en/game/baldurs_gate_the_classic_saga_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5638
+    },
+    "1819804051": {
+      "gog_id": "1819804051",
+      "title": "Baldur's Gate: The Classic Saga Ultimate Bundle",
+      "url": "https://www.gog.com/en/game/baldurs_gate_the_classic_saga_ultimate_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6283
+    },
+    "2115866266": {
+      "gog_id": "2115866266",
+      "title": "Dungeons & Dragons: Enhanced Classics Bundle",
+      "url": "https://www.gog.com/en/game/dungeons_dragons_enhanced_classics_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6294
+    },
+    "1232709808": {
+      "gog_id": "1232709808",
+      "title": "Dungeons & Dragons: Enhanced Classics Ultimate Bundle",
+      "url": "https://www.gog.com/en/game/dungeons_dragons_enhanced_classics_ultimate_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5665
+    },
+    "1622151550": {
+      "gog_id": "1622151550",
+      "title": "The Citadel Project",
+      "url": "https://www.gog.com/en/game/the_citadel_project",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5646
+    },
+    "1639466383": {
+      "gog_id": "1639466383",
+      "title": "Void Reaver",
+      "url": "https://www.gog.com/en/game/void_reaver",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5955
+    },
+    "1080011325": {
+      "gog_id": "1080011325",
+      "title": "Wall World Strategy",
+      "url": "https://www.gog.com/en/game/wall_world_strategy",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5647
+    },
+    "2140964530": {
+      "gog_id": "2140964530",
+      "title": "After the Wane",
+      "url": "https://www.gog.com/en/game/after_the_wane",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5024
+    },
+    "1644626644": {
+      "gog_id": "1644626644",
+      "title": "After the Wane - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/after_the_wane_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.559
+    },
+    "1980751921": {
+      "gog_id": "1980751921",
+      "title": "Vampire: The Masquerade - Oaths & Ashes",
+      "url": "https://www.gog.com/en/game/vampire_the_masquerade_oaths_ashes",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.475
+    },
+    "1269970804": {
+      "gog_id": "1269970804",
+      "title": "Vampire: The Masquerade - Oaths & Ashes - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/vampire_the_masquerade_oaths_ashes_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5663
+    },
+    "2068449424": {
+      "gog_id": "2068449424",
+      "title": "Warhammer Survivors",
+      "url": "https://www.gog.com/en/game/warhammer_survivors",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5127
+    },
+    "1405279681": {
+      "gog_id": "1405279681",
+      "title": "Pool of Radiance: Ruins of Myth Drannor",
+      "url": "https://www.gog.com/en/game/pool_of_radiance_ruins_of_myth_drannor",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5537
+    },
+    "2007533874": {
+      "gog_id": "2007533874",
+      "title": "Cash is King! Business Simulator",
+      "url": "https://www.gog.com/en/game/cash_is_king_business_simulator",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4892
+    },
+    "2033989341": {
+      "gog_id": "2033989341",
+      "title": "Cash is King! Premium Edition",
+      "url": "https://www.gog.com/en/game/cash_is_king_premium_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.526
+    },
+    "1815547910": {
+      "gog_id": "1815547910",
+      "title": "Cash is King! Supporter Edition",
+      "url": "https://www.gog.com/en/game/cash_is_king_supporter_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5761
+    },
+    "1936559272": {
+      "gog_id": "1936559272",
+      "title": "Celeste Blue Wizard Luna",
+      "url": "https://www.gog.com/en/game/celeste_blue_wizard_luna",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4767
+    },
+    "2120290282": {
+      "gog_id": "2120290282",
+      "title": "Privateer 2: The Darkening: 30th Anniversary Edition",
+      "url": "https://www.gog.com/en/game/privateer_2_the_darkening_30th_anniversary_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4446
+    },
+    "2141922451": {
+      "gog_id": "2141922451",
+      "title": "Road Rash™: 30th Anniversary Edition",
+      "url": "https://www.gog.com/en/game/road_rash_30th_anniversary_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4248
+    },
+    "1753203227": {
+      "gog_id": "1753203227",
+      "title": "Stamperor! The Jester's Decree",
+      "url": "https://www.gog.com/en/game/stamperor_the_jesters_decree",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4312
+    },
+    "2101061506": {
+      "gog_id": "2101061506",
+      "title": "Wing Commander™ II: Vengeance of the Kilrathi: 35th Anniversary Edition",
+      "url": "https://www.gog.com/en/game/wing_commander_ii_vengeance_of_the_kilrathi_35th_anniversary_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3409
+    },
+    "1418263391": {
+      "gog_id": "1418263391",
+      "title": "Wing Commander™ III: Heart of the Tiger: 30th Anniversary Edition",
+      "url": "https://www.gog.com/en/game/wing_commander_iii_heart_of_the_tiger_30th_anniversary_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3485
+    },
+    "1154804755": {
+      "gog_id": "1154804755",
+      "title": "Wing Commander™ IV: The Price of Freedom: 30th Anniversary Edition",
+      "url": "https://www.gog.com/en/game/wing_commander_iv_the_price_of_freedom_30th_anniversary_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3354
+    },
+    "2051767712": {
+      "gog_id": "2051767712",
+      "title": "Wing Commander™ Prophecy: 30th Anniversary Edition",
+      "url": "https://www.gog.com/en/game/wing_commander_prophecy_30th_anniversary_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3761
+    },
+    "1869711514": {
+      "gog_id": "1869711514",
+      "title": "Wing Commander™: 35th Anniversary Edition",
+      "url": "https://www.gog.com/en/game/wing_commander_35th_anniversary_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3816
+    },
+    "1642282224": {
+      "gog_id": "1642282224",
+      "title": "Kokuhaku Confessional",
+      "url": "https://www.gog.com/en/game/kokuhaku_confessional",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4737
+    },
+    "1225089401": {
+      "gog_id": "1225089401",
+      "title": "Mycelarium",
+      "url": "https://www.gog.com/en/game/mycelarium",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5102
+    },
+    "2070989186": {
+      "gog_id": "2070989186",
+      "title": "Project Afterfall",
+      "url": "https://www.gog.com/en/game/project_afterfall",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5082
+    },
+    "1645689113": {
+      "gog_id": "1645689113",
+      "title": "Dead of the Brain",
+      "url": "https://www.gog.com/en/game/dead_of_the_brain",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4664
+    },
+    "1126603301": {
+      "gog_id": "1126603301",
+      "title": "INTERNS",
+      "url": "https://www.gog.com/en/game/interns",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5008
+    },
+    "1830675270": {
+      "gog_id": "1830675270",
+      "title": "SURI: The Seventh Note",
+      "url": "https://www.gog.com/en/game/suri_the_seventh_note",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4784
+    },
+    "1419123864": {
+      "gog_id": "1419123864",
+      "title": "SURI: The Seventh Note - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/suri_the_seventh_note_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.42
+    },
+    "2130069707": {
+      "gog_id": "2130069707",
+      "title": "As Long As She Forgot",
+      "url": "https://www.gog.com/en/game/as_long_as_she_forgot",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4239
+    },
+    "1339998951": {
+      "gog_id": "1339998951",
+      "title": "Croc 2 Kingdom of the Gobbos",
+      "url": "https://www.gog.com/en/game/croc_2_kingdom_of_the_gobbos",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5655
+    },
+    "2086275098": {
+      "gog_id": "2086275098",
+      "title": "Croc Double Pack",
+      "url": "https://www.gog.com/en/game/croc_double_pack",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5853
+    },
+    "1334825172": {
+      "gog_id": "1334825172",
+      "title": "HYPNOS",
+      "url": "https://www.gog.com/en/game/hypnos",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5908
+    },
+    "1948704334": {
+      "gog_id": "1948704334",
+      "title": "SiNiSistar Bundle",
+      "url": "https://www.gog.com/en/game/sinisistar_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4243
+    },
+    "1686643860": {
+      "gog_id": "1686643860",
+      "title": "Willy and Charlie: Solitaire",
+      "url": "https://www.gog.com/en/game/willy_and_charlie_solitaire",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4524
+    },
+    "1933416452": {
+      "gog_id": "1933416452",
+      "title": "Remothered: Red Nun's Legacy",
+      "url": "https://www.gog.com/en/game/remothered_red_nuns_legacy",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4382
+    },
+    "1522902240": {
+      "gog_id": "1522902240",
+      "title": "Remothered: Red Nun's Legacy - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/remothered_red_nuns_legacy_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5055
+    },
+    "1347262334": {
+      "gog_id": "1347262334",
+      "title": "The Boss Gangster: Criminal Empire",
+      "url": "https://www.gog.com/en/game/the_boss_gangster_criminal_empire",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4509
+    },
+    "1333226285": {
+      "gog_id": "1333226285",
+      "title": "Ecstatica",
+      "url": "https://www.gog.com/en/game/ecstatica",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5116
+    },
+    "1717598396": {
+      "gog_id": "1717598396",
+      "title": "Ecstatica Deluxe",
+      "url": "https://www.gog.com/en/game/ecstatica_deluxe",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5583
+    },
+    "2048944497": {
+      "gog_id": "2048944497",
+      "title": "Ecstatica I + Ecstatica II",
+      "url": "https://www.gog.com/en/game/ecstatica_i_ecstatica_ii",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.579
+    },
+    "1434747230": {
+      "gog_id": "1434747230",
+      "title": "Ecstatica II",
+      "url": "https://www.gog.com/en/game/ecstatica_ii",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4918
+    },
+    "1517614866": {
+      "gog_id": "1517614866",
+      "title": "Ecstatica II Deluxe",
+      "url": "https://www.gog.com/en/game/ecstatica_ii_deluxe",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4444
+    },
+    "1830270121": {
+      "gog_id": "1830270121",
+      "title": "War Footing",
+      "url": "https://www.gog.com/en/game/war_footing",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4583
+    },
+    "1235237947": {
+      "gog_id": "1235237947",
+      "title": "Thank You Bus Driver",
+      "url": "https://www.gog.com/en/game/thank_you_bus_driver",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5027
+    },
+    "1899459325": {
+      "gog_id": "1899459325",
+      "title": "Mothville: The City of Hidden Things Demo",
+      "url": "https://www.gog.com/en/game/mothville_the_city_of_hidden_things_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4117
+    },
+    "1944263720": {
+      "gog_id": "1944263720",
+      "title": "PARALLAXIS Demo",
+      "url": "https://www.gog.com/en/game/parallaxis_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5152
+    },
+    "1746915002": {
+      "gog_id": "1746915002",
+      "title": "Rustwater Demo",
+      "url": "https://www.gog.com/en/game/rustwater_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6015
+    },
+    "1952785258": {
+      "gog_id": "1952785258",
+      "title": "Blaster!",
+      "url": "https://www.gog.com/en/game/blaster",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5659
+    },
+    "1730479498": {
+      "gog_id": "1730479498",
+      "title": "Blaster! – Master Edition",
+      "url": "https://www.gog.com/en/game/blaster_master_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6949
+    },
+    "1169152159": {
+      "gog_id": "1169152159",
+      "title": "Botlings",
+      "url": "https://www.gog.com/en/game/botlings",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5292
+    },
+    "1559017271": {
+      "gog_id": "1559017271",
+      "title": "Botlings Deluxe",
+      "url": "https://www.gog.com/en/game/botlings_deluxe",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.551
+    },
+    "1843615102": {
+      "gog_id": "1843615102",
+      "title": "Age of Wonders 4: Expansion Pass 4",
+      "url": "https://www.gog.com/en/game/age_of_wonders_4_expansion_pass_4",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5201
+    },
+    "1738643372": {
+      "gog_id": "1738643372",
+      "title": "Way of the Hunter 2",
+      "url": "https://www.gog.com/en/game/way_of_the_hunter_2",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5591
+    },
+    "1635711858": {
+      "gog_id": "1635711858",
+      "title": "Way of the Hunter 2 Digital Deluxe Edition",
+      "url": "https://www.gog.com/en/game/way_of_the_hunter_2_digital_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5785
+    },
+    "1335033880": {
+      "gog_id": "1335033880",
+      "title": "Way of the Hunter 2 – Season Pass",
+      "url": "https://www.gog.com/en/game/way_of_the_hunter_2_season_pass",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5147
+    },
+    "1236856891": {
+      "gog_id": "1236856891",
+      "title": "Alien Breed 35th Anniversary Collection",
+      "url": "https://www.gog.com/en/game/alien_breed_35th_anniversary",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4557
+    },
+    "1627372090": {
+      "gog_id": "1627372090",
+      "title": "CONTROL Resonant",
+      "url": "https://www.gog.com/en/game/control_resonant",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5693
+    },
+    "1723844482": {
+      "gog_id": "1723844482",
+      "title": "CONTROL Resonant Digital Deluxe Edition",
+      "url": "https://www.gog.com/en/game/control_resonant_digital_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.367
+    },
+    "1846427364": {
+      "gog_id": "1846427364",
+      "title": "CONTROL Resonant Digital Deluxe Upgrade",
+      "url": "https://www.gog.com/en/game/control_resonant_digital_deluxe_upgrade",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4882
+    },
+    "1135844628": {
+      "gog_id": "1135844628",
+      "title": "Furyball: Rogue Revenge",
+      "url": "https://www.gog.com/en/game/furyball_rogue_revenge",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5203
+    },
+    "1777950599": {
+      "gog_id": "1777950599",
+      "title": "SILENT HILL: Townfall",
+      "url": "https://www.gog.com/en/game/silent_hill_townfall",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5933
+    },
+    "1792007056": {
+      "gog_id": "1792007056",
+      "title": "SILENT HILL: Townfall - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/silent_hill_townfall_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6102
+    },
+    "1546179524": {
+      "gog_id": "1546179524",
+      "title": "Graveyard Keeper 2",
+      "url": "https://www.gog.com/en/game/graveyard_keeper_2",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5192
+    },
+    "2065999903": {
+      "gog_id": "2065999903",
+      "title": "Nocturne - Digital Deluxe Bundle",
+      "url": "https://www.gog.com/en/game/nocturne_digital_deluxe_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5135
+    },
+    "1250442560": {
+      "gog_id": "1250442560",
+      "title": "The Grave Deal",
+      "url": "https://www.gog.com/en/game/the_grave_deal",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4997
+    },
+    "2130086905": {
+      "gog_id": "2130086905",
+      "title": "Roadhouse Simulator",
+      "url": "https://www.gog.com/en/game/roadhouse_simulator",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5304
+    },
+    "1109245127": {
+      "gog_id": "1109245127",
+      "title": "I Have Known You",
+      "url": "https://www.gog.com/en/game/i_have_known_you",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4858
+    },
+    "1138778887": {
+      "gog_id": "1138778887",
+      "title": "Study § Steady",
+      "url": "https://www.gog.com/en/game/study_steady",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5249
+    },
+    "2024951331": {
+      "gog_id": "2024951331",
+      "title": "Woodo - Endless Summer Edition",
+      "url": "https://www.gog.com/en/game/woodo_endless_summer_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.431
+    },
+    "1523055548": {
+      "gog_id": "1523055548",
+      "title": "HOPE 01",
+      "url": "https://www.gog.com/en/game/hope_01",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5012
+    },
+    "2083161105": {
+      "gog_id": "2083161105",
+      "title": "Craftomation 101 GigaMate Edition",
+      "url": "https://www.gog.com/en/game/craftomation_101_gigamate_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6177
+    },
+    "2024360471": {
+      "gog_id": "2024360471",
+      "title": "Craftomation 101 KiloMate Edition",
+      "url": "https://www.gog.com/en/game/craftomation_101_kilomate_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6394
+    },
+    "1088623297": {
+      "gog_id": "1088623297",
+      "title": "Sigilfarer: A Dice-Rolling Roguelite",
+      "url": "https://www.gog.com/en/game/sigilfarer",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5542
+    },
+    "1686500330": {
+      "gog_id": "1686500330",
+      "title": "Tropical Lust",
+      "url": "https://www.gog.com/en/game/tropical_lust",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5589
+    },
+    "1126495087": {
+      "gog_id": "1126495087",
+      "title": "TACOS Premium Supporter Pack",
+      "url": "https://www.gog.com/en/game/tacos_premium_supporter_pack",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5452
+    },
+    "1481346031": {
+      "gog_id": "1481346031",
+      "title": "TACOS – The Adventurous Couples Original Story: Season 1",
+      "url": "https://www.gog.com/en/game/tacos_the_adventurous_couples_original_story_season_one",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4586
+    },
+    "1113044635": {
+      "gog_id": "1113044635",
+      "title": "BrokenLore: DON'T LIE Digital Deluxe Bundle",
+      "url": "https://www.gog.com/en/game/brokenlore_dont_lie_digital_deluxe_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.7133
+    },
+    "1727445510": {
+      "gog_id": "1727445510",
+      "title": "BrokenLore: DON’T LIE",
+      "url": "https://www.gog.com/en/game/brokenlore_dont_lie",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5949
+    },
+    "1405554601": {
+      "gog_id": "1405554601",
+      "title": "Drag'N Wash",
+      "url": "https://www.gog.com/en/game/dragn_wash",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5558
+    },
+    "1938409429": {
+      "gog_id": "1938409429",
+      "title": "Fuyukuru. - Winter winds, adieu? -",
+      "url": "https://www.gog.com/en/game/fuyukuru_winter_winds_adieu",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4667
+    },
+    "1716484150": {
+      "gog_id": "1716484150",
+      "title": "The Alighieri Circle: Dante's Bloodline",
+      "url": "https://www.gog.com/en/game/the_alighieri_circle_dantes_bloodline",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4973
+    },
+    "1083912697": {
+      "gog_id": "1083912697",
+      "title": "Asdivine Knot",
+      "url": "https://www.gog.com/en/game/asdivine_knot",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5673
+    },
+    "1846082310": {
+      "gog_id": "1846082310",
+      "title": "Being a DIK - Season 3",
+      "url": "https://www.gog.com/en/game/being_a_dik_season_3",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4654
+    },
+    "1511574065": {
+      "gog_id": "1511574065",
+      "title": "Being a DIK: Seasons 1-3 + Acting Lessons",
+      "url": "https://www.gog.com/en/game/being_a_dik_seasons_13_acting_lessons",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4217
+    },
+    "1318784106": {
+      "gog_id": "1318784106",
+      "title": "Being a DIK: Seasons 1-3 + The complete official guide Seasons 1-3",
+      "url": "https://www.gog.com/en/game/being_a_dik_seasons_13_the_complete_official_guide_seasons_13",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3569
+    },
+    "1218681429": {
+      "gog_id": "1218681429",
+      "title": "The Immortal John Triptych",
+      "url": "https://www.gog.com/en/game/the_immortal_john_triptych",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4396
+    },
+    "2099608194": {
+      "gog_id": "2099608194",
+      "title": "The Immortal John Triptych Deluxe Edition",
+      "url": "https://www.gog.com/en/game/the_immortal_john_triptych_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3861
+    },
+    "2052407773": {
+      "gog_id": "2052407773",
+      "title": "Painkiller RTX",
+      "url": "https://www.gog.com/en/game/painkiller_rtx",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5595
+    },
+    "2049263207": {
+      "gog_id": "2049263207",
+      "title": "Summer In The City - Season One",
+      "url": "https://www.gog.com/en/game/summer_in_the_city_season_one",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.521
+    },
+    "1987166130": {
+      "gog_id": "1987166130",
+      "title": "Brigador \"The Double Deluxe\" Bundle",
+      "url": "https://www.gog.com/en/game/brigador_the_double_deluxe_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4537
+    },
+    "1788217759": {
+      "gog_id": "1788217759",
+      "title": "Feed the Scorchpot",
+      "url": "https://www.gog.com/en/game/feed_the_scorchpot",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5404
+    },
+    "1626163530": {
+      "gog_id": "1626163530",
+      "title": "LABYRINTHOS: The Depths Want You",
+      "url": "https://www.gog.com/en/game/labyrinthos_the_depths_want_you",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5119
+    },
+    "1979827308": {
+      "gog_id": "1979827308",
+      "title": "Black Flower",
+      "url": "https://www.gog.com/en/game/black_flower",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5702
+    },
+    "2063973557": {
+      "gog_id": "2063973557",
+      "title": "Black Flower Demo",
+      "url": "https://www.gog.com/en/game/black_flower_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4413
+    },
+    "1261915717": {
+      "gog_id": "1261915717",
+      "title": "Dice Crawler Demo",
+      "url": "https://www.gog.com/en/game/dice_crawler_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4853
+    },
+    "1832011133": {
+      "gog_id": "1832011133",
+      "title": "I.T. Never Ends",
+      "url": "https://www.gog.com/en/game/it_never_ends",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4957
+    },
+    "1170484612": {
+      "gog_id": "1170484612",
+      "title": "Static Dread: The Submarine",
+      "url": "https://www.gog.com/en/game/static_dread_the_submarine",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4833
+    },
+    "1452185016": {
+      "gog_id": "1452185016",
+      "title": "Static Dread: The Submarine - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/static_dread_the_submarine_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6375
+    },
+    "1587851209": {
+      "gog_id": "1587851209",
+      "title": "Defender of the Crown: The Legend Returns",
+      "url": "https://www.gog.com/en/game/defender_of_the_crown_the_legend_returns",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4826
+    },
+    "2146039675": {
+      "gog_id": "2146039675",
+      "title": "Roadhouse Simulator Demo",
+      "url": "https://www.gog.com/en/game/roadhouse_simulator_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4453
+    },
+    "1994983163": {
+      "gog_id": "1994983163",
+      "title": "Security 51",
+      "url": "https://www.gog.com/en/game/security_51",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5071
+    },
+    "1630817572": {
+      "gog_id": "1630817572",
+      "title": "Enlight Strategy Bundle",
+      "url": "https://www.gog.com/en/game/enlight_strategy_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4665
+    },
+    "1886535976": {
+      "gog_id": "1886535976",
+      "title": "Warhounds",
+      "url": "https://www.gog.com/en/game/warhounds",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5542
+    },
+    "1729817958": {
+      "gog_id": "1729817958",
+      "title": "Warhounds Supporter Pack",
+      "url": "https://www.gog.com/en/game/warhounds_supporter_pack",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6007
+    },
+    "1940274368": {
+      "gog_id": "1940274368",
+      "title": "Knytt Classic",
+      "url": "https://www.gog.com/en/game/knytt_classic",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4497
+    },
+    "2110992455": {
+      "gog_id": "2110992455",
+      "title": "BONEREADER",
+      "url": "https://www.gog.com/en/game/bonereader",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4771
+    },
+    "1425296058": {
+      "gog_id": "1425296058",
+      "title": "BONEREADER Collector's Edition Bundle",
+      "url": "https://www.gog.com/en/game/bonereader_collectors_edition_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5552
+    },
+    "1879688148": {
+      "gog_id": "1879688148",
+      "title": "Montabi - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/montabi_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3416
+    },
+    "1838266540": {
+      "gog_id": "1838266540",
+      "title": "Passion's Playground",
+      "url": "https://www.gog.com/en/game/passions_playground",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5256
+    },
+    "1755267062": {
+      "gog_id": "1755267062",
+      "title": "The Skin Stapler",
+      "url": "https://www.gog.com/en/game/the_skin_stapler",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4876
+    },
+    "1743476117": {
+      "gog_id": "1743476117",
+      "title": "Cargo, Please!",
+      "url": "https://www.gog.com/en/game/cargo_please",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5283
+    },
+    "1906926016": {
+      "gog_id": "1906926016",
+      "title": "Aisle Survive",
+      "url": "https://www.gog.com/en/game/aisle_survive",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4868
+    },
+    "1907570470": {
+      "gog_id": "1907570470",
+      "title": "Cornhole Hero",
+      "url": "https://www.gog.com/en/game/cornhole_hero",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4847
+    },
+    "1543956096": {
+      "gog_id": "1543956096",
+      "title": "Dino Jump Deluxe",
+      "url": "https://www.gog.com/en/game/dino_jump",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5139
+    },
+    "1169559449": {
+      "gog_id": "1169559449",
+      "title": "DIVE or DIE - Children of Rain",
+      "url": "https://www.gog.com/en/game/dive_or_die_children_of_rain",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5055
+    },
+    "2032027841": {
+      "gog_id": "2032027841",
+      "title": "Pit Panic",
+      "url": "https://www.gog.com/en/game/pit_panic",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5153
+    },
+    "1754913897": {
+      "gog_id": "1754913897",
+      "title": "Pit Panic Full Pockets Edition",
+      "url": "https://www.gog.com/en/game/pit_panic_full_pockets_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4133
+    },
+    "1731786241": {
+      "gog_id": "1731786241",
+      "title": "Cat Isle",
+      "url": "https://www.gog.com/en/game/cat_isle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5225
+    },
+    "2067374669": {
+      "gog_id": "2067374669",
+      "title": "Murder Is Game Over: Final Fright",
+      "url": "https://www.gog.com/en/game/murder_is_game_over_final_fright",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6033
+    },
+    "1925316340": {
+      "gog_id": "1925316340",
+      "title": "Escape from Umbra Demo",
+      "url": "https://www.gog.com/en/game/escape_from_umbra_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4424
+    },
+    "1194848616": {
+      "gog_id": "1194848616",
+      "title": "Batman™: Arkham Bundle",
+      "url": "https://www.gog.com/en/game/batman_arkham_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6459
+    },
+    "2006791347": {
+      "gog_id": "2006791347",
+      "title": "Jaleco Sports: Bases Loaded 2",
+      "url": "https://www.gog.com/en/game/jaleco_sports_bases_loaded_2",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6276
+    },
+    "1154313281": {
+      "gog_id": "1154313281",
+      "title": "Jaleco Sports: Goal! 2",
+      "url": "https://www.gog.com/en/game/jaleco_sports_goal_two",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6388
+    },
+    "1857184434": {
+      "gog_id": "1857184434",
+      "title": "Castles and Manors - Escape Room Bundle",
+      "url": "https://www.gog.com/en/game/castles_and_manors_escape_room_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4592
+    },
+    "1867651623": {
+      "gog_id": "1867651623",
+      "title": "mc2games Escape Room Marathon",
+      "url": "https://www.gog.com/en/game/mc2games_escape_room_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4327
+    },
+    "1735810088": {
+      "gog_id": "1735810088",
+      "title": "MOLE",
+      "url": "https://www.gog.com/en/game/mole",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5207
+    },
+    "1168560169": {
+      "gog_id": "1168560169",
+      "title": "Wingspan: Bird Packs Season Pass",
+      "url": "https://www.gog.com/en/game/wingspan_bird_packs_season_pass",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4583
+    },
+    "2032272635": {
+      "gog_id": "2032272635",
+      "title": "Hyperphallic - Episode 2",
+      "url": "https://www.gog.com/en/game/hyperphallic_episode_2",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5341
+    },
+    "1837881804": {
+      "gog_id": "1837881804",
+      "title": "Aisle Survive Demo",
+      "url": "https://www.gog.com/en/game/aisle_survive_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4092
+    },
+    "1531551475": {
+      "gog_id": "1531551475",
+      "title": "Voidling Bound - Space Wrangler Edition",
+      "url": "https://www.gog.com/en/game/voidling_bound_space_wrangler_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.7261
+    },
+    "1875140912": {
+      "gog_id": "1875140912",
+      "title": "Voidling Bound - Supporter Pack",
+      "url": "https://www.gog.com/en/game/voidling_bound_supporter_pack",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.7332
+    },
+    "1233095875": {
+      "gog_id": "1233095875",
+      "title": "Mystic Courtesan Stories: Trainee Maria",
+      "url": "https://www.gog.com/en/game/mystic_courtesan_stories_trainee_maria",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4724
+    },
+    "1847486809": {
+      "gog_id": "1847486809",
+      "title": "Mystic Courtesan Stories: Trainee Maria Soundtrack Edition",
+      "url": "https://www.gog.com/en/game/mystic_courtesan_stories_trainee_maria_soundtrack_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4342
+    },
+    "2095293668": {
+      "gog_id": "2095293668",
+      "title": "2 Fights 2 Tight Spaces",
+      "url": "https://www.gog.com/en/game/2_fights_2_tight_spaces",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5034
+    },
+    "1792196612": {
+      "gog_id": "1792196612",
+      "title": "Terrinoth®: Heroes of Descent",
+      "url": "https://www.gog.com/en/game/terrinoth_heroes_of_descent",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.511
+    },
+    "1294502829": {
+      "gog_id": "1294502829",
+      "title": "Isekai Villain",
+      "url": "https://www.gog.com/en/game/isekai_villain",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.493
+    },
+    "2016418866": {
+      "gog_id": "2016418866",
+      "title": "dotAGE All-In Edition",
+      "url": "https://www.gog.com/en/game/dotage_allin_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4176
+    },
+    "1400713198": {
+      "gog_id": "1400713198",
+      "title": "RAIDBORN Ultimate Edition",
+      "url": "https://www.gog.com/en/game/raidborn_ultimate_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.381
+    },
+    "1971491566": {
+      "gog_id": "1971491566",
+      "title": "Chef Knight",
+      "url": "https://www.gog.com/en/game/chef_knight",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4647
+    },
+    "1185833168": {
+      "gog_id": "1185833168",
+      "title": "Darkstone Restoration Demo",
+      "url": "https://www.gog.com/en/game/darkstone_restoration_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4534
+    },
+    "1768220297": {
+      "gog_id": "1768220297",
+      "title": "Focus Grove",
+      "url": "https://www.gog.com/en/game/focus_grove",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5503
+    },
+    "1970318139": {
+      "gog_id": "1970318139",
+      "title": "Focus Grove - Supporter Bundle",
+      "url": "https://www.gog.com/en/game/focus_grove_supporter_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5076
+    },
+    "1741768778": {
+      "gog_id": "1741768778",
+      "title": "N.E.R.D",
+      "url": "https://www.gog.com/en/game/nerd",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4847
+    },
+    "1475441601": {
+      "gog_id": "1475441601",
+      "title": "Secrets of Velendar Castle - Escape Room",
+      "url": "https://www.gog.com/en/game/secrets_of_velendar_castle_escape_room",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4754
+    },
+    "2139952877": {
+      "gog_id": "2139952877",
+      "title": "The Big Hollow: 1982",
+      "url": "https://www.gog.com/en/game/the_big_hollow_1982",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5142
+    },
+    "2119178892": {
+      "gog_id": "2119178892",
+      "title": "Disgraced State Agents Bundle",
+      "url": "https://www.gog.com/en/game/disgraced_state_agents_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.416
+    },
+    "1763745792": {
+      "gog_id": "1763745792",
+      "title": "Phonopolis - Collector's Edition",
+      "url": "https://www.gog.com/en/game/phonopolis_collectors_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3546
+    },
+    "1958625700": {
+      "gog_id": "1958625700",
+      "title": "Mittelland AD + Origins",
+      "url": "https://www.gog.com/en/game/mittelland_ad_origins_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.427
+    },
+    "1412361410": {
+      "gog_id": "1412361410",
+      "title": "Mittelland AD Origins",
+      "url": "https://www.gog.com/en/game/mittelland_ad_origins",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.469
+    },
+    "1744597199": {
+      "gog_id": "1744597199",
+      "title": "Dwarf Eats Mountain",
+      "url": "https://www.gog.com/en/game/dwarf_eats_mountain",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.469
+    },
+    "1548353160": {
+      "gog_id": "1548353160",
+      "title": "Dwarf Eats Mountain - Supporter Bundle",
+      "url": "https://www.gog.com/en/game/dwarf_eats_mountain_supporter_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6061
+    },
+    "1948328636": {
+      "gog_id": "1948328636",
+      "title": "SiNiSistar 2",
+      "url": "https://www.gog.com/en/game/sinisistar_2",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.484
+    },
+    "1334010005": {
+      "gog_id": "1334010005",
+      "title": "Blades of Fire",
+      "url": "https://www.gog.com/en/game/blades_of_fire",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5663
+    },
+    "1957031584": {
+      "gog_id": "1957031584",
+      "title": "Blades of Fire - Artbook",
+      "url": "https://www.gog.com/en/game/blades_of_fire_artbook",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4702
+    },
+    "2129676738": {
+      "gog_id": "2129676738",
+      "title": "Blades of Fire - Original Soundtrack",
+      "url": "https://www.gog.com/en/game/blades_of_fire_original_soundtrack",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3995
+    },
+    "2099920760": {
+      "gog_id": "2099920760",
+      "title": "Blades of Fire Demo",
+      "url": "https://www.gog.com/en/game/blades_of_fire_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.483
+    },
+    "1468565130": {
+      "gog_id": "1468565130",
+      "title": "Celsius Strays Demo",
+      "url": "https://www.gog.com/en/game/celsius_strays_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4699
+    },
+    "1135788149": {
+      "gog_id": "1135788149",
+      "title": "The imaginarylab Collection",
+      "url": "https://www.gog.com/en/game/the_imaginarylab_collection",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4391
+    },
+    "1552852300": {
+      "gog_id": "1552852300",
+      "title": "Mr Toilet",
+      "url": "https://www.gog.com/en/game/mr_toilet",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.543
+    },
+    "2132388768": {
+      "gog_id": "2132388768",
+      "title": "Tennis Manager 26",
+      "url": "https://www.gog.com/en/game/tennis_manager_26",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5814
+    },
+    "1277799595": {
+      "gog_id": "1277799595",
+      "title": "Stellaris: Anniversary Edition",
+      "url": "https://www.gog.com/en/game/stellaris_anniversary_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3617
+    },
+    "1716372337": {
+      "gog_id": "1716372337",
+      "title": "Akuma Rise",
+      "url": "https://www.gog.com/en/game/akuma_rise",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4917
+    },
+    "1485723191": {
+      "gog_id": "1485723191",
+      "title": "B.E.S.T Collection",
+      "url": "https://www.gog.com/en/game/best_collection",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4413
+    },
+    "1608528315": {
+      "gog_id": "1608528315",
+      "title": "Botlings Demo",
+      "url": "https://www.gog.com/en/game/botlings_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6001
+    },
+    "1326358628": {
+      "gog_id": "1326358628",
+      "title": "Midnight Saturn",
+      "url": "https://www.gog.com/en/game/midnight_saturn",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5807
+    },
+    "1563461232": {
+      "gog_id": "1563461232",
+      "title": "Midnight Saturn + Soundtrack",
+      "url": "https://www.gog.com/en/game/midnight_saturn_plus_soundtrack",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5268
+    },
+    "1786501441": {
+      "gog_id": "1786501441",
+      "title": "Citadel Remonstered",
+      "url": "https://www.gog.com/en/game/citadel_remonstered",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4164
+    },
+    "1616761022": {
+      "gog_id": "1616761022",
+      "title": "Crimson Oath",
+      "url": "https://www.gog.com/en/game/crimson_oath",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4814
+    },
+    "1596394257": {
+      "gog_id": "1596394257",
+      "title": "KIBORG Deluxe Edition",
+      "url": "https://www.gog.com/en/game/kiborg_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.2893
+    },
+    "1352746308": {
+      "gog_id": "1352746308",
+      "title": "The Coma 3: Bloodlines",
+      "url": "https://www.gog.com/en/game/the_coma_3",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.447
+    },
+    "2143232971": {
+      "gog_id": "2143232971",
+      "title": "The Coma: Sehwa Complete Edition",
+      "url": "https://www.gog.com/en/game/the_coma_sehwa_complete_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4643
+    },
+    "1695949172": {
+      "gog_id": "1695949172",
+      "title": "Stellaris: Season 10",
+      "url": "https://www.gog.com/en/game/stellaris_season_10",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4831
+    },
+    "2011183752": {
+      "gog_id": "2011183752",
+      "title": "Aphelion: Soundtrack edition",
+      "url": "https://www.gog.com/en/game/aphelion_soundtrack_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4246
+    },
+    "1588896497": {
+      "gog_id": "1588896497",
+      "title": "Mask City",
+      "url": "https://www.gog.com/en/game/mask_city",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5771
+    },
+    "1211657424": {
+      "gog_id": "1211657424",
+      "title": "Elise and the Spellbinding Marionette",
+      "url": "https://www.gog.com/en/game/elise_and_the_spellbinding_marionette",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4839
+    },
+    "1604649656": {
+      "gog_id": "1604649656",
+      "title": "Kristala - Ellaria's Chosen Equipment Pack",
+      "url": "https://www.gog.com/en/game/kristala_ellarias_chosen_equipment_pack_copy",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4326
+    },
+    "1730693353": {
+      "gog_id": "1730693353",
+      "title": "Kristala Deluxe Edition",
+      "url": "https://www.gog.com/en/game/kristala_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3273
+    },
+    "1389773565": {
+      "gog_id": "1389773565",
+      "title": "Kristala Ultimate Edition",
+      "url": "https://www.gog.com/en/game/kristala_ultimate_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4337
+    },
+    "1946916371": {
+      "gog_id": "1946916371",
+      "title": "Titanium Court",
+      "url": "https://www.gog.com/en/game/titanium_court",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4931
+    },
+    "1863271195": {
+      "gog_id": "1863271195",
+      "title": "Titanium Court with a Side of Soundtrack",
+      "url": "https://www.gog.com/en/game/titanium_court_with_a_side_of_soundtrack",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3941
+    },
+    "1235659261": {
+      "gog_id": "1235659261",
+      "title": "Monsters are Coming! Corrupt Edition",
+      "url": "https://www.gog.com/en/game/monsters_are_coming_corrupt_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5038
+    },
+    "1827486681": {
+      "gog_id": "1827486681",
+      "title": "Scriptorium - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/scriptorium_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3792
+    },
+    "2030455777": {
+      "gog_id": "2030455777",
+      "title": "Sintopia - Chairman Edition",
+      "url": "https://www.gog.com/en/game/sintopia_chairman_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4099
+    },
+    "1551086313": {
+      "gog_id": "1551086313",
+      "title": "REPLACED - Supporter Edition",
+      "url": "https://www.gog.com/en/game/replaced_supporter_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4741
+    },
+    "1518334805": {
+      "gog_id": "1518334805",
+      "title": "Kao the Kangaroo: Resurgence of the Volcano",
+      "url": "https://www.gog.com/en/game/kao_the_kangaroo_resurgence_of_the_volcano",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5161
+    },
+    "1911062444": {
+      "gog_id": "1911062444",
+      "title": "Legacy of Kain: Ascendance",
+      "url": "https://www.gog.com/en/game/legacy_of_kain_ascendance",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.492
+    },
+    "1751120069": {
+      "gog_id": "1751120069",
+      "title": "Legacy of Kain: Heart of Darkness Collection",
+      "url": "https://www.gog.com/en/game/legacy_of_kain_heart_of_darkness_collection",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4414
+    },
+    "1093142706": {
+      "gog_id": "1093142706",
+      "title": "Goblin Nest",
+      "url": "https://www.gog.com/en/game/goblin_nest",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5063
+    },
+    "2099602827": {
+      "gog_id": "2099602827",
+      "title": "Etrange Overlord",
+      "url": "https://www.gog.com/en/game/etrange_overlord",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4825
+    },
+    "1689724625": {
+      "gog_id": "1689724625",
+      "title": "Etrange Overlord - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/etrange_overlord_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4135
+    },
+    "1866616335": {
+      "gog_id": "1866616335",
+      "title": "GRIDbeat!",
+      "url": "https://www.gog.com/en/game/gridbeat",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.503
+    },
+    "1537868445": {
+      "gog_id": "1537868445",
+      "title": "GRIDbeat! Demo",
+      "url": "https://www.gog.com/en/game/gridbeat_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5917
+    },
+    "1256606926": {
+      "gog_id": "1256606926",
+      "title": "BROK the InvestiGator - First Hat",
+      "url": "https://www.gog.com/en/game/brok_the_investigator_first_hat",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5499
+    },
+    "1568315731": {
+      "gog_id": "1568315731",
+      "title": "Summer's Heartbeat",
+      "url": "https://www.gog.com/en/game/summers_heartbeat",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5308
+    },
+    "1200013233": {
+      "gog_id": "1200013233",
+      "title": "Summer's Heartbeat Deluxe Edition",
+      "url": "https://www.gog.com/en/game/summers_heartbeat_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3848
+    },
+    "1385347143": {
+      "gog_id": "1385347143",
+      "title": "Headquarters: Cold War",
+      "url": "https://www.gog.com/en/game/headquarters_cold_war",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5631
+    },
+    "1669945463": {
+      "gog_id": "1669945463",
+      "title": "Midnight Scenes: Among Graves",
+      "url": "https://www.gog.com/en/game/midnight_scenes_among_graves",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4882
+    },
+    "1923339241": {
+      "gog_id": "1923339241",
+      "title": "The Artisan of Glimmith",
+      "url": "https://www.gog.com/en/game/the_artisan_of_glimmith",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4961
+    },
+    "1766747976": {
+      "gog_id": "1766747976",
+      "title": "Starship Troopers: Ultimate Bug War!",
+      "url": "https://www.gog.com/en/game/starship_troopers_ultimate_bug_war",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5136
+    },
+    "1247284167": {
+      "gog_id": "1247284167",
+      "title": "Italian Horror Trilogy",
+      "url": "https://www.gog.com/en/game/italian_horror_trilogy",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4383
+    },
+    "2080930095": {
+      "gog_id": "2080930095",
+      "title": "Transport Tycoon Deluxe",
+      "url": "https://www.gog.com/en/game/transport_tycoon_deluxe",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5361
+    },
+    "2088906364": {
+      "gog_id": "2088906364",
+      "title": "Card Corner",
+      "url": "https://www.gog.com/en/game/card_corner",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6043
+    },
+    "1690540675": {
+      "gog_id": "1690540675",
+      "title": "Dungeons of DUSK Demo",
+      "url": "https://www.gog.com/en/game/dungeons_of_dusk_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4441
+    },
+    "2107379185": {
+      "gog_id": "2107379185",
+      "title": "Hustle Battle: Card Gamers",
+      "url": "https://www.gog.com/en/game/hustle_battle_card_gamers",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5131
+    },
+    "1534002224": {
+      "gog_id": "1534002224",
+      "title": "After the Wane Demo",
+      "url": "https://www.gog.com/en/game/after_the_wane_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4134
+    },
+    "1818228492": {
+      "gog_id": "1818228492",
+      "title": "Legacy of Kain: Defiance Remastered",
+      "url": "https://www.gog.com/en/game/legacy_of_kain_defiance_remastered",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5793
+    },
+    "2083747946": {
+      "gog_id": "2083747946",
+      "title": "Legacy of Kain: Defiance Remastered - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/legacy_of_kain_defiance_remastered_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5837
+    },
+    "1434086682": {
+      "gog_id": "1434086682",
+      "title": "Blind Descent x Nested Lands Bundle",
+      "url": "https://www.gog.com/en/game/blind_descent_x_nested_lands_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.732
+    },
+    "1213176929": {
+      "gog_id": "1213176929",
+      "title": "Reigns: The Witcher",
+      "url": "https://www.gog.com/en/game/reigns_the_witcher",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4753
+    },
+    "1860104824": {
+      "gog_id": "1860104824",
+      "title": "Panzer Dragoon Zwei: Remake Demo",
+      "url": "https://www.gog.com/en/game/panzer_dragoon_zwei_remake_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4319
+    },
+    "1984993271": {
+      "gog_id": "1984993271",
+      "title": "Cateia Adventure Bundle",
+      "url": "https://www.gog.com/en/game/cateia_adventure_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4529
+    },
+    "1954730388": {
+      "gog_id": "1954730388",
+      "title": "Styx: Master of Stealth Collection",
+      "url": "https://www.gog.com/en/game/styx_master_of_stealth_collection",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5065
+    },
+    "1860887783": {
+      "gog_id": "1860887783",
+      "title": "Forgotlings - Collector's Edition",
+      "url": "https://www.gog.com/en/game/forgotlings_collectors_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4561
+    },
+    "1858098773": {
+      "gog_id": "1858098773",
+      "title": "Forgotten Lands Bundle",
+      "url": "https://www.gog.com/en/game/forgotten_lands_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5034
+    },
+    "2095987176": {
+      "gog_id": "2095987176",
+      "title": "Under the Island (Selections from the Original Game Soundtrack)",
+      "url": "https://www.gog.com/en/game/under_the_island_selections_from_the_original_game_soundtrack",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3891
+    },
+    "2063530062": {
+      "gog_id": "2063530062",
+      "title": "Niramare Quest: Saving a World That Loves Hating Me",
+      "url": "https://www.gog.com/en/game/niramare_quest_saving_a_world_that_loves_hating_me",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4776
+    },
+    "1740138148": {
+      "gog_id": "1740138148",
+      "title": "REANIMAL - Digital Deluxe Edition",
+      "url": "https://www.gog.com/en/game/reanimal_digital_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4363
+    },
+    "1443585196": {
+      "gog_id": "1443585196",
+      "title": "Heart of the Forest",
+      "url": "https://www.gog.com/en/game/heart_of_the_forest",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5059
+    },
+    "1630176690": {
+      "gog_id": "1630176690",
+      "title": "Fantasista Asuka",
+      "url": "https://www.gog.com/en/game/fantasista_asuka",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4164
+    },
+    "1083038978": {
+      "gog_id": "1083038978",
+      "title": "Carmageddon: Rogue Shift",
+      "url": "https://www.gog.com/en/game/carmageddon_rogue_shift",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5341
+    },
+    "1429604908": {
+      "gog_id": "1429604908",
+      "title": "Dead Pets: A Punk Rock Slice of Life Sim",
+      "url": "https://www.gog.com/en/game/dead_pets_a_punk_rock_slice_of_life_sim",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4729
+    },
+    "1496332700": {
+      "gog_id": "1496332700",
+      "title": "Dead Pets: A Punk Rock Slice of Life Sim - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/dead_pets_a_punk_rock_slice_of_life_sim_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3347
+    },
+    "1423695129": {
+      "gog_id": "1423695129",
+      "title": "Dragon Spira",
+      "url": "https://www.gog.com/en/game/dragon_spira",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5503
+    },
+    "1996664685": {
+      "gog_id": "1996664685",
+      "title": "FRONT MISSION 3: Remake",
+      "url": "https://www.gog.com/en/game/front_mission_3_remake",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.54
+    },
+    "1855069799": {
+      "gog_id": "1855069799",
+      "title": "Cairn - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/cairn_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3778
+    },
+    "1510548772": {
+      "gog_id": "1510548772",
+      "title": "Cult of the Lamb: The Fate of the Lambs",
+      "url": "https://www.gog.com/en/game/cult_of_the_lamb_the_fate_of_the_lambs",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5706
+    },
+    "1815909565": {
+      "gog_id": "1815909565",
+      "title": "Shino's Insatiable Pursuit of Knowledge",
+      "url": "https://www.gog.com/en/game/shinos_insatiable_pursuit_of_knowledge",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.455
+    },
+    "2016005716": {
+      "gog_id": "2016005716",
+      "title": "Star Fleet Deluxe",
+      "url": "https://www.gog.com/en/game/star_fleet_deluxe",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5554
+    },
+    "1694746778": {
+      "gog_id": "1694746778",
+      "title": "Dungeon Antiqua 2",
+      "url": "https://www.gog.com/en/game/dungeon_antiqua_2",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5704
+    },
+    "1662355381": {
+      "gog_id": "1662355381",
+      "title": "FRONT MISSION 3: Remake DEMO",
+      "url": "https://www.gog.com/en/game/front_mission_3_remake_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4771
+    },
+    "2081572976": {
+      "gog_id": "2081572976",
+      "title": "Loot Line - Season 2",
+      "url": "https://www.gog.com/en/game/loot_line_season_2",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4999
+    },
+    "1520383671": {
+      "gog_id": "1520383671",
+      "title": "Scars of Summer: After",
+      "url": "https://www.gog.com/en/game/scars_of_summer_after",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.589
+    },
+    "1858089342": {
+      "gog_id": "1858089342",
+      "title": "Scott Whiskers: the Complete Journey!",
+      "url": "https://www.gog.com/en/game/scott_whiskers_the_complete_journey",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5406
+    },
+    "2097926402": {
+      "gog_id": "2097926402",
+      "title": "Aaero2: Black Razor Edition",
+      "url": "https://www.gog.com/en/game/aaero2_black_razor_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3695
+    },
+    "1379826212": {
+      "gog_id": "1379826212",
+      "title": "Aaero2: Black Razor Edition Deluxe",
+      "url": "https://www.gog.com/en/game/aaero2_black_razor_edition_deluxe",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3733
+    },
+    "1109872905": {
+      "gog_id": "1109872905",
+      "title": "Heroines Through My Lens",
+      "url": "https://www.gog.com/en/game/heroines_through_my_lens",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.527
+    },
+    "1535217367": {
+      "gog_id": "1535217367",
+      "title": "Golden Gate 2: Goddess Heart",
+      "url": "https://www.gog.com/en/game/golden_gate_2_goddess_heart",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5649
+    },
+    "1119832962": {
+      "gog_id": "1119832962",
+      "title": "CROSAK",
+      "url": "https://www.gog.com/en/game/crosak",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5292
+    },
+    "2030168353": {
+      "gog_id": "2030168353",
+      "title": "Milano's Odd Job Collection",
+      "url": "https://www.gog.com/en/game/milanos_odd_job_collection",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4856
+    },
+    "1240347844": {
+      "gog_id": "1240347844",
+      "title": "Northgard: Definitive Edition",
+      "url": "https://www.gog.com/en/game/northgard_definitive_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5044
+    },
+    "1793206276": {
+      "gog_id": "1793206276",
+      "title": "Tales From The Unending Void: Season 2",
+      "url": "https://www.gog.com/en/game/tales_from_the_unending_void_season_2",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5579
+    },
+    "1988049753": {
+      "gog_id": "1988049753",
+      "title": "HORSES",
+      "url": "https://www.gog.com/en/game/horses",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5319
+    },
+    "1595922314": {
+      "gog_id": "1595922314",
+      "title": "S.T.A.L.K.E.R. G.A.M.M.A.",
+      "url": "https://www.gog.com/en/game/stalker_gamma",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4756
+    },
+    "1933708193": {
+      "gog_id": "1933708193",
+      "title": "LoveR Kiss Endless Memories",
+      "url": "https://www.gog.com/en/game/lover_kiss_endless_memories",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.454
+    },
+    "1408609197": {
+      "gog_id": "1408609197",
+      "title": "LoveR Kiss Endless Memories Demo",
+      "url": "https://www.gog.com/en/game/lover_kiss_endless_memories_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4727
+    },
+    "1857191827": {
+      "gog_id": "1857191827",
+      "title": "TORMENTOR Deluxe Edition",
+      "url": "https://www.gog.com/en/game/tormentor_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5563
+    },
+    "2064980327": {
+      "gog_id": "2064980327",
+      "title": "DYSTHANASIA",
+      "url": "https://www.gog.com/en/game/dysthanasia",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5416
+    },
+    "1496882325": {
+      "gog_id": "1496882325",
+      "title": "Galador - The Prince and the Coward - Digital Deluxe Edition",
+      "url": "https://www.gog.com/en/game/galador_the_prince_and_the_coward_digital_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4786
+    },
+    "1185935872": {
+      "gog_id": "1185935872",
+      "title": "Gorky 17 - Digital Deluxe Edition",
+      "url": "https://www.gog.com/en/game/gorky_17_digital_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3681
+    },
+    "2044713812": {
+      "gog_id": "2044713812",
+      "title": "Ski Jumping World Cup",
+      "url": "https://www.gog.com/en/game/ski_jumping_world_cup",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4935
+    },
+    "1887173676": {
+      "gog_id": "1887173676",
+      "title": "BIRDCAGE Exceed Collection",
+      "url": "https://www.gog.com/en/game/birdcage_exceed_collection",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4217
+    },
+    "1296503480": {
+      "gog_id": "1296503480",
+      "title": "Construction Simulator 2+3+4 Bundle",
+      "url": "https://www.gog.com/en/game/construction_simulator_234_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4773
+    },
+    "1658186381": {
+      "gog_id": "1658186381",
+      "title": "Rue Valley - Digital Deluxe Edition",
+      "url": "https://www.gog.com/en/game/rue_valley_digital_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6764
+    },
+    "1750357921": {
+      "gog_id": "1750357921",
+      "title": "Wall World Complete",
+      "url": "https://www.gog.com/en/game/wall_world_complete",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6931
+    },
+    "1370564697": {
+      "gog_id": "1370564697",
+      "title": "VORON: Raven’s Story",
+      "url": "https://www.gog.com/en/game/voron_ravens_story",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4987
+    },
+    "1540794517": {
+      "gog_id": "1540794517",
+      "title": "VORON: Raven’s Story & Soundtrack",
+      "url": "https://www.gog.com/en/game/voron_ravens_story_soundtrack",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3793
+    },
+    "2107342417": {
+      "gog_id": "2107342417",
+      "title": "Mittelland AD",
+      "url": "https://www.gog.com/en/game/mittelland_ad",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.425
+    },
+    "2120772153": {
+      "gog_id": "2120772153",
+      "title": "The Lonesome Guild",
+      "url": "https://www.gog.com/en/game/the_lonesome_guild",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5295
+    },
+    "1941847780": {
+      "gog_id": "1941847780",
+      "title": "The Lonesome Guild: Soundtrack Edition",
+      "url": "https://www.gog.com/en/game/the_lonesome_guild_soundtrack_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3503
+    },
+    "1721361882": {
+      "gog_id": "1721361882",
+      "title": "Vampire: The Masquerade® - Bloodlines™ 2 - Expansion Pass",
+      "url": "https://www.gog.com/en/game/vampire_the_masquerade_bloodlines_2_expansion_pass",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6264
+    },
+    "1561736987": {
+      "gog_id": "1561736987",
+      "title": "Mohrta - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/mohrta_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3454
+    },
+    "1634894464": {
+      "gog_id": "1634894464",
+      "title": "Candylight Bundle",
+      "url": "https://www.gog.com/en/game/candylight_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5279
+    },
+    "1914629478": {
+      "gog_id": "1914629478",
+      "title": "MERRY BUNNY GARDEN",
+      "url": "https://www.gog.com/en/game/merry_bunny_garden",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6063
+    },
+    "1323251233": {
+      "gog_id": "1323251233",
+      "title": "U4iA - Season 1 + Leap of Faith Bundle",
+      "url": "https://www.gog.com/en/game/u4ia_season_1_leap_of_faith_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6439
+    },
+    "1342670042": {
+      "gog_id": "1342670042",
+      "title": "Eyes Of The ElderWood Demo",
+      "url": "https://www.gog.com/en/game/eyes_of_the_elderwood_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4567
+    },
+    "1708038763": {
+      "gog_id": "1708038763",
+      "title": "King's Bounty Classic Collection",
+      "url": "https://www.gog.com/en/game/kings_bounty_classic_collection",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4997
+    },
+    "1153654693": {
+      "gog_id": "1153654693",
+      "title": "HOTEL BARCELONA (Original Game Soundtrack)",
+      "url": "https://www.gog.com/en/game/hotel_barcelona_original_game_soundtrack",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5588
+    },
+    "1763303612": {
+      "gog_id": "1763303612",
+      "title": "SILENT HILL f - Digital Deluxe Edition",
+      "url": "https://www.gog.com/en/game/silent_hill_f_digital_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3634
+    },
+    "1942372855": {
+      "gog_id": "1942372855",
+      "title": "Alphadia III",
+      "url": "https://www.gog.com/en/game/alphadia_iii",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5366
+    },
+    "1388459667": {
+      "gog_id": "1388459667",
+      "title": "Wander Stars - Collector's Edition",
+      "url": "https://www.gog.com/en/game/wander_stars_collectors_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4742
+    },
+    "1940169827": {
+      "gog_id": "1940169827",
+      "title": "Puzzle Quest: Immortal Edition",
+      "url": "https://www.gog.com/en/game/puzzle_quest_immortal_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5081
+    },
+    "1342076291": {
+      "gog_id": "1342076291",
+      "title": "Call of the Void",
+      "url": "https://www.gog.com/en/game/call_of_the_void",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5664
+    },
+    "1623167881": {
+      "gog_id": "1623167881",
+      "title": "Neyyah Soundtrack Edition",
+      "url": "https://www.gog.com/en/game/neyyah_soundtrack_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4464
+    },
+    "1984661382": {
+      "gog_id": "1984661382",
+      "title": "B.E.S.T Deluxe Edition",
+      "url": "https://www.gog.com/en/game/best_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3836
+    },
+    "1537862169": {
+      "gog_id": "1537862169",
+      "title": "NODE",
+      "url": "https://www.gog.com/en/game/node",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.581
+    },
+    "1344302967": {
+      "gog_id": "1344302967",
+      "title": "NODE Deluxe Edition",
+      "url": "https://www.gog.com/en/game/node_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4188
+    },
+    "2029021402": {
+      "gog_id": "2029021402",
+      "title": "Wasteland Series Bundle",
+      "url": "https://www.gog.com/en/game/wasteland_series_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4958
+    },
+    "1485920598": {
+      "gog_id": "1485920598",
+      "title": "Nikoderiko: The Magical World Demo",
+      "url": "https://www.gog.com/en/game/nikoderiko_the_magical_world_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5933
+    },
+    "1611369673": {
+      "gog_id": "1611369673",
+      "title": "BROK: The Brawl Bar",
+      "url": "https://www.gog.com/en/game/brok_the_investigator_the_brawl_bar",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4395
+    },
+    "1676560622": {
+      "gog_id": "1676560622",
+      "title": "Chained Echoes: Ashes of Elrant (Original Game Soundtrack)",
+      "url": "https://www.gog.com/en/game/chained_echoes_ashes_of_elrant_original_game_soundtrack",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3717
+    },
+    "1755901446": {
+      "gog_id": "1755901446",
+      "title": "Static Dread: Anthology",
+      "url": "https://www.gog.com/en/game/static_dread_anthology",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6132
+    },
+    "2010361843": {
+      "gog_id": "2010361843",
+      "title": "Cyclopean - Soundtrack Bundle",
+      "url": "https://www.gog.com/en/game/cyclopean_soundtrack_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.519
+    },
+    "1779769517": {
+      "gog_id": "1779769517",
+      "title": "Neverwinter Nights 1 + 2 Enhanced Collection",
+      "url": "https://www.gog.com/en/game/neverwinter_nights_1_2_enhanced_collection",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6195
+    },
+    "1848558114": {
+      "gog_id": "1848558114",
+      "title": "Rain World - Slugcat's Lifecycle Edition",
+      "url": "https://www.gog.com/en/game/rain_world_slugcats_lifecycle_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4026
+    },
+    "2134956964": {
+      "gog_id": "2134956964",
+      "title": "Boxville 2 Collector's Edition",
+      "url": "https://www.gog.com/en/game/boxville_2_collectors_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4637
+    },
+    "2040865409": {
+      "gog_id": "2040865409",
+      "title": "The Alters: Deluxe Edition",
+      "url": "https://www.gog.com/en/game/the_alters_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4801
+    },
+    "1564697638": {
+      "gog_id": "1564697638",
+      "title": "MindsEye Deluxe Edition",
+      "url": "https://www.gog.com/en/game/mindseye_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3362
+    },
+    "1716948078": {
+      "gog_id": "1716948078",
+      "title": "MindsEye Deluxe Edition Upgrade",
+      "url": "https://www.gog.com/en/game/mindseye_deluxe_edition_upgrade",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4974
+    },
+    "1214548169": {
+      "gog_id": "1214548169",
+      "title": "Martial Law: Our Spring Demo",
+      "url": "https://www.gog.com/en/game/martial_law_our_spring_demo",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.7042
+    },
+    "1777492418": {
+      "gog_id": "1777492418",
+      "title": "Near-Mage + Gibbous: The Kittehverse DeLuxe",
+      "url": "https://www.gog.com/en/game/nearmage_gibbous_the_kittehverse_deluxe",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4361
+    },
+    "1622085174": {
+      "gog_id": "1622085174",
+      "title": "Near-Mage Deluxe Edition",
+      "url": "https://www.gog.com/en/game/nearmage_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3054
+    },
+    "1713029676": {
+      "gog_id": "1713029676",
+      "title": "City Tales - Supporter Edition",
+      "url": "https://www.gog.com/en/game/city_tales_supporter_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4502
+    },
+    "1853390452": {
+      "gog_id": "1853390452",
+      "title": "Final Outpost: Support the Developer Bundle",
+      "url": "https://www.gog.com/en/game/final_outpost_support_the_developer_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.482
+    },
+    "1930444364": {
+      "gog_id": "1930444364",
+      "title": "Warhammer 40,000: Rogue Trader - Season Pass 2",
+      "url": "https://www.gog.com/en/game/warhammer_40000_rogue_trader_season_pass_2",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4637
+    },
+    "1895680309": {
+      "gog_id": "1895680309",
+      "title": "S.T.A.L.K.E.R.: Legends of the Zone Trilogy",
+      "url": "https://www.gog.com/en/game/stalker_legends_of_the_zone_trilogy",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4653
+    },
+    "1635761088": {
+      "gog_id": "1635761088",
+      "title": "EVERSPACE 2: Expansion Bundle",
+      "url": "https://www.gog.com/en/game/everspace_2_expansion_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6319
+    },
+    "1971389471": {
+      "gog_id": "1971389471",
+      "title": "Revenge of the Savage Planet - Cosmic Hoarder Upgrade",
+      "url": "https://www.gog.com/en/game/revenge_of_the_savage_planet_cosmic_hoarder_upgrade",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.6493
+    },
+    "1350647915": {
+      "gog_id": "1350647915",
+      "title": "Syberia: The World Before x Amerzone - The Explorer's Legacy",
+      "url": "https://www.gog.com/en/game/syberia_the_world_before_x_amerzone_the_explorers_legacy",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.7127
+    },
+    "1430768958": {
+      "gog_id": "1430768958",
+      "title": "Old Skies - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/old_skies_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3273
+    },
+    "1791325253": {
+      "gog_id": "1791325253",
+      "title": "True Fear: Forsaken Souls Trilogy",
+      "url": "https://www.gog.com/en/game/true_fear_forsaken_souls_trilogy",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5947
+    },
+    "1117931747": {
+      "gog_id": "1117931747",
+      "title": "REPOSE - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/repose_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3483
+    },
+    "1495962525": {
+      "gog_id": "1495962525",
+      "title": "Koira - Support The Devs Bundle",
+      "url": "https://www.gog.com/en/game/koira_support_the_devs_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4171
+    },
+    "1312408022": {
+      "gog_id": "1312408022",
+      "title": "World of Vespuccia Bundle",
+      "url": "https://www.gog.com/en/game/world_of_vespuccia_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4687
+    },
+    "1640685866": {
+      "gog_id": "1640685866",
+      "title": "HENPRI: HENTAI PRISON",
+      "url": "https://www.gog.com/en/game/henpri",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.449
+    },
+    "1548898128": {
+      "gog_id": "1548898128",
+      "title": "Pátý učedník + soundtrack",
+      "url": "https://www.gog.com/en/game/paty_ucednik_soundtrack",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5337
+    },
+    "1141344806": {
+      "gog_id": "1141344806",
+      "title": "Kingdom Come: Deliverance II Expansion Pass",
+      "url": "https://www.gog.com/en/game/kingdom_come_deliverance_ii_expansion_pass",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5717
+    },
+    "2113000015": {
+      "gog_id": "2113000015",
+      "title": "Coridden - Deluxe Edition",
+      "url": "https://www.gog.com/en/game/coridden_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4377
+    },
+    "1192875830": {
+      "gog_id": "1192875830",
+      "title": "DRAGON RUINS II + AFTERMATH",
+      "url": "https://www.gog.com/en/game/dragon_ruins_ii_plus_aftermath",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.8805
+    },
+    "1357482127": {
+      "gog_id": "1357482127",
+      "title": "Hyperphallic - Episode 1",
+      "url": "https://www.gog.com/en/game/hyperphallic_episode_1",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4721
+    },
+    "1087998501": {
+      "gog_id": "1087998501",
+      "title": "FOUNTAINS: Extended Edition",
+      "url": "https://www.gog.com/en/game/fountains_extended_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4508
+    },
+    "1575044460": {
+      "gog_id": "1575044460",
+      "title": "Tokyo Clanpool",
+      "url": "https://www.gog.com/en/game/tokyo_clanpool",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4527
+    },
+    "1126920111": {
+      "gog_id": "1126920111",
+      "title": "Tokyo Clanpool Deluxe Edition",
+      "url": "https://www.gog.com/en/game/tokyo_clanpool_deluxe_edition",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.3548
+    },
+    "1366304874": {
+      "gog_id": "1366304874",
+      "title": "Satyr Games Bundle",
+      "url": "https://www.gog.com/en/game/satyr_games_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5512
+    },
+    "1559432081": {
+      "gog_id": "1559432081",
+      "title": "PolarityFlow's Metroidvania Bundle",
+      "url": "https://www.gog.com/en/game/polarityflows_metroidvania_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.425
+    },
+    "1742602914": {
+      "gog_id": "1742602914",
+      "title": "PolarityFlow's Shmup Bundle",
+      "url": "https://www.gog.com/en/game/polarityflows_shmup_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4359
+    },
+    "1510103081": {
+      "gog_id": "1510103081",
+      "title": "Loco Motive Soundtrack",
+      "url": "https://www.gog.com/en/game/loco_motive_soundtrack",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5267
+    },
+    "1578209896": {
+      "gog_id": "1578209896",
+      "title": "Helping the Hotties - Storytime",
+      "url": "https://www.gog.com/en/game/helping_the_hotties_storytime",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.5593
+    },
+    "1346262377": {
+      "gog_id": "1346262377",
+      "title": "Blasphemous 2 - Complete Sacrament Edition Bundle",
+      "url": "https://www.gog.com/en/game/blasphemous_2_complete_sacrament_edition_bundle",
+      "first_checked_at": "2026-12-11T15:01:59Z",
+      "last_checked_at": "2026-12-11T15:01:59Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-18T15:01:59Z",
+      "last_best_score": 0.4908
+    }
+  }
 }
