@@ -19,6 +19,11 @@ const PIPELINE_FALLBACKS = {
   transformers: { license: 'Apache-2.0', repository: 'https://github.com/huggingface/transformers' },
   torch: { license: 'BSD-3-Clause', repository: 'https://github.com/pytorch/pytorch' },
   torchvision: { license: 'BSD-3-Clause', repository: 'https://github.com/pytorch/vision' },
+  'triton-rocm': { license: 'MIT', repository: 'https://github.com/triton-lang/triton' },
+  'flash-linear-attention': {
+    license: 'MIT',
+    repository: 'https://github.com/fla-org/flash-linear-attention',
+  },
   'opencv-python-headless': { license: 'MIT', repository: 'https://github.com/opencv/opencv-python' },
   safetensors: { license: 'Apache-2.0', repository: 'https://github.com/huggingface/safetensors' },
   accelerate: { license: 'Apache-2.0', repository: 'https://github.com/huggingface/accelerate' },
@@ -111,14 +116,25 @@ function parsePyprojectDeps(tomlText) {
       return nameMatch ? nameMatch[1] : spec;
     });
   };
+  const optionalSeen = new Set();
+  const optionalDeps = [];
+  for (const extraKey of ['decision-model', 'decision-model-rocm']) {
+    for (const name of extractArray(
+      /\[project\.optional-dependencies\][\s\S]*?(?=\n\[|$)/,
+      extraKey,
+    )) {
+      const norm = normalizePyName(name);
+      if (optionalSeen.has(norm)) continue;
+      optionalSeen.add(norm);
+      optionalDeps.push({ name, scope: 'pipeline-optional' });
+    }
+  }
   return [
     ...extractArray(/\[project\][\s\S]*?(?=\n\[|$)/, 'dependencies').map((name) => ({
       name,
       scope: 'pipeline-runtime',
     })),
-    ...extractArray(/\[project\.optional-dependencies\][\s\S]*?(?=\n\[|$)/, 'decision-model').map(
-      (name) => ({ name, scope: 'pipeline-optional' }),
-    ),
+    ...optionalDeps,
   ];
 }
 

@@ -174,10 +174,19 @@ def detect_gpu_environment(torch_module: Any | None = None) -> dict[str, Any]:
             transformers_installed = False
 
     torch_mod = _import_torch(torch_module)
+    if "fla" in sys.modules:
+        fla_installed = sys.modules["fla"] is not None
+    else:
+        try:
+            fla_installed = importlib.util.find_spec("fla") is not None
+        except (ImportError, ValueError):
+            fla_installed = False
+
     if torch_mod is None:
         return {
             "torch_installed": False,
             "transformers_installed": transformers_installed,
+            "flash_linear_attention_installed": fla_installed,
             "gpu_available": False,
             "backend": "cpu",
             "hip_version": None,
@@ -206,6 +215,7 @@ def detect_gpu_environment(torch_module: Any | None = None) -> dict[str, Any]:
     return {
         "torch_installed": True,
         "transformers_installed": transformers_installed,
+        "flash_linear_attention_installed": fla_installed,
         "gpu_available": gpu_available,
         "backend": backend,
         "hip_version": hip_version,
