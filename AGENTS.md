@@ -21,9 +21,10 @@ This repository contains **Good Old Finder**: an offline/weekly Python data pipe
    - Committed `data/*.json` files MUST NEVER store third-party metadata fields: `description`, `short_description`, `detailed_description`, `about_the_game`, `lead`, `full`, `whats_cool_about_it`, `price`, `price_overview`, `screenshots`, `header_image`, `capsule_image`, `coverHorizontal`, `coverVertical`, `logo`, `galaxyBackgroundImage`, `images`, `reviews`, `reviewsRating`, `reviewsCount`, `metacritic_score`, `estimated_owners`, `developers`, `publishers`, `tags`, `genres`, `categories`.
    - Full metadata is fetched **only transiently in memory** from official public GOG and Steam APIs during matching.
 
-2. **Never Commit Datasets**
+2. **Never Commit Datasets or Local Audit Logs**
    - Local `kolioaris/steam-games` datasets (`datasets/`, `.data-local/`, `*.parquet`, `*.csv`, `all_appid_name.csv`, `*.db`, `*.sqlite*`) are **CC-BY-NC-4.0** and local-only.
-   - Never stage, commit, or bundle raw datasets, `node_modules/`, or `extension/dist/`.
+   - The default SQLite WAL match audit log (`<data_dir>/match_log.sqlite3`, or `<output_dir>/match_log.sqlite3` for `demo`) is local-only and gitignored via `data/match_log.sqlite3*` and `*.sqlite3*`; it records only pipeline-generated diagnostics (no third-party descriptions, images, prices, reviews, etc.).
+   - Never stage, commit, or bundle raw datasets, `match_log.sqlite3*`, `node_modules/`, or `extension/dist/`.
 
 3. **Never Run a Full Catalog Crawl Automatically**
    - Do NOT execute full `seed` or unbounded `update` crawls in automated runs, CI, or verification.
@@ -72,6 +73,7 @@ This repository contains **Good Old Finder**: an offline/weekly Python data pipe
 | Weekly update + D3 (GPU) | `make pipeline-update-decision-gpu` | `cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model --use-gpu` |
 | Backfill unverified | `make pipeline-verify-pending` | `cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data` (supports `--checkpoint-every 1`) |
 | Audit missing catalog | `make pipeline-sync-missing` | `cd pipeline && uv run gof-pipeline sync-missing --data-dir ../data` (queues missing IDs in `data/unmatched_gog.json`) |
+| Inspect match audit log | `make pipeline-inspect-log GOG_ID=<id>` | `cd pipeline && uv run gof-pipeline inspect-log <GOG_ID> --log-file ../data/match_log.sqlite3` (supports `--steam-appid`, `--placement`, `--run-type`, `--limit`, `--json`/`--pretty`) |
 | Extension tests | `make test-extension` | `cd extension && npm test` |
 | Extension lint & types | `make lint-extension` | `cd extension && npm run lint && npm run typecheck` |
 | Build Chrome + Firefox | `make build-extension` | `cd extension && npm run build` |
@@ -80,3 +82,5 @@ This repository contains **Good Old Finder**: an offline/weekly Python data pipe
 | Check <1000 line limit | `make check-file-limits` | Checks `pipeline/{src,tests}` and `extension/{src,tests,scripts}` |
 | Run all tests | `make test` | Runs `test-pipeline` + `test-extension` |
 | Run all linters | `make lint` | Runs `lint-pipeline` + `lint-extension` |
+
+> Note: `seed`, `update`, `verify-pending`, `demo`, and `match-one` record per-game diagnostics to `<data_dir>/match_log.sqlite3` (`<output_dir>/match_log.sqlite3` for `demo`) by default and accept `--log-file PATH` or `--no-log-file`. `inspect-log`'s `--log-file` defaults to `data/match_log.sqlite3` relative to CWD, so pass `--log-file ../data/match_log.sqlite3` when running from `pipeline/`.

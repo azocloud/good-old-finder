@@ -131,7 +131,7 @@ cd pipeline && uv run gof-pipeline seed \
    make test
    git status
    ```
-4. Commit only the generated minimal JSON artifacts:
+4. Commit only the generated minimal JSON artifacts (never commit `data/all.parquet` or `data/match_log.sqlite3*` — both are gitignored):
    ```bash
    git add data/steam_to_gog.json data/steam_to_gog_potential.json data/gog_catalog_cache.json data/unmatched_gog.json data/manual_overrides.json
    git commit -m "chore(data): update initial seed matches"
@@ -309,3 +309,33 @@ On the next `update` run (`make pipeline-update` or `make pipeline-update-decisi
    ```bash
    cd pipeline && uv run gof-pipeline update --data-dir ../data --fresh
    ```
+
+---
+
+## 5. Inspecting Match Decisions (`match_log.sqlite3` & `inspect-log`)
+
+By default, `seed`, `update`, `verify-pending`, `demo`, and `match-one` automatically append a structured per-game audit log to `<data_dir>/match_log.sqlite3` (for `demo`, `<output_dir>/match_log.sqlite3`).
+
+- **Local-only & gitignored:** Excluded from Git via `data/match_log.sqlite3*` and `*.sqlite3*` (including WAL/SHM files) so it is never committed.
+- **SQLite WAL & $O(\log N)$ lookup:** Uses SQLite WAL mode with indexes on `gog_id`, `steam_appid`, and `placement` for instant $O(\log N)$ lookup by GOG ID without reading the whole log file.
+- **Pipeline-generated diagnostics only:** Enforces the same forbidden-key guard as `data/*.json` (no third-party descriptions, images, prices, reviews, etc.) and records: candidate shortlist, all **10** individual verifier scores/details per candidate, combined scores, Decision 3.0 verdict (`choice_key`, candidate probabilities, `noul` confidence, image count / text-only fallback), exact `decision_band`, `placement` (`steam_to_gog`, `steam_to_gog_potential`, `unmatched_gog`, `excluded`), timestamps, `next_check_at`, and per-game duration.
+- **Override or disable logging:** Pass `--log-file PATH` to write to a custom SQLite path or `--no-log-file` to disable audit logging on `seed`, `update`, `verify-pending`, `demo`, and `match-one`.
+
+### Querying the Audit Log (`inspect-log`)
+
+Look up why any GOG game matched, became a potential match, remained unmatched, or was excluded:
+
+```bash
+# Makefile shortcut (from repo root):
+make pipeline-inspect-log GOG_ID=1207664643
+
+# Direct CLI (from pipeline/; --log-file defaults to data/match_log.sqlite3 relative to CWD):
+cd pipeline && uv run gof-pipeline inspect-log 1207664643 --log-file ../data/match_log.sqlite3
+
+# Filter by Steam App ID, placement, or run type, or emit JSON:
+cd pipeline && uv run gof-pipeline inspect-log --steam-appid 292030 --log-file ../data/match_log.sqlite3
+cd pipeline && uv run gof-pipeline inspect-log --placement steam_to_gog_potential --limit 10 --log-file ../data/match_log.sqlite3
+cd pipeline && uv run gof-pipeline inspect-log 1207664643 --json --log-file ../data/match_log.sqlite3
+```
+
+**Supported `inspect-log` options:** `[GOG_ID]`, `--steam-appid INT`, `--placement STR` (`steam_to_gog`, `steam_to_gog_potential`, `unmatched_gog`, `excluded`), `--run-type STR`, `--log-file PATH` (defaults to `data/match_log.sqlite3` relative to CWD, so pass `--log-file ../data/match_log.sqlite3` when running from `pipeline/`), `--limit INT`, and `--json` / `--pretty`.
