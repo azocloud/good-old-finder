@@ -33,9 +33,9 @@ make build-extension
 
 ## How It Works
 
-1. **Matching Pipeline (`pipeline/`)** — Matches GOG catalog entries to Steam App IDs using official public GOG & Steam APIs and a 5-verifier weighted confidence model.
+1. **Matching Pipeline (`pipeline/`)** — Matches GOG catalog entries to Steam App IDs using official public GOG & Steam APIs and a 10-verifier weighted confidence model with a sequel/DLC hard guard.
 2. **Minimal Committed Lookup (`data/`)** — Commits only `data/steam_to_gog.json` (primary Steam App ID → GOG ID + HTTPS URL) and `data/steam_to_gog_potential.json` (optional low-score matches rescued by the Decision 3.0 model) alongside lightweight incremental tracking caches (`data/gog_catalog_cache.json`, `data/unmatched_gog.json`) and `data/manual_overrides.json`.
-3. **Cross-Browser Extension (`extension/`)** — Bundles `data/steam_to_gog.json` (and optional `data/steam_to_gog_potential.json`) offline, refreshes optionally from GitHub (`24h` TTL or manual popup refresh), and performs instant local lookups on Steam store pages. Users can opt into potential matches via the popup toggle.
+3. **Cross-Browser Extension (`extension/`)** — Bundles `data/steam_to_gog.json` (and optional `data/steam_to_gog_potential.json`) offline, refreshes optionally from GitHub (`24h` TTL or manual popup refresh), and performs instant local lookups on Steam store pages. Wraps the button in a Steam-native `.gof-gog-action-bg` (`32px` height / `36px` outer) container inserted before `.game_purchase_action_bg` so it aligns cleanly with Steam's purchase row without hiding OS platform icons. Users can opt into potential matches via the popup toggle.
 
 See [docs/architecture.md](docs/architecture.md) for the full system overview.
 
@@ -43,17 +43,22 @@ See [docs/architecture.md](docs/architecture.md) for the full system overview.
 
 ## Pipeline & Matching Verifiers
 
-For each GOG game, the pipeline gathers up to 5 candidate Steam apps (from a local `kolioaris/steam-games` index during `seed`, or via live Steam Store Search during weekly `update`), fetches transient details in memory from the official public GOG and Steam APIs, and scores each pair across **5 verifiers**:
+For each GOG game, the pipeline gathers up to 5 candidate Steam apps (from a local `kolioaris/steam-games` index during `seed`, or via live Steam Store Search during weekly `update`), fetches transient details in memory from the official public GOG and Steam APIs, and scores each pair across **10 verifiers** (`DEFAULT_WEIGHTS`, sum = `1.00`):
 
 | Verifier | Weight | Signal |
 |----------|--------|--------|
-| **Title** | `0.35` | Normalized title similarity (strips `™®©`, Roman numerals, edition suffixes) |
-| **Description** | `0.25` | HTML-stripped description similarity (Jaccard + TF/bigram cosine) |
-| **Release Date** | `0.15` | Release date proximity across formats (prefers GOG original `releaseDate`) |
-| **Metadata** | `0.15` | Developer/publisher fuzzy match + genre/tag overlap |
-| **Images** | `0.10` | Perceptual hashing (`phash` + `dhash`) of covers & screenshots (`available=False` if disabled/unavailable) |
+| **Title** (`title`) | `0.26` | Normalized title similarity (strips `™®©`, Roman numerals, edition suffixes) |
+| **Edition Guard** (`edition_guard`) | `0.12` | Sequel numbers, compatible edition markers, and DLC/soundtrack/demo mismatch guard (`available=False` on plain base games) |
+| **Description** (`description`) | `0.18` | HTML-stripped description similarity (Jaccard + TF/bigram cosine) |
+| **Release Date** (`release_date`) | `0.10` | Release date proximity across formats (prefers GOG original `releaseDate`) |
+| **Metadata** (`metadata`) | `0.10` | Developer/publisher fuzzy match + genre/tag overlap |
+| **Images** (`images`) | `0.07` | Perceptual hashing (`phash` + `dhash`) of covers & screenshots (`available=False` if disabled/unavailable) |
+| **Platforms** (`platforms`) | `0.05` | Transient OS support overlap (`windows`, `mac`, `linux`) |
+| **Features** (`features`) | `0.05` | Canonical capability buckets (`singleplayer`, `multiplayer`, `coop`, `controller`, `achievements`, `cloud_saves`, `leaderboards`, `vr`, `split_screen`) |
+| **Languages** (`languages`) | `0.04` | Supported language overlap (GOG languages vs parsed Steam `supported_languages`) |
+| **Price** (`price`) | `0.03` | Free-to-play and transient USD base-price ratio |
 
-Weights are normalized over available verifiers. A heuristic match is accepted when `title.score >= 0.55` and `combined_score >= 0.72`.
+Weights are normalized over available verifiers. A heuristic match is accepted when `title.score >= 0.55` and `combined_score >= 0.72`, **unless** the hard sequel/edition/content-type guard rejects it (`edition_guard` is `available=True` and `score < 0.25`, forcing `matched=False`).
 
 ### Optional Decision 3.0 Final Verifier (`--with-decision-model`)
 
@@ -62,7 +67,13 @@ For higher precision, pass `--with-decision-model` (using `vllm-sr/d3-mini`, the
 - **`0.20 .. 0.95`**: Evaluated in a single `system_one` call across all up-to-5 Steam candidates (choosing at most one Steam App ID); confirmed matches go to `data/steam_to_gog.json`, rejections go to `data/unmatched_gog.json`.
 - **`< 0.20` (with `> 0` candidates)**: Double-checked by the model to verify no match was missed; if the model rescues a match here, it is written exclusively to `data/steam_to_gog_potential.json` (opt-in in the extension).
 
-Install the optional heavy ML dependencies with `make setup-decision-model`. Weekly `update --with-decision-model` (or `make pipeline-verify-pending`) skips entries already marked `decision_verified=true` and backfills older entries created without the model.
+**CPU is the default** (`device="cpu"` is passed explicitly). GPU acceleration (AMD ROCm via HIP and NVIDIA CUDA) is strictly **opt-in**:
+- CPU dependencies: `make setup-decision-model`
+- AMD ROCm PyTorch wheels: `make setup-decision-model-rocm` (defaults to `https://download.pytorch.org/whl/rocm7.2`)
+- Check detected backend & GPUs (zero model downloads): `make pipeline-gpu-info` (or `cd pipeline && uv run gof-pipeline gpu-info`)
+- Run on GPU: pass `--use-gpu` (or `make pipeline-update-decision-gpu`), or target a device explicitly with `--decision-device` (`cpu`, `rocm`, `rocm:N`, `hip:N`, `cuda:N`, `gpu`).
+
+Weekly `update --with-decision-model` (or `make pipeline-verify-pending`) skips entries already marked `decision_verified=true` and backfills older entries created without the model.
 
 > **Smoke test (bounded to 3 games, never crawls the full catalog):**
 > ```bash

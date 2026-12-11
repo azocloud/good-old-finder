@@ -1,6 +1,6 @@
 # Data Pipeline (`pipeline/`)
 
-The Python `>=3.12` data pipeline (`good_old_finder`, managed with `uv`) builds and incrementally updates `data/steam_to_gog.json` by matching GOG catalog entries against Steam games using a multi-verifier confidence scorer.
+The Python `>=3.12` data pipeline (`good_old_finder`, managed with `uv`) builds and incrementally updates `data/steam_to_gog.json` by matching GOG catalog entries against Steam games using a 10-verifier confidence scorer and an optional Decision 3.0 final verifier.
 
 ---
 
@@ -17,28 +17,40 @@ For the GOG game and its top-K Steam candidates, full details are fetched **tran
 - **Steam Store Search API**: `https://store.steampowered.com/api/storesearch/?term={query}&l=english&cc=US`
 - **Steam App Details API**: `https://store.steampowered.com/api/appdetails?appids={appid}&l=english&cc=US`
 
-All requests pass through a polite per-host rate limiter (Steam: `1.5s` min interval; GOG: `0.5s` min interval) with exponential backoff on HTTP `429`/`5xx` respecting `Retry-After`.
+All requests pass through a polite per-host rate limiter (Steam: `1.5s` min interval; GOG: `0.5s` min interval) with exponential backoff on HTTP `429`/`5xx` respecting `Retry-After`. Transient-only matching fields (`product_type`/`app_type`, `platforms`, `features`, `languages`/`supported_languages`, `base_price_usd`, `is_free`) are extracted strictly on in-memory models (`GogCatalogItem`, `GogFullDetails`, `SteamFullDetails`) and are never persisted to `data/*.json`.
 
-### Stage 3: Five-Verifier Weighted Scoring
-Each candidate pair is evaluated by five independent verifiers:
+### Stage 3: Ten-Verifier Weighted Scoring
+Each candidate pair is evaluated by ten independent verifiers (`DEFAULT_WEIGHTS`, sum = `1.00`):
 
-| Verifier | Weight | Method |
-|----------|--------|--------|
-| **Title** | `0.35` | Normalizes trademarks (`™®©`), Roman numerals, and edition suffixes + `rapidfuzz` similarity |
-| **Description** | `0.25` | Strips HTML with BeautifulSoup, removes stopwords, blends Jaccard & TF/bigram cosine similarity |
-| **Release Date** | `0.15` | Parses dates (`"May 18, 2015"`, `"2016.05.12"`, `"2024"`, `"Q3 2025"`, ISO); prefers GOG original `releaseDate` over `storeReleaseDate` |
-| **Metadata** | `0.15` | Fuzzy developer/publisher comparison + genre/tag overlap |
-| **Images** | `0.10` | Downloads cover/header/first-2 screenshots; compares perceptual hashes (`phash` + `dhash` via Pillow + `imagehash`) across sizes; gracefully sets `available=False` on network failure or `--no-images` |
+| Verifier | Name | Class (Module) | Weight | Method |
+|----------|------|----------------|--------|--------|
+| **Title** | `title` | `TitleVerifier` (`title.py`) | `0.26` | Normalizes trademarks (`™®©`), Roman numerals, and edition suffixes + `rapidfuzz` similarity |
+| **Edition Guard** | `edition_guard` | `SeriesAndEditionVerifier` (`edition_guard.py`) | `0.12` | Checks DLC/soundtrack/demo mismatches, sequel Arabic/Roman numbers, and compatible edition markers; returns `available=False` for plain base games without signals |
+| **Description** | `description` | `DescriptionVerifier` (`description.py`) | `0.18` | Strips HTML with BeautifulSoup, removes stopwords, blends Jaccard & TF/bigram cosine similarity |
+| **Release Date** | `release_date` | `ReleaseDateVerifier` (`release_date.py`) | `0.10` | Parses dates (`"May 18, 2015"`, `"2016.05.12"`, `"2024"`, `"Q3 2025"`, ISO); prefers GOG original `releaseDate` over `storeReleaseDate` |
+| **Metadata** | `metadata` | `MetadataVerifier` (`metadata.py`) | `0.10` | Fuzzy developer/publisher comparison + genre/tag overlap |
+| **Images** | `images` | `ImageVerifier` (`images.py`) | `0.07` | Downloads cover/header/first-2 screenshots; compares perceptual hashes (`phash` + `dhash` via Pillow + `imagehash`) across sizes; gracefully sets `available=False` on network failure or `--no-images` |
+| **Platforms** | `platforms` | `PlatformVerifier` (`platforms.py`) | `0.05` | Normalizes `windows`, `mac`, `linux` OS lists; blended `0.5 * jaccard + 0.5 * subset_containment` |
+| **Features** | `features` | `FeatureVerifier` (`features.py`) | `0.05` | Maps GOG features & Steam categories to canonical buckets (`singleplayer`, `multiplayer`, `coop`, `controller`, `achievements`, `cloud_saves`, `leaderboards`, `vr`, `split_screen`) |
+| **Languages** | `languages` | `LanguageVerifier` (`languages.py`) | `0.04` | Normalizes GOG languages vs HTML-stripped Steam `supported_languages` (`0.5 * jaccard + 0.5 * overlap`) |
+| **Price** | `price` | `PriceAndFreeVerifier` (`price.py`) | `0.03` | Compares `is_free` flags and transient USD base-price ratios (`min / max`) |
 
 **Normalization & Acceptance Guards:**
 - Weights are normalized across verifiers with `available=True`.
-- Without the decision model, a match is accepted only when both `title.score >= 0.55` and `combined_score >= 0.72` (and rejected below `0.20`).
+- **Hard Sequel / Edition / Content-Type Guard:** If `edition_guard` is `available=True` and `edition_guard.score < 0.25`, `MatchScorer` forces `matched = False` with `reason="edition/sequel/content-type mismatch"` (preventing sequel mismatches such as *Witcher 2* vs *Witcher 3* or soundtrack/DLC false positives). Plain base games return `available=False` so unrelated pairs are never artificially inflated above `0.20`.
+- Without the decision model, a match is accepted only when `edition_guard` passes, `title.score >= 0.55`, and `combined_score >= 0.72` (and rejected below `0.20`).
 
 ### Stage 4: Optional Decision 3.0 Final Verifier (`vllm-sr/d3-mini`)
 When `--with-decision-model` is enabled, `decision_router.py` routes the top-5 scored Steam candidates by `best_score`:
 - **`best_score > 0.95` (and matched)**: Accepted immediately as a primary match (`decision_model="auto_high_score"`, `decision_verified=True`) without calling `d3-mini`.
-- **`0.20 <= best_score <= 0.95`** (or `> 0.95` rejected by title guard): Sends structured JSON context + up to 3 store images to `vllm-sr/d3-mini` (`model.system_one(...)`) with a `choice` question over the top-5 Steam candidates (plus `"none"`) and a `noul` confirmation question, selecting at most **one** Steam App ID. Confirmed matches write to `data/steam_to_gog.json`; rejections go to `data/unmatched_gog.json`.
+- **`0.20 <= best_score <= 0.95`** (or `> 0.95` rejected by title/edition guard): Sends structured JSON context + up to 3 store images to `vllm-sr/d3-mini` (`model.system_one(...)`) with a `choice` question over the top-5 Steam candidates (plus `"none"`) and a `noul` confirmation question, selecting at most **one** Steam App ID. Confirmed matches write to `data/steam_to_gog.json`; rejections go to `data/unmatched_gog.json`.
 - **`best_score < 0.20` (with `>= 1` Steam candidates)**: Invokes `d3-mini` (unless `--no-verify-low-score`) to verify no match was missed. Confirmed rescues write exclusively to `data/steam_to_gog_potential.json` (`status="potential_match"`), keeping `data/steam_to_gog.json` high-precision.
+
+**CPU Default & Opt-In AMD ROCm / CUDA GPU Execution:**
+- **CPU is strictly the default:** `D3DecisionVerifier` defaults to `use_gpu=False, device=None`, resolving to `DeviceSelection(device="cpu", backend="cpu", device_name=None)` and explicitly passing `device="cpu"` to `AutoModel.from_pretrained(...)` (avoiding `vllm-sr/d3-mini`'s silent `cuda:0` default when `device=None`).
+- **Opt-in GPU flags:** Pass `--use-gpu` (or `--decision-device <DEVICE>`) to run on a GPU. Supported aliases: `gpu`, `rocm`, `hip`, `cuda` → `cuda:0`; `rocm:N`, `hip:N`, `cuda:N` → `cuda:N`; `cpu` → `cpu`.
+- **AMD ROCm support:** PyTorch ROCm exposes AMD GPUs through HIP via `torch.cuda.*` and sets `torch.version.hip`. When `--use-gpu` or a GPU device is requested without a visible ROCm/CUDA GPU, `resolve_decision_device()` raises an actionable `RuntimeError` instructing AMD GPU users to run `make setup-decision-model-rocm` (or omit `--use-gpu` for CPU).
+- **Environment inspection:** Run `uv run gof-pipeline gpu-info` (or `make pipeline-gpu-info`) to check `torch_installed`, `transformers_installed`, `gpu_available`, `backend`, `hip_version`, `cuda_version`, `device_count`, and `devices` without downloading model weights.
 
 ---
 
@@ -78,12 +90,13 @@ Every write to `data/*.json` uses atomic file replacement and passes through a *
 
 Run from `pipeline/` via `uv run gof-pipeline <subcommand>` (note: `--data-dir` defaults to `data` relative to the current working directory, so pass `--data-dir ../data` when running inside `pipeline/`):
 
-- `demo [--limit 3] [--output-dir /tmp/gof-demo] [--offline] [--no-images] [--with-decision-model]` — Bounded live or offline smoke check.
-- `seed --dataset PATH [--data-dir data] [--max-pages INT] [--limit INT] [--no-images] [--with-decision-model]` — Initial bulk match against a local `kolioaris/steam-games` dataset. *(Never run automatically without explicit intent.)*
-- `update [--data-dir data] [--max-pages INT] [--limit INT] [--no-images] [--with-decision-model]` — Weekly incremental update for new GOG catalog entries, due unmatched retries, and (with `--with-decision-model`) unverified cache backfill.
-- `verify-pending [--data-dir data] [--limit INT] [--no-images] [--decision-model-id ID]` — Run the Decision 3.0 verifier on cached games that have `decision_verified=false`.
+- `demo [--limit 3] [--output-dir /tmp/gof-demo] [--offline] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE]` — Bounded live or offline smoke check.
+- `seed --dataset PATH [--data-dir data] [--max-pages INT] [--limit INT] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE]` — Initial bulk match against a local `kolioaris/steam-games` dataset. *(Never run automatically without explicit intent.)*
+- `update [--data-dir data] [--max-pages INT] [--limit INT] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE]` — Weekly incremental update for new GOG catalog entries, due unmatched retries, and (with `--with-decision-model`) unverified cache backfill.
+- `verify-pending [--data-dir data] [--limit INT] [--no-images] [--decision-model-id ID] [--use-gpu|--no-use-gpu] [--decision-device DEVICE]` — Run the Decision 3.0 verifier on cached games that have `decision_verified=false`.
 - `apply-overrides [--data-dir data]` — Deterministically regenerate `steam_to_gog.json` and `steam_to_gog_potential.json` from `gog_catalog_cache.json` + `manual_overrides.json`.
-- `match-one GOG_ID [--dataset PATH] [--no-images] [--with-decision-model]` — Match or inspect a single GOG product ID against Steam and print the verifier breakdown.
+- `match-one GOG_ID [--dataset PATH] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE]` — Match or inspect a single GOG product ID against Steam and print the verifier breakdown.
+- `gpu-info` — Print PyTorch/Transformers availability, ROCm HIP vs CUDA backend, and visible GPU device names (zero model downloads).
 
 ---
 
@@ -91,8 +104,11 @@ Run from `pipeline/` via `uv run gof-pipeline <subcommand>` (note: `--data-dir` 
 
 ```bash
 cd pipeline
-uv sync                  # base pipeline + tests
-uv sync --extra decision-model   # optional: installs transformers/torch for vllm-sr/d3-mini
+uv sync                          # base pipeline + tests
+uv sync --extra decision-model   # optional: installs transformers/torch for vllm-sr/d3-mini (CPU default)
+# Optional AMD ROCm GPU PyTorch wheels (or run `make setup-decision-model-rocm` from repo root):
+# uv pip install --index-url "https://download.pytorch.org/whl/rocm7.2" --reinstall torch torchvision
+uv run gof-pipeline gpu-info
 uv run pytest
 uv run ruff check .
 uv run mypy src

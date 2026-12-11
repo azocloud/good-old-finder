@@ -36,7 +36,11 @@ This repository contains **Good Old Finder**: an offline/weekly Python data pipe
 5. **Security & DOM Safety (Extension)**
    - Validate all GOG URLs strictly (`https:` on `gog.com` or `www.gog.com` only).
    - No inline scripts or inline event handlers in MV3 extension pages.
-   - Content script injection must be idempotent and perform zero DOM mutations when unmatched or invalid.
+   - Content script injection must be idempotent, wrap the link in `.gof-gog-action-bg` (`32px` height / `36px` outer) inserted before `.game_purchase_action_bg`, and perform zero DOM mutations when unmatched or invalid.
+
+6. **Opt-In GPU Execution (Decision 3.0 `vllm-sr/d3-mini`)**
+   - Decision 3.0 runs on **CPU by default** (`device="cpu"` explicitly passed because `d3-mini` defaults to `cuda:0` when `device=None`).
+   - AMD ROCm (via HIP) and CUDA GPU inference are strictly opt-in via `--use-gpu` or `--decision-device` (`cpu`, `rocm`, `rocm:N`, `hip:N`, `cuda:N`, `gpu`).
 
 ---
 
@@ -53,11 +57,14 @@ This repository contains **Good Old Finder**: an offline/weekly Python data pipe
 | Task | Makefile Target | Direct Command |
 |------|-----------------|----------------|
 | Setup all | `make setup` | `cd pipeline && uv sync && cd ../extension && npm install` |
-| Setup decision model | `make setup-decision-model` | `cd pipeline && uv sync --extra decision-model` |
+| Setup decision model (CPU) | `make setup-decision-model` | `cd pipeline && uv sync --extra decision-model` |
+| Setup decision model (ROCm) | `make setup-decision-model-rocm` | `cd pipeline && uv sync --extra decision-model && uv pip install --index-url "https://download.pytorch.org/whl/rocm7.2" --reinstall torch torchvision` |
+| Inspect GPU environment | `make pipeline-gpu-info` | `cd pipeline && uv run gof-pipeline gpu-info` |
 | Pipeline tests | `make test-pipeline` | `cd pipeline && uv run pytest` |
 | Pipeline lint & types | `make lint-pipeline` | `cd pipeline && uv run ruff check . && uv run mypy src` |
 | Pipeline smoke demo | `make pipeline-demo` | `cd pipeline && uv run gof-pipeline demo --limit 3 --output-dir /tmp/gof-demo` |
-| Weekly update + D3 | `make pipeline-update-decision` | `cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model` |
+| Weekly update + D3 (CPU) | `make pipeline-update-decision` | `cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model` |
+| Weekly update + D3 (GPU) | `make pipeline-update-decision-gpu` | `cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model --use-gpu` |
 | Backfill unverified | `make pipeline-verify-pending` | `cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data` |
 | Extension tests | `make test-extension` | `cd extension && npm test` |
 | Extension lint & types | `make lint-extension` | `cd extension && npm run lint && npm run typecheck` |

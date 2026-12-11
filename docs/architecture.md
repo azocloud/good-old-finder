@@ -15,11 +15,12 @@
 |  (appid + name ONLY)           - Steam Storesearch & Appdetails API     |
 |             \                             /                             |
 |              v                           v                              |
-|         Candidate Retrieval  --->  5-Verifier Weighted Matcher          |
-|         (Top-K = 5)                (Title, Desc, Date, Meta, Images)    |
+|         Candidate Retrieval  --->  10-Verifier Weighted Matcher         |
+|         (Top-K = 5)                (+ Sequel/DLC/Edition Hard Guard)      |
 |                                          |                              |
 |                                          v                              |
 |                       Optional Decision 3.0 Verifier                    |
+|                       (CPU default; opt-in ROCm/CUDA GPU)               |
 |                       (>0.95 auto | 0.20-0.95 D3 | <0.20 potential)     |
 |                                          |                              |
 |                                          v                              |
@@ -49,7 +50,8 @@
       |  Content Script (store.steampowered.com/app/*)                    |
       |   - Extracts Steam App ID                                         |
       |   - Queries background via LOOKUP_APP                             |
-      |   - Idempotently injects "Available on GOG" link if matched       |
+      |   - Idempotently injects .gof-gog-action-bg (32px / 36px outer)   |
+      |     before .game_purchase_action_bg (preserves OS platform icons) |
       |                                                                   |
       |  Popup UI                                                         |
       |   - Displays indexed count, sync timestamp, source, Refresh btn   |
@@ -65,7 +67,7 @@
    - All matching happens ahead of time in the Python pipeline; the extension performs instant O(1) dictionary lookups against `data/steam_to_gog.json` (and optionally `data/steam_to_gog_potential.json` if enabled by the user).
 
 2. **Minimal-Cache / No-Redistribution Invariant**
-   - Full third-party game details (descriptions, screenshots, pricing, reviews, tags, developers) are fetched transiently in memory for verification and immediately discarded.
+   - Full third-party game details (descriptions, screenshots, pricing, reviews, tags, developers, platforms, features, supported languages) are fetched transiently in memory for verification and immediately discarded.
    - Committed JSON files under `data/` contain only IDs, titles/URLs where specified by contract, timestamps, match status/scores, and retry schedules. See [data-contracts.md](./data-contracts.md) and [licenses-and-data.md](./licenses-and-data.md).
 
 3. **Weekly Incremental Updates with Descending Retry Backoff**

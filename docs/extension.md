@@ -17,9 +17,12 @@ All source files live under `extension/src/`:
 - `background.ts` — Ephemeral-safe MV3 background script/service worker handling `LOOKUP_APP`, `GET_STATUS`, `REFRESH_DATA`, and `SET_PREFERENCES`.
 - `button-injector.ts` — Pure DOM helper targeting the primary Steam purchase block (`.game_area_purchase_game:not(.demo_above_purchase) .game_purchase_action` with fallbacks `.game_purchase_action`, `.game_area_purchase_game`).
   - Idempotent via `[data-gof-gog-button]`.
-  - Injects `<a class="gof-gog-btn" target="_blank" rel="noopener noreferrer">` labeled **"Available on GOG"** (or **"Possibly on GOG"** with `.gof-gog-btn--potential` when `tier === 'potential'`).
+  - Wraps `<a class="gof-gog-btn" target="_blank" rel="noopener noreferrer">` (labeled **"Available on GOG"**, or **"Possibly on GOG"** with `.gof-gog-btn--potential` when `tier === 'potential'`) inside `<div class="gof-gog-action-bg" data-gof-gog-wrapper="true">`.
+  - Checks `:scope > .game_purchase_action_bg` and calls `insertBefore(wrapper, existingActionBg)` when present (falling back to `appendChild(wrapper)`), placing the GOG button cleanly to the left of Steam's `[price | Add to Cart]` block so it aligns with Steam's purchase row without overlapping `.game_area_purchase_platform` OS icons.
   - Performs **zero DOM mutations** when the App ID is unmatched or the URL fails `isSafeGogUrl`.
-- `content.ts` & `content.css` — Runs on `https://store.steampowered.com/app/*`, queries the background script via `LOOKUP_APP`, and injects the button inside `requestAnimationFrame` only when matched. Uses scoped `.gof-*` styles with GOG purple (`#78387b`, hover `#924496`), accessible contrast, and `:focus-visible` outlines.
+- `content.ts` & `content.css` — Runs on `https://store.steampowered.com/app/*`, queries the background script via `LOOKUP_APP`, and injects the button inside `requestAnimationFrame` only when matched.
+  - `.gof-gog-action-bg` matches Steam's `.game_purchase_action_bg` dimensions (`height: 32px`, `box-sizing: content-box`, `padding: 2px` → `36px` outer height, `margin-inline-end: 6px`).
+  - `.gof-gog-btn` and `.gof-gog-btn--potential` are strictly sized to `height: 32px` (`box-sizing: border-box`, even under `@media (pointer: coarse)`) with GOG purple (`#78387b`, hover `#924496`), accessible contrast, `:focus-visible` outline, and `forced-colors: active` support.
 - `popup/popup.html`, `popup/popup.ts`, `popup/popup.css` — MV3-compliant popup UI (zero inline scripts or handlers) showing the indexed game count, optional potential matches toggle + count, last sync timestamp, active data source, and a **Refresh** button.
 
 ---
