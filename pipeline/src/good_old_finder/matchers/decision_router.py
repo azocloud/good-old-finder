@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from good_old_finder.matchers.decision_model import DecisionVerifier
+from good_old_finder.matchers.decision_model import (
+    DEFAULT_POTENTIAL_MIN_NOUL_PROBABILITY,
+    DecisionVerifier,
+)
 from good_old_finder.models import GogFullDetails, MatchDecision, ScoredCandidate
 
 AUTO_ACCEPT_SCORE = 0.95
@@ -29,6 +32,7 @@ def resolve_match_decision(
     verify_low_score: bool = True,
     auto_accept_score: float = AUTO_ACCEPT_SCORE,
     low_score_cutoff: float = LOW_SCORE_CUTOFF,
+    potential_min_noul: float = DEFAULT_POTENTIAL_MIN_NOUL_PROBABILITY,
 ) -> MatchDecision:
     """Resolve top-K scored Steam candidates into a single final `MatchDecision`."""
     if not scored_candidates:
@@ -144,6 +148,26 @@ def resolve_match_decision(
             decision_confidence=verdict.confidence,
             reason=f"decision model confirmed primary match ({verdict.reason})",
         )
+
+    if (
+        not verdict.is_match
+        and verdict.candidate_appid is not None
+        and (verdict.noul_probability or 0.0) >= potential_min_noul
+    ):
+        potential_chosen = _pick_candidate(ranked, verdict.candidate_appid)
+        if potential_chosen is not None:
+            return MatchDecision(
+                gog_id=gog.gog_id,
+                steam_appid=potential_chosen.steam.appid,
+                matched=False,
+                match_tier="potential",
+                combined_score=potential_chosen.decision.combined_score,
+                verifier_scores=potential_chosen.decision.verifier_scores,
+                decision_verified=True,
+                decision_model=verdict.model_name,
+                decision_confidence=verdict.noul_probability,
+                reason=f"decision model borderline potential match ({verdict.reason})",
+            )
 
     return MatchDecision(
         gog_id=gog.gog_id,

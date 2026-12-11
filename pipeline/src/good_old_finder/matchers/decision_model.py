@@ -22,8 +22,9 @@ from good_old_finder.models import (
 
 DEFAULT_DECISION_MODEL_ID = "vllm-sr/d3-mini"
 DEFAULT_MIN_NOUL_PROBABILITY = 0.55
+DEFAULT_POTENTIAL_MIN_NOUL_PROBABILITY = 0.35
 DEFAULT_MAX_DESCRIPTION_CHARS = 800
-MAX_CONTEXT_IMAGES = 3
+MAX_CONTEXT_IMAGES = 6
 ROCM_PYTORCH_INDEX_URL = "https://download.pytorch.org/whl/rocm7.2"
 
 
@@ -257,12 +258,21 @@ def _steam_description_text(steam: SteamFullDetails, max_chars: int) -> str:
     return _clean_text(raw, max_chars)
 
 
-def _collect_images(gog: GogFullDetails, candidates: list[ScoredCandidate]) -> list[str]:
+def _collect_labeled_images(
+    gog: GogFullDetails,
+    candidates: list[ScoredCandidate],
+) -> tuple[list[str], list[dict[str, Any]]]:
     urls: list[str] = []
-    if gog.cover_url:
-        urls.append(gog.cover_url)
-    elif gog.screenshots:
-        urls.append(gog.screenshots[0])
+    attached_images: list[dict[str, Any]] = []
+    seen: set[str] = set()
+
+    gog_img = gog.cover_url or (gog.screenshots[0] if gog.screenshots else None)
+    if gog_img:
+        seen.add(gog_img)
+        urls.append(gog_img)
+        attached_images.append(
+            {"image_number": len(urls), "entity": "gog_game", "title": gog.title}
+        )
 
     for candidate in candidates:
         if len(urls) >= MAX_CONTEXT_IMAGES:
@@ -270,9 +280,18 @@ def _collect_images(gog: GogFullDetails, candidates: list[ScoredCandidate]) -> l
         img = candidate.steam.header_image or (
             candidate.steam.screenshots[0] if candidate.steam.screenshots else None
         )
-        if img and img not in urls:
+        if img and img not in seen:
+            seen.add(img)
             urls.append(img)
-    return urls[:MAX_CONTEXT_IMAGES]
+            attached_images.append(
+                {
+                    "image_number": len(urls),
+                    "entity": "steam_candidate",
+                    "option_key": f"app_{candidate.steam.appid}",
+                    "name": candidate.steam.name,
+                }
+            )
+    return urls[:MAX_CONTEXT_IMAGES], attached_images[:MAX_CONTEXT_IMAGES]
 
 
 def build_d3_request(
@@ -330,7 +349,9 @@ def build_d3_request(
             "type": "choice",
             "instructions": (
                 "Select the single Steam candidate that is the exact same video game as the "
-                "GOG game, or 'none' if none of the candidates is the same game."
+                "GOG game, or 'none' if none of the candidates is the same game. "
+                "When `attached_images` are provided, use them to compare cover/header/screenshot "
+                "artwork carefully even when aspect ratios or screenshot orders differ."
             ),
             "criteria": choice_criteria,
         },
@@ -338,7 +359,9 @@ def build_d3_request(
             "type": "noul",
             "instructions": (
                 "Is the best matching Steam candidate genuinely the same video game as the "
-                "GOG game (not a sequel, DLC, soundtrack, demo, or unrelated game)?"
+                "GOG game (not a sequel, DLC, soundtrack, demo, or unrelated game)? "
+                "When `attached_images` are provided, verify visual artwork consistency "
+                "even across different aspect ratios or screenshot orders."
             ),
             "criteria": {
                 "false": "No, none of the Steam candidates is the same game as the GOG game.",
@@ -347,7 +370,11 @@ def build_d3_request(
         },
     }
 
-    images = _collect_images(gog, limited) if include_images else []
+    images, attached_images = (
+        _collect_labeled_images(gog, limited) if include_images else ([], [])
+    )
+    if attached_images:
+        state["attached_images"] = attached_images
     return state, questions, images
 
 
@@ -385,7 +412,8 @@ def parse_d3_response(
     choice_key = best_ans.get("choice") if isinstance(best_ans, dict) else None
     probs = best_ans.get("probabilities", {}) if isinstance(best_ans, dict) else {}
     choice_prob = float(probs.get(choice_key, 0.0)) if isinstance(probs, dict) else 0.0
-    noul_prob = float(noul_ans.get("noul", 0.0)) if isinstance(noul_ans, dict) else 0.0
+    noul_prob = float(noul_ans.get("noul", 0.0) or 0.0) if isinstance(noul_ans, dict) else 0.0
+    clamped_noul = round(max(0.0, min(1.0, noul_prob)), 4)
 
     key_to_appid = {f"app_{cand.steam.appid}": cand.steam.appid for cand in candidates}
     selected_appid = key_to_appid.get(str(choice_key)) if choice_key else None
@@ -395,8 +423,10 @@ def parse_d3_response(
         confidence = round(max(0.0, min(1.0, min(choice_prob, noul_prob))), 4)
         return DecisionVerdict(
             selected_appid=selected_appid,
+            candidate_appid=selected_appid,
             is_match=True,
             confidence=confidence,
+            noul_probability=clamped_noul,
             model_name=model_name,
             reason=f"selected app_{selected_appid} (choice={choice_prob:.2f}, yes={noul_prob:.2f})",
         )
@@ -404,8 +434,10 @@ def parse_d3_response(
     reject_conf = round(max(0.0, min(1.0, 1.0 - noul_prob)), 4)
     return DecisionVerdict(
         selected_appid=None,
+        candidate_appid=selected_appid,
         is_match=False,
         confidence=reject_conf,
+        noul_probability=clamped_noul,
         model_name=model_name,
         reason=(
             f"rejected (choice={choice_key!r}, "

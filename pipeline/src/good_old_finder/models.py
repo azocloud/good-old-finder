@@ -250,7 +250,9 @@ class DecisionVerdict(BaseModel):
     """Outcome returned by the multimodal decision model over top-K candidates."""
 
     selected_appid: int | None = None
+    candidate_appid: int | None = None
     is_match: bool
     confidence: float = Field(ge=0.0, le=1.0)
+    noul_probability: float | None = Field(default=None, ge=0.0, le=1.0)
     model_name: str
     reason: str = ""

@@ -204,7 +204,7 @@ def test_image_verifier_multi_size_and_failures() -> None:
         _make_steam(header_image="https://shared.akamai.steamstatic.com/other.jpg"),
     )
     assert mismatched.available is True
-    assert mismatched.score < 0.70
+    assert mismatched.score < 0.25
 
     broken = verifier.verify(
         _make_gog(cover_url="https://images.gog-statics.com/cover.png"),
