@@ -236,6 +236,18 @@ make pipeline-verify-pending-gpu
 # cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data --use-gpu
 ```
 
+#### Optional: Audit & Queue Missing GOG Catalog Entries (`sync-missing`)
+
+If an interrupted `seed` or historical gap left older GOG catalog titles missing from `data/gog_catalog_cache.json`, run `sync-missing` to scan the GOG catalog index (`catalog.gog.com` only; no `/products/{id}` or Steam API calls) and queue any missing GOG IDs into `data/unmatched_gog.json` as immediately due without modifying `data/gog_catalog_cache.json` or `sync_state.in_progress_run`:
+
+```bash
+make pipeline-sync-missing
+# Direct CLI:
+# cd pipeline && uv run gof-pipeline sync-missing --data-dir ../data
+```
+
+On the next `update` run (`make pipeline-update` or `make pipeline-update-decision-gpu`), those newly queued entries are processed automatically during the due-unmatched retry loop.
+
 ### Step 3.2: Post-Update Overrides, Extension Rebuild & Commit
 
 1. If you edited `data/manual_overrides.json`, regenerate outputs deterministically:

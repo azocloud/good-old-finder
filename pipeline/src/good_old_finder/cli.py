@@ -12,6 +12,7 @@ from typing import Annotated, NoReturn
 
 import typer
 
+from good_old_finder.catalog_audit import sync_missing_catalog_games
 from good_old_finder.clients.gog import GogClient
 from good_old_finder.clients.steam import SteamClient
 from good_old_finder.matchers.decision_model import (
@@ -426,6 +427,42 @@ def verify_pending_cmd(
         f"matched={summary.matched}, potential={summary.potential_matched}, "
         f"unmatched={summary.unmatched}, output_matches={summary.output_matches}, "
         f"potential_output_matches={summary.potential_output_matches}"
+    )
+
+
+@app.command("sync-missing")
+def sync_missing_cmd(
+    data_dir: Annotated[Path, typer.Option("--data-dir", help="Data directory.")] = Path("data"),
+    max_pages: Annotated[
+        int | None, typer.Option("--max-pages", help="Maximum GOG catalog pages to scan.")
+    ] = None,
+    verbose: Annotated[
+        bool,
+        typer.Option("--verbose", "-v", help="Show detailed queued entry logs."),
+    ] = False,
+    quiet: Annotated[
+        bool,
+        typer.Option("--quiet", "-q", help="Suppress progress bar and intermediate logs."),
+    ] = False,
+) -> None:
+    """Audit GOG catalog pages and queue missing IDs into unmatched_gog.json."""
+    reporter = _make_reporter(verbose=verbose, quiet=quiet)
+    try:
+        with _sigterm_as_keyboard_interrupt(), _make_http(reporter) as http:
+            summary = sync_missing_catalog_games(
+                data_dir=data_dir,
+                gog_client=GogClient(http),
+                max_pages=max_pages,
+                reporter=reporter,
+            )
+    except KeyboardInterrupt:
+        _exit_on_interrupt("sync-missing", data_dir)
+    typer.echo(
+        f"Sync missing complete: pages={summary.pages_fetched}, "
+        f"seen={summary.catalog_items_seen}, "
+        f"already_present={summary.already_present}, "
+        f"added_to_unmatched={summary.added_to_unmatched}, "
+        f"total_unmatched={summary.total_unmatched}"
     )
 
 
