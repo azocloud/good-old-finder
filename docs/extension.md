@@ -8,7 +8,7 @@ The **Good Old Finder** browser extension is a cross-browser **Manifest V3** Typ
 
 All source files live under `extension/src/`:
 
-- `types.ts` — Shared TypeScript interfaces (`SteamToGogData`, `GogMatch`, `ExtensionSettings`, runtime message types: `LOOKUP_APP`, `GET_STATUS`, `REFRESH_DATA`, `SET_PREFERENCES`).
+- `types.ts` — Shared TypeScript interfaces (`SteamToGogData`, `GogMatch`, `ExtensionSettings`, `ProjectLicenseInfo`, `DataSourceLicenseEntry`, `LibraryLicenseEntry`, `LicensesBundle`, and runtime message types: `LOOKUP_APP`, `GET_STATUS`, `REFRESH_DATA`, `SET_PREFERENCES`).
 - `browser-api.ts` — Typed cross-browser WebExtension wrapper around `globalThis.browser ?? globalThis.chrome`.
 - `steam-parser.ts` — Pure URL helpers:
   - `extractSteamAppId(url)` extracts numeric Steam App IDs from `https://store.steampowered.com/app/<id>/...`.
@@ -23,7 +23,9 @@ All source files live under `extension/src/`:
 - `content.ts` & `content.css` — Runs on `https://store.steampowered.com/app/*`, queries the background script via `LOOKUP_APP`, and injects the button inside `requestAnimationFrame` only when matched.
   - `.gof-gog-action-bg` matches Steam's `.game_purchase_action_bg` dimensions (`height: 32px`, `box-sizing: content-box`, `padding: 2px` → `36px` outer height, `margin-inline-end: 6px`).
   - `.gof-gog-btn` and `.gof-gog-btn--potential` are strictly sized to `height: 32px` (`box-sizing: border-box`, even under `@media (pointer: coarse)`) with GOG purple (`#78387b`, hover `#924496`), accessible contrast, `:focus-visible` outline, and `forced-colors: active` support.
-- `popup/popup.html`, `popup/popup.ts`, `popup/popup.css` — MV3-compliant popup UI (zero inline scripts or handlers) showing the indexed game count, optional potential matches toggle + count, last sync timestamp, active data source, and a **Refresh** button.
+- `popup/popup.html`, `popup/popup.ts`, `popup/legal-view.ts`, `popup/popup.css` — MV3-compliant two-tab popup UI (zero inline scripts or handlers) with a WAI-ARIA `role="tablist"` below `.gof-popup-header`:
+  - **Status** tab (`#tab-status` / `#panel-status`): Shows the indexed game count, optional potential matches toggle + count, last sync timestamp, active data source, and a **Refresh Data** button.
+  - **Legal & Licenses** tab (`#tab-legal` / `#panel-legal`): Supports click and keyboard navigation (`ArrowLeft`, `ArrowRight`, `Home`, `End`) toggling `aria-selected`, `tabindex`, focus, and `hidden` panels. On first activation, lazily loads `getExtensionUrl('data/licenses.json')` inside a scrollable container (`max-block-size: 360px; overflow-y: auto;`) and renders Disclaimers, Data Sources & Attribution (`kolioaris/steam-games` CC-BY-NC-4.0, `vllm-sr/d3-mini` Apache-2.0), Project License (MIT + `NOTICE`), and Used Libraries (`name`, `version`, `scope`, `license` badge, expandable `<details>` full text) using strictly safe DOM APIs (`createElement`/`textContent`, zero `innerHTML`, strict `https:` links only, and `[role="alert"]` error fallback).
 
 ---
 
@@ -39,10 +41,11 @@ Base and browser-specific manifests live in `extension/manifests/`:
 ## 3. Build & Asset Scripts
 
 - `extension/scripts/generate-icons.mjs` — Generates real `16x16`, `48x48`, and `128x128` PNG icons in `extension/assets/icons/`.
+- `extension/scripts/generate-licenses.mjs` — Exports `generateLicensesBundle(repoRoot, extensionRoot)` (also runnable via `npm run generate:licenses`) with zero network calls at build time, compiling root `LICENSE`, `NOTICE`, `licenses/CC-BY-NC-4.0.txt`, `licenses/APACHE-2.0.txt`, `extension/package.json` + `node_modules/`, and `pipeline/pyproject.toml` + `.venv/*.dist-info` (with `pipeline/uv.lock` fallback) into a `version: 1` `LicensesBundle` JSON payload.
 - `extension/scripts/build.mjs` — Uses `esbuild` to bundle Chrome and Firefox targets into:
   - `extension/dist/chrome/`
   - `extension/dist/firefox/`
-  and copies the repository root `data/steam_to_gog.json` and `data/steam_to_gog_potential.json` into each build directory.
+  copying the repository root `data/steam_to_gog.json` and `data/steam_to_gog_potential.json` into each build directory and automatically generating `dist/<target>/data/licenses.json` during `npm run build`, `npm run build:chrome`, `npm run build:firefox`, and `make build-extension`.
 
 ---
 
