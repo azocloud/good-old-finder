@@ -20,6 +20,7 @@ extension/build/
 
 # Local datasets & raw scrapes (NEVER commit datasets)
 datasets/
+data/tmp/
 .data-local/
 *.parquet
 *.csv
