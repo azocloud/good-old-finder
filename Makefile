@@ -1,10 +1,11 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help setup setup-pipeline setup-extension \
+.PHONY: help setup setup-pipeline setup-decision-model setup-extension \
 	test test-pipeline test-extension \
 	lint lint-pipeline lint-extension \
 	build-extension build-chrome build-firefox \
-	pipeline-demo pipeline-seed pipeline-update pipeline-overrides \
+	pipeline-demo pipeline-seed pipeline-update pipeline-update-decision \
+	pipeline-verify-pending pipeline-overrides \
 	check-file-limits clean
 
 PIPELINE_DIR := pipeline
@@ -21,6 +22,9 @@ setup: setup-pipeline setup-extension ## Install dependencies for both pipeline 
 
 setup-pipeline: ## Install Python pipeline dependencies with uv
 	cd $(PIPELINE_DIR) && uv sync
+
+setup-decision-model: ## Install optional Decision 3.0 (transformers/torch) dependencies
+	cd $(PIPELINE_DIR) && uv sync --extra decision-model
 
 setup-extension: ## Install Node dependencies for the browser extension
 	cd $(EXTENSION_DIR) && npm install
@@ -59,7 +63,13 @@ pipeline-seed: ## Run initial catalog seed (override DATASET=path/to/all.parquet
 pipeline-update: ## Run weekly incremental GOG-to-Steam update
 	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)"
 
-pipeline-overrides: ## Regenerate data/steam_to_gog.json with data/manual_overrides.json
+pipeline-update-decision: ## Run weekly update with Decision 3.0 (vllm-sr/d3-mini) verifier & backfill
+	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model
+
+pipeline-verify-pending: ## Backfill unverified cached games using Decision 3.0 (vllm-sr/d3-mini)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline verify-pending --data-dir "$(DATA_DIR)"
+
+pipeline-overrides: ## Regenerate primary and potential JSONs with data/manual_overrides.json
 	cd $(PIPELINE_DIR) && uv run gof-pipeline apply-overrides --data-dir "$(DATA_DIR)"
 
 check-file-limits: ## Verify all source files under pipeline/ and extension/{src,tests,scripts} are < 1000 lines

@@ -94,6 +94,41 @@ body {
   text-align: end;
 }
 
+.gof-preference {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background-color: var(--gof-surface);
+  border: 1px solid var(--gof-border);
+  border-radius: 6px;
+}
+
+.gof-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gof-toggle-input {
+  inline-size: 16px;
+  block-size: 16px;
+  accent-color: var(--gof-accent);
+  cursor: pointer;
+}
+
+.gof-toggle-input:focus-visible {
+  outline: 3px solid var(--gof-focus);
+  outline-offset: 2px;
+}
+
+.gof-preference-hint {
+  margin: 4px 0 0 24px;
+  color: var(--gof-muted);
+  font-size: 11px;
+}
+
 .gof-actions {
   display: flex;
 }

@@ -16,9 +16,9 @@ Full metadata is ONLY fetched transiently in memory from the official public GOG
 
 ---
 
-## 1. `data/steam_to_gog.json` (Extension Static Asset)
+## 1. `data/steam_to_gog.json` (Primary Extension Static Asset)
 
-Single static lookup file served to and bundled with the browser extension.
+Single primary lookup file served to and bundled with the browser extension.
 
 ```json
 {
@@ -38,6 +38,16 @@ Single static lookup file served to and bundled with the browser extension.
 - `matches`: object keyed by Steam `app_id` string, sorted numerically (`int(appid)` ascending).
   - `gog_id`: string GOG product ID.
   - `url`: validated `https://www.gog.com/...` or `https://gog.com/...` store URL.
+
+---
+
+## 1b. `data/steam_to_gog_potential.json` (Optional Potential Matches Asset)
+
+Secondary static lookup file using the exact same minimal schema as `data/steam_to_gog.json`.
+
+- Holds lower-confidence matches whose heuristic score was `< 0.20` (`> 0` Steam candidates evaluated) and were subsequently verified as a match by the optional Decision 3.0 (`vllm-sr/d3-mini`) model.
+- NEVER contains any Steam `app_id` already present in `data/steam_to_gog.json`.
+- Excluded from default extension lookups unless the user opts in via the popup toggle ("Include potential matches").
 
 ---
 
@@ -116,12 +126,20 @@ Minimal catalog index used for weekly incremental updates so previously processe
       "last_seen_at": "2026-12-11T12:00:00Z",
       "status": "matched",
       "steam_appid": 292030,
-      "match_score": 0.96
+      "match_score": 0.96,
+      "decision_verified": true,
+      "decision_model": "auto_high_score",
+      "decision_verified_at": "2026-12-11T12:00:00Z",
+      "decision_confidence": 0.96
     }
   }
 }
 ```
 
-- `status`: `"matched" | "unmatched" | "excluded"`.
+- `status`: `"matched" | "potential_match" | "unmatched" | "excluded"`.
 - `steam_appid`: `int | null`.
 - `match_score`: `float | null`.
+- `decision_verified`: `bool` (default `false`). When `true`, weekly `--with-decision-model` runs skip re-verifying this entry.
+- `decision_model`: `str | null` (e.g. `"vllm-sr/d3-mini"`, `"auto_high_score"`, `"manual_override"`, `"no_candidates"`, `"low_score_skip"`, or `null`).
+- `decision_verified_at`: UTC ISO-8601 timestamp `str | null`.
+- `decision_confidence`: `float | null`.

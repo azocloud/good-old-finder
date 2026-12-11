@@ -116,6 +116,12 @@ describe('built extension manifests and assets', () => {
       const dataJson: unknown = JSON.parse(readFileSync(dataPath, 'utf8'));
       expect(validateSteamToGogData(dataJson)).not.toBeNull();
       assertNoForbiddenFields(dataJson);
+
+      const potentialDataPath = resolve(distDir, 'data', 'steam_to_gog_potential.json');
+      expect(existsSync(potentialDataPath)).toBe(true);
+      const potentialJson: unknown = JSON.parse(readFileSync(potentialDataPath, 'utf8'));
+      expect(validateSteamToGogData(potentialJson)).not.toBeNull();
+      assertNoForbiddenFields(potentialJson);
     });
   }
 });

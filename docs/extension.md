@@ -8,19 +8,19 @@ The **Good Old Finder** browser extension is a cross-browser **Manifest V3** Typ
 
 All source files live under `extension/src/`:
 
-- `types.ts` — Shared TypeScript interfaces (`SteamToGogData`, `GogMatch`, runtime message types: `LOOKUP_APP`, `GET_STATUS`, `REFRESH_DATA`).
+- `types.ts` — Shared TypeScript interfaces (`SteamToGogData`, `GogMatch`, `ExtensionSettings`, runtime message types: `LOOKUP_APP`, `GET_STATUS`, `REFRESH_DATA`, `SET_PREFERENCES`).
 - `browser-api.ts` — Typed cross-browser WebExtension wrapper around `globalThis.browser ?? globalThis.chrome`.
 - `steam-parser.ts` — Pure URL helpers:
   - `extractSteamAppId(url)` extracts numeric Steam App IDs from `https://store.steampowered.com/app/<id>/...`.
   - `isSafeGogUrl(url)` strictly validates `https:` URLs on `gog.com` or `www.gog.com`.
-- `data-store.ts` — Loads the `steam_to_gog.json` lookup map from `storage.local`, falling back to the bundled `data/steam_to_gog.json` via `runtime.getURL`. Supports 24-hour TTL background checks and manual refresh from `https://raw.githubusercontent.com/azocloud/good-old-finder/main/data/steam_to_gog.json` with strict schema validation and graceful fallback on failure.
-- `background.ts` — Ephemeral-safe MV3 background script/service worker handling `LOOKUP_APP`, `GET_STATUS`, and `REFRESH_DATA`.
+- `data-store.ts` — Loads the primary `steam_to_gog.json` lookup map from `storage.local`, falling back to the bundled `data/steam_to_gog.json` via `runtime.getURL`. Supports 24-hour TTL background checks and manual refresh from `https://raw.githubusercontent.com/azocloud/good-old-finder/main/data/steam_to_gog.json` with strict schema validation and graceful fallback. When the user opts into `includePotentialMatches` in the popup, also checks `data/steam_to_gog_potential.json` as a fallback.
+- `background.ts` — Ephemeral-safe MV3 background script/service worker handling `LOOKUP_APP`, `GET_STATUS`, `REFRESH_DATA`, and `SET_PREFERENCES`.
 - `button-injector.ts` — Pure DOM helper targeting the primary Steam purchase block (`.game_area_purchase_game:not(.demo_above_purchase) .game_purchase_action` with fallbacks `.game_purchase_action`, `.game_area_purchase_game`).
   - Idempotent via `[data-gof-gog-button]`.
-  - Injects `<a class="gof-gog-btn" target="_blank" rel="noopener noreferrer">` labeled **"Available on GOG"**.
+  - Injects `<a class="gof-gog-btn" target="_blank" rel="noopener noreferrer">` labeled **"Available on GOG"** (or **"Possibly on GOG"** with `.gof-gog-btn--potential` when `tier === 'potential'`).
   - Performs **zero DOM mutations** when the App ID is unmatched or the URL fails `isSafeGogUrl`.
 - `content.ts` & `content.css` — Runs on `https://store.steampowered.com/app/*`, queries the background script via `LOOKUP_APP`, and injects the button inside `requestAnimationFrame` only when matched. Uses scoped `.gof-*` styles with GOG purple (`#78387b`, hover `#924496`), accessible contrast, and `:focus-visible` outlines.
-- `popup/popup.html`, `popup/popup.ts`, `popup/popup.css` — MV3-compliant popup UI (zero inline scripts or handlers) showing the indexed game count, last sync timestamp, active data source, and a **Refresh** button.
+- `popup/popup.html`, `popup/popup.ts`, `popup/popup.css` — MV3-compliant popup UI (zero inline scripts or handlers) showing the indexed game count, optional potential matches toggle + count, last sync timestamp, active data source, and a **Refresh** button.
 
 ---
 
@@ -39,7 +39,7 @@ Base and browser-specific manifests live in `extension/manifests/`:
 - `extension/scripts/build.mjs` — Uses `esbuild` to bundle Chrome and Firefox targets into:
   - `extension/dist/chrome/`
   - `extension/dist/firefox/`
-  and copies the repository root `data/steam_to_gog.json` into each build directory.
+  and copies the repository root `data/steam_to_gog.json` and `data/steam_to_gog_potential.json` into each build directory.
 
 ---
 

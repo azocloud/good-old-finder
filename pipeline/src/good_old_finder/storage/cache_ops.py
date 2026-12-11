@@ -24,12 +24,13 @@ def record_match_decision(
     unmatched: UnmatchedGogData,
     now: datetime,
 ) -> None:
-    """Record a match or unmatched retry decision into cache and unmatched_gog."""
+    """Record primary, potential, or unmatched decision into cache and unmatched_gog."""
     now_iso = utc_now_iso(now)
     existing_cache = cache.games.get(item.gog_id)
     first_seen = existing_cache.first_seen_at if existing_cache else now_iso
+    verified_at = now_iso if decision.decision_verified else None
 
-    if decision.matched and decision.steam_appid is not None:
+    if (decision.match_tier == "primary" or decision.matched) and decision.steam_appid is not None:
         cache.games[item.gog_id] = GogCatalogGameEntry(
             gog_id=item.gog_id,
             title=item.title,
@@ -39,6 +40,28 @@ def record_match_decision(
             status="matched",
             steam_appid=decision.steam_appid,
             match_score=decision.combined_score,
+            decision_verified=decision.decision_verified,
+            decision_model=decision.decision_model,
+            decision_verified_at=verified_at,
+            decision_confidence=decision.decision_confidence,
+        )
+        unmatched.entries.pop(item.gog_id, None)
+        return
+
+    if decision.match_tier == "potential" and decision.steam_appid is not None:
+        cache.games[item.gog_id] = GogCatalogGameEntry(
+            gog_id=item.gog_id,
+            title=item.title,
+            url=item.url,
+            first_seen_at=first_seen,
+            last_seen_at=now_iso,
+            status="potential_match",
+            steam_appid=decision.steam_appid,
+            match_score=decision.combined_score,
+            decision_verified=True,
+            decision_model=decision.decision_model,
+            decision_verified_at=now_iso,
+            decision_confidence=decision.decision_confidence,
         )
         unmatched.entries.pop(item.gog_id, None)
         return
@@ -52,6 +75,10 @@ def record_match_decision(
         status="unmatched",
         steam_appid=None,
         match_score=decision.combined_score,
+        decision_verified=decision.decision_verified,
+        decision_model=decision.decision_model,
+        decision_verified_at=verified_at,
+        decision_confidence=decision.decision_confidence,
     )
     prev = unmatched.entries.get(item.gog_id)
     check_count = (prev.check_count + 1) if prev else 1
@@ -88,6 +115,10 @@ def apply_manual_override_status(
             status="excluded",
             steam_appid=None,
             match_score=None,
+            decision_verified=True,
+            decision_model="manual_override",
+            decision_verified_at=now_iso,
+            decision_confidence=1.0,
         )
         unmatched.entries.pop(item.gog_id, None)
         return "excluded"
@@ -102,6 +133,10 @@ def apply_manual_override_status(
             status="matched",
             steam_appid=fm.steam_appid,
             match_score=1.0,
+            decision_verified=True,
+            decision_model="manual_override",
+            decision_verified_at=now_iso,
+            decision_confidence=1.0,
         )
         unmatched.entries.pop(item.gog_id, None)
         return "matched"

@@ -53,16 +53,22 @@ export function injectGogButton(doc: Document, match: GogMatch | null | undefine
     return false;
   }
 
+  const isPotential = match.tier === 'potential';
   const link = doc.createElement('a');
-  link.className = 'gof-gog-btn';
+  link.className = isPotential ? 'gof-gog-btn gof-gog-btn--potential' : 'gof-gog-btn';
   link.href = match.url;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.setAttribute(BUTTON_MARKER_ATTR, 'true');
+  link.setAttribute('data-gof-match-tier', isPotential ? 'potential' : 'primary');
+  if (isPotential) {
+    link.title = 'Lower-confidence AI-verified GOG match — verify edition on GOG';
+    link.setAttribute('aria-label', 'Possibly on GOG (potential match, opens in a new tab)');
+  }
 
   const label = doc.createElement('span');
   label.className = 'gof-gog-label';
-  label.textContent = 'Available on GOG';
+  label.textContent = isPotential ? 'Possibly on GOG' : 'Available on GOG';
 
   const srNote = doc.createElement('span');
   srNote.className = 'gof-sr-only';

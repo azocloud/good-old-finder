@@ -67,6 +67,10 @@ async function buildTarget(target) {
     resolve(repoRoot, 'data', 'steam_to_gog.json'),
     resolve(outDir, 'data', 'steam_to_gog.json'),
   );
+  await cp(
+    resolve(repoRoot, 'data', 'steam_to_gog_potential.json'),
+    resolve(outDir, 'data', 'steam_to_gog_potential.json'),
+  );
 
   await buildManifest(target, outDir);
   console.log(`Built ${target} extension at ${outDir}`);

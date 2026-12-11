@@ -1,6 +1,9 @@
+export type MatchTier = 'primary' | 'potential';
+
 export interface GogMatch {
   gog_id: string;
   url: string;
+  tier?: MatchTier;
 }
 
 export interface SteamToGogData {
@@ -9,10 +12,16 @@ export interface SteamToGogData {
   matches: Record<string, GogMatch>;
 }
 
+export interface ExtensionSettings {
+  includePotentialMatches: boolean;
+}
+
 export type DataSource = 'cache' | 'bundled' | 'remote';
 
 export interface ExtensionStatus {
   indexedCount: number;
+  potentialIndexedCount: number;
+  includePotentialMatches: boolean;
   generatedAt: string | null;
   lastSyncAt: string | null;
   source: DataSource | 'uninitialized';
@@ -22,7 +31,8 @@ export interface ExtensionStatus {
 export type RuntimeRequest =
   | { type: 'LOOKUP_APP'; appId: string }
   | { type: 'GET_STATUS' }
-  | { type: 'REFRESH_DATA' };
+  | { type: 'REFRESH_DATA' }
+  | { type: 'SET_PREFERENCES'; includePotentialMatches: boolean };
 
 export type LookupAppResponse =
   | { ok: true; match: GogMatch | null }

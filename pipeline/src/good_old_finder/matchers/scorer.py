@@ -85,6 +85,7 @@ class MatchScorer:
             gog_id=gog.gog_id,
             steam_appid=steam.appid if matched else None,
             matched=matched,
+            match_tier="primary" if matched else "none",
             combined_score=combined,
             verifier_scores=verifier_scores,
             reason=reason,
