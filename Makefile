@@ -6,7 +6,7 @@
 	build-extension build-chrome build-firefox \
 	pipeline-demo pipeline-seed pipeline-seed-decision-gpu pipeline-update pipeline-update-decision \
 	pipeline-update-decision-gpu pipeline-verify-pending pipeline-verify-pending-gpu \
-	pipeline-overrides pipeline-gpu-info \
+	pipeline-sync-missing pipeline-overrides pipeline-gpu-info \
 	check-file-limits clean
 
 PIPELINE_DIR := pipeline
@@ -86,6 +86,9 @@ pipeline-verify-pending: ## Backfill unverified cached games using Decision 3.0 
 
 pipeline-verify-pending-gpu: ## Backfill unverified cached games using Decision 3.0 on GPU
 	cd $(PIPELINE_DIR) && uv run gof-pipeline verify-pending --data-dir "$(DATA_DIR)" --use-gpu
+
+pipeline-sync-missing: ## Crawl full GOG catalog index and queue missing entries in data/unmatched_gog.json
+	cd $(PIPELINE_DIR) && uv run gof-pipeline sync-missing --data-dir "$(DATA_DIR)"
 
 pipeline-overrides: ## Regenerate primary and potential JSONs with data/manual_overrides.json
 	cd $(PIPELINE_DIR) && uv run gof-pipeline apply-overrides --data-dir "$(DATA_DIR)"

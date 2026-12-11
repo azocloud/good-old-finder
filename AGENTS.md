@@ -71,6 +71,7 @@ This repository contains **Good Old Finder**: an offline/weekly Python data pipe
 | Weekly update + D3 (CPU) | `make pipeline-update-decision` | `cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model` (supports `--resume`/`--fresh`, `--checkpoint-every 1`) |
 | Weekly update + D3 (GPU) | `make pipeline-update-decision-gpu` | `cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model --use-gpu` |
 | Backfill unverified | `make pipeline-verify-pending` | `cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data` (supports `--checkpoint-every 1`) |
+| Audit missing catalog | `make pipeline-sync-missing` | `cd pipeline && uv run gof-pipeline sync-missing --data-dir ../data` (queues missing IDs in `data/unmatched_gog.json`) |
 | Extension tests | `make test-extension` | `cd extension && npm test` |
 | Extension lint & types | `make lint-extension` | `cd extension && npm run lint && npm run typecheck` |
 | Build Chrome + Firefox | `make build-extension` | `cd extension && npm run build` |
