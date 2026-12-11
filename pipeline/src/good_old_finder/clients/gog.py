@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import Any
 
+from good_old_finder.matchers.platforms import normalize_platforms
 from good_old_finder.models import GogCatalogItem, GogFullDetails, is_valid_gog_url
 from good_old_finder.rate_limiter import PoliteHttpClient
 
@@ -62,6 +63,80 @@ def _build_gog_store_url(raw_url: str | None, slug: str | None) -> str:
     return "https://www.gog.com/en/games"
 
 
+def _parse_float(value: object) -> float | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        return float(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def _extract_gog_languages(
+    raw_languages: object, user_preferred: object = None
+) -> list[str]:
+    langs: list[str] = []
+    seen: set[str] = set()
+
+    def _add(val: str) -> None:
+        cleaned = val.strip()
+        if cleaned and cleaned.lower() not in seen:
+            seen.add(cleaned.lower())
+            langs.append(cleaned)
+
+    if isinstance(raw_languages, dict):
+        for key, val in raw_languages.items():
+            if isinstance(val, str) and val.strip():
+                _add(val)
+            elif val and isinstance(key, str) and key.strip():
+                _add(key)
+    elif isinstance(raw_languages, list):
+        for item in _extract_names(raw_languages):
+            _add(item)
+
+    if isinstance(user_preferred, dict):
+        pref = user_preferred.get("name") or user_preferred.get("code")
+        if isinstance(pref, str):
+            _add(pref)
+    elif isinstance(user_preferred, str):
+        _add(user_preferred)
+
+    return langs
+
+
+def _extract_gog_price(
+    price_raw: object, is_free_raw: object = None
+) -> tuple[float | None, bool | None]:
+    base_price_usd: float | None = None
+    is_free: bool | None = is_free_raw if isinstance(is_free_raw, bool) else None
+
+    if isinstance(price_raw, dict):
+        if isinstance(price_raw.get("isFree"), bool):
+            is_free = price_raw["isFree"]
+
+        base_money = price_raw.get("baseMoney")
+        if isinstance(base_money, dict):
+            currency = str(base_money.get("currency") or "").strip().upper()
+            amount = _parse_float(base_money.get("amount"))
+            if currency == "USD" and amount is not None and amount >= 0.0:
+                base_price_usd = round(amount, 2)
+
+        final_money = price_raw.get("finalMoney")
+        final_amount_str = (
+            str(final_money.get("amount", "")).strip()
+            if isinstance(final_money, dict)
+            else ""
+        )
+        final_amount = _parse_float(final_amount_str) if final_amount_str else None
+        if final_amount_str == "0.00" or final_amount == 0.0 or base_price_usd == 0.0:
+            if is_free is None:
+                is_free = True
+        elif base_price_usd is not None and base_price_usd > 0.0 and is_free is None:
+            is_free = False
+
+    return base_price_usd, is_free
+
+
 class GogClient:
     """Client for official public GOG catalog and product detail endpoints."""
 
@@ -99,6 +174,12 @@ class GogClient:
             cover = _normalize_image_url(
                 product.get("coverHorizontal") or product.get("coverVertical")
             )
+            product_type = (
+                str(product.get("productType") or "game").strip().lower() or "game"
+            )
+            base_price_usd, is_free = _extract_gog_price(
+                product.get("price"), product.get("isFree")
+            )
             items.append(
                 GogCatalogItem(
                     gog_id=gog_id,
@@ -112,6 +193,14 @@ class GogClient:
                     tags=_extract_names(product.get("tags")),
                     cover_url=cover,
                     screenshots=screenshots,
+                    product_type=product_type,
+                    platforms=normalize_platforms(product.get("operatingSystems")),
+                    features=_extract_names(product.get("features")),
+                    languages=_extract_gog_languages(
+                        product.get("languages"), product.get("userPreferredLanguage")
+                    ),
+                    base_price_usd=base_price_usd,
+                    is_free=is_free,
                 )
             )
         return items, total_pages
@@ -180,6 +269,30 @@ class GogClient:
             or data.get("release_date")
         )
         store_release_date = catalog_item.store_release_date if catalog_item else None
+        product_type = (
+            str(
+                data.get("game_type")
+                or (catalog_item.product_type if catalog_item else "game")
+            )
+            .strip()
+            .lower()
+            or "game"
+        )
+        platforms = normalize_platforms(data.get("content_system_compatibility")) or (
+            list(catalog_item.platforms) if catalog_item else []
+        )
+        features = _extract_names(data.get("features")) or (
+            list(catalog_item.features) if catalog_item else []
+        )
+        languages = _extract_gog_languages(data.get("languages")) or (
+            list(catalog_item.languages) if catalog_item else []
+        )
+        raw_is_free = data.get("is_free") if "is_free" in data else data.get("isFree")
+        base_price_usd, is_free = _extract_gog_price(data.get("price"), raw_is_free)
+        if base_price_usd is None and catalog_item:
+            base_price_usd = catalog_item.base_price_usd
+        if is_free is None and catalog_item:
+            is_free = catalog_item.is_free
 
         return GogFullDetails(
             gog_id=str(data.get("id") or gog_id),
@@ -194,4 +307,10 @@ class GogClient:
             tags=list(catalog_item.tags) if catalog_item else [],
             cover_url=cover_url,
             screenshots=screenshots,
+            product_type=product_type,
+            platforms=platforms,
+            features=features,
+            languages=languages,
+            base_price_usd=base_price_usd,
+            is_free=is_free,
         )

@@ -4,8 +4,13 @@ from __future__ import annotations
 
 from good_old_finder.matchers.base import MatchVerifier
 from good_old_finder.matchers.description import DescriptionVerifier
+from good_old_finder.matchers.edition_guard import SeriesAndEditionVerifier
+from good_old_finder.matchers.features import FeatureVerifier
 from good_old_finder.matchers.images import ImageVerifier
+from good_old_finder.matchers.languages import LanguageVerifier
 from good_old_finder.matchers.metadata import MetadataVerifier
+from good_old_finder.matchers.platforms import PlatformVerifier
+from good_old_finder.matchers.price import PriceAndFreeVerifier
 from good_old_finder.matchers.release_date import ReleaseDateVerifier
 from good_old_finder.matchers.title import TitleVerifier
 from good_old_finder.models import (
@@ -17,14 +22,20 @@ from good_old_finder.models import (
 from good_old_finder.rate_limiter import PoliteHttpClient
 
 DEFAULT_WEIGHTS: dict[str, float] = {
-    "title": 0.35,
-    "description": 0.25,
-    "release_date": 0.15,
-    "metadata": 0.15,
-    "images": 0.10,
+    "title": 0.26,
+    "edition_guard": 0.12,
+    "description": 0.18,
+    "release_date": 0.10,
+    "metadata": 0.10,
+    "images": 0.07,
+    "platforms": 0.05,
+    "features": 0.05,
+    "languages": 0.04,
+    "price": 0.03,
 }
 MIN_TITLE_SCORE = 0.55
 MIN_COMBINED_SCORE = 0.72
+MIN_EDITION_GUARD_SCORE = 0.25
 
 
 class MatchScorer:
@@ -41,10 +52,15 @@ class MatchScorer:
     ) -> None:
         self._verifiers: list[MatchVerifier] = verifiers or [
             TitleVerifier(),
+            SeriesAndEditionVerifier(),
             DescriptionVerifier(),
             ReleaseDateVerifier(),
             MetadataVerifier(),
             ImageVerifier(http=http, enabled=enable_images),
+            PlatformVerifier(),
+            FeatureVerifier(),
+            LanguageVerifier(),
+            PriceAndFreeVerifier(),
         ]
         self._weights = dict(weights or DEFAULT_WEIGHTS)
         self._min_title_score = min_title_score
@@ -71,10 +87,18 @@ class MatchScorer:
         title_ok = bool(
             title_res and title_res.available and title_res.score >= self._min_title_score
         )
+        edition_res = verifier_scores.get("edition_guard")
+        edition_ok = not (
+            edition_res
+            and edition_res.available
+            and edition_res.score < MIN_EDITION_GUARD_SCORE
+        )
         combined_ok = combined >= self._min_combined_score
-        matched = available_weight > 0.0 and title_ok and combined_ok
+        matched = available_weight > 0.0 and title_ok and edition_ok and combined_ok
 
-        if not title_ok:
+        if not edition_ok:
+            reason = "edition/sequel/content-type mismatch"
+        elif not title_ok:
             reason = f"title score below threshold ({self._min_title_score})"
         elif not combined_ok:
             reason = f"combined score {combined:.3f} below threshold {self._min_combined_score}"

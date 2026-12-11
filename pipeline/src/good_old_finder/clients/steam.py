@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from good_old_finder.matchers.languages import parse_steam_supported_languages
+from good_old_finder.matchers.platforms import normalize_platforms
 from good_old_finder.models import SteamCandidate, SteamFullDetails
 from good_old_finder.rate_limiter import PoliteHttpClient
 
@@ -85,6 +87,26 @@ class SteamClient:
         publishers = [
             str(p).strip() for p in (data.get("publishers") or []) if str(p).strip()
         ]
+        app_type = str(data.get("type") or "game").strip().lower() or "game"
+        platforms = normalize_platforms(data.get("platforms"))
+        supported_languages = parse_steam_supported_languages(
+            data.get("supported_languages")
+        )
+        is_free = data.get("is_free") if isinstance(data.get("is_free"), bool) else None
+        base_price_usd: float | None = None
+        price_overview = data.get("price_overview")
+        if isinstance(price_overview, dict):
+            currency = str(price_overview.get("currency") or "").strip().upper()
+            initial = price_overview.get("initial")
+            if (
+                currency == "USD"
+                and isinstance(initial, (int, float))
+                and not isinstance(initial, bool)
+                and initial >= 0
+            ):
+                base_price_usd = round(float(initial) / 100.0, 2)
+                if is_free is None:
+                    is_free = base_price_usd == 0.0
 
         return SteamFullDetails(
             appid=int(data.get("steam_appid") or appid),
@@ -100,4 +122,9 @@ class SteamClient:
             categories=_extract_descriptions(data.get("categories")),
             header_image=data.get("header_image"),
             screenshots=screenshots,
+            app_type=app_type,
+            platforms=platforms,
+            supported_languages=supported_languages,
+            base_price_usd=base_price_usd,
+            is_free=is_free,
         )
