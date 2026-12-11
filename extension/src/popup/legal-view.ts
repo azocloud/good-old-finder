@@ -1,0 +1,392 @@
+import { getExtensionUrl } from '../browser-api.ts';
+import type {
+  DataSourceLicenseEntry,
+  LibraryLicenseEntry,
+  LicensesBundle,
+  ProjectLicenseInfo,
+} from '../types.ts';
+
+export const BUNDLED_LICENSES_PATH = 'data/licenses.json';
+
+export interface LegalLoaderDeps {
+  getExtensionUrl: (path: string) => string;
+  fetchFn: typeof fetch;
+}
+
+const defaultLegalDeps: LegalLoaderDeps = {
+  getExtensionUrl,
+  fetchFn: (input, init) => globalThis.fetch(input, init),
+};
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+function isProjectLicenseInfo(value: unknown): value is ProjectLicenseInfo {
+  if (!isPlainObject(value)) {
+    return false;
+  }
+  return (
+    typeof value.name === 'string' &&
+    typeof value.license === 'string' &&
+    typeof value.repository === 'string' &&
+    typeof value.notice === 'string' &&
+    typeof value.license_text === 'string'
+  );
+}
+
+function isDataSourceLicenseEntry(value: unknown): value is DataSourceLicenseEntry {
+  if (!isPlainObject(value)) {
+    return false;
+  }
+  return (
+    typeof value.name === 'string' &&
+    typeof value.role === 'string' &&
+    typeof value.license === 'string' &&
+    typeof value.url === 'string' &&
+    typeof value.license_url === 'string' &&
+    typeof value.attribution === 'string' &&
+    typeof value.license_text === 'string'
+  );
+}
+
+function isLibraryLicenseEntry(value: unknown): value is LibraryLicenseEntry {
+  if (!isPlainObject(value)) {
+    return false;
+  }
+  return (
+    typeof value.name === 'string' &&
+    typeof value.version === 'string' &&
+    typeof value.scope === 'string' &&
+    typeof value.license === 'string' &&
+    (value.repository === null || typeof value.repository === 'string') &&
+    typeof value.license_text === 'string'
+  );
+}
+
+export function validateLicensesBundle(raw: unknown): LicensesBundle | null {
+  if (!isPlainObject(raw)) {
+    return null;
+  }
+  if (typeof raw.version !== 'number' || typeof raw.generated_at !== 'string') {
+    return null;
+  }
+  if (!isProjectLicenseInfo(raw.project) || !isStringArray(raw.disclaimers)) {
+    return null;
+  }
+  if (
+    !Array.isArray(raw.data_sources) ||
+    !raw.data_sources.every((entry) => isDataSourceLicenseEntry(entry))
+  ) {
+    return null;
+  }
+  if (
+    !Array.isArray(raw.libraries) ||
+    !raw.libraries.every((entry) => isLibraryLicenseEntry(entry))
+  ) {
+    return null;
+  }
+
+  return {
+    version: raw.version,
+    generated_at: raw.generated_at,
+    project: raw.project,
+    disclaimers: raw.disclaimers,
+    data_sources: raw.data_sources,
+    libraries: raw.libraries,
+  };
+}
+
+export function isSafeHttpsUrl(rawUrl: string | null | undefined): rawUrl is string {
+  if (!rawUrl || typeof rawUrl !== 'string') {
+    return false;
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:') {
+    return false;
+  }
+  return parsed.username === '' && parsed.password === '';
+}
+
+function createSafeLink(
+  doc: Document,
+  url: string,
+  label: string,
+  accessibleLabel: string,
+): HTMLAnchorElement {
+  const link = doc.createElement('a');
+  link.className = 'gof-legal-link';
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = label;
+  link.setAttribute('aria-label', accessibleLabel);
+  return link;
+}
+
+function createLicenseDetails(doc: Document, ownerName: string, licenseText: string): HTMLDetailsElement {
+  const details = doc.createElement('details');
+  details.className = 'gof-license-details';
+
+  const summary = doc.createElement('summary');
+  summary.textContent = 'View full license text';
+  summary.setAttribute('aria-label', `View full license text for ${ownerName}`);
+
+  const pre = doc.createElement('pre');
+  pre.className = 'gof-license-text';
+  pre.textContent = licenseText.trim().length > 0 ? licenseText : 'License text unavailable.';
+
+  details.append(summary, pre);
+  return details;
+}
+
+function createSectionHeading(doc: Document, title: string): HTMLHeadingElement {
+  const heading = doc.createElement('h2');
+  heading.className = 'gof-legal-heading';
+  heading.textContent = title;
+  return heading;
+}
+
+function createBadge(doc: Document, text: string): HTMLSpanElement {
+  const badge = doc.createElement('span');
+  badge.className = 'gof-license-badge';
+  badge.textContent = text;
+  return badge;
+}
+
+function renderDisclaimersSection(doc: Document, disclaimers: string[]): HTMLElement {
+  const section = doc.createElement('section');
+  section.className = 'gof-legal-section';
+  section.appendChild(createSectionHeading(doc, 'Disclaimers'));
+
+  const list = doc.createElement('ul');
+  list.className = 'gof-disclaimer-list';
+  for (const disclaimer of disclaimers) {
+    const item = doc.createElement('li');
+    item.textContent = disclaimer;
+    list.appendChild(item);
+  }
+  section.appendChild(list);
+  return section;
+}
+
+function renderDataSourcesSection(doc: Document, dataSources: DataSourceLicenseEntry[]): HTMLElement {
+  const section = doc.createElement('section');
+  section.className = 'gof-legal-section';
+  section.appendChild(createSectionHeading(doc, 'Data Sources & Attribution'));
+
+  const list = doc.createElement('ul');
+  list.className = 'gof-legal-list';
+
+  for (const source of dataSources) {
+    const item = doc.createElement('li');
+    item.className = 'gof-legal-card';
+
+    const header = doc.createElement('div');
+    header.className = 'gof-legal-card-header';
+    const name = doc.createElement('strong');
+    name.textContent = source.name;
+    header.append(name, createBadge(doc, source.license));
+    item.appendChild(header);
+
+    const role = doc.createElement('p');
+    role.className = 'gof-legal-role';
+    role.textContent = source.role;
+    item.appendChild(role);
+
+    const attribution = doc.createElement('p');
+    attribution.className = 'gof-legal-attribution';
+    attribution.textContent = source.attribution;
+    item.appendChild(attribution);
+
+    const linksRow = doc.createElement('div');
+    linksRow.className = 'gof-legal-links';
+    if (isSafeHttpsUrl(source.url)) {
+      linksRow.appendChild(
+        createSafeLink(doc, source.url, 'Source', `Source for ${source.name} (opens in new tab)`),
+      );
+    }
+    if (isSafeHttpsUrl(source.license_url)) {
+      linksRow.appendChild(
+        createSafeLink(
+          doc,
+          source.license_url,
+          `Official ${source.license}`,
+          `Official ${source.license} license for ${source.name} (opens in new tab)`,
+        ),
+      );
+    }
+    if (linksRow.childElementCount > 0) {
+      item.appendChild(linksRow);
+    }
+
+    item.appendChild(createLicenseDetails(doc, source.name, source.license_text));
+    list.appendChild(item);
+  }
+
+  section.appendChild(list);
+  return section;
+}
+
+function renderProjectSection(doc: Document, project: ProjectLicenseInfo): HTMLElement {
+  const section = doc.createElement('section');
+  section.className = 'gof-legal-section';
+  section.appendChild(createSectionHeading(doc, 'Project License'));
+
+  const card = doc.createElement('div');
+  card.className = 'gof-legal-card';
+
+  const header = doc.createElement('div');
+  header.className = 'gof-legal-card-header';
+  const name = doc.createElement('strong');
+  name.textContent = project.name;
+  header.append(name, createBadge(doc, project.license));
+  card.appendChild(header);
+
+  const notice = doc.createElement('p');
+  notice.className = 'gof-legal-notice';
+  notice.textContent = project.notice;
+  card.appendChild(notice);
+
+  if (isSafeHttpsUrl(project.repository)) {
+    const linksRow = doc.createElement('div');
+    linksRow.className = 'gof-legal-links';
+    linksRow.appendChild(
+      createSafeLink(
+        doc,
+        project.repository,
+        'Repository',
+        `Repository for ${project.name} (opens in new tab)`,
+      ),
+    );
+    card.appendChild(linksRow);
+  }
+
+  card.appendChild(createLicenseDetails(doc, project.name, project.license_text));
+  section.appendChild(card);
+  return section;
+}
+
+function renderLibrariesSection(doc: Document, libraries: LibraryLicenseEntry[]): HTMLElement {
+  const section = doc.createElement('section');
+  section.className = 'gof-legal-section';
+  section.appendChild(createSectionHeading(doc, 'Used Libraries'));
+
+  const list = doc.createElement('ul');
+  list.className = 'gof-legal-list';
+
+  for (const lib of libraries) {
+    const item = doc.createElement('li');
+    item.className = 'gof-legal-card gof-library-card';
+
+    const header = doc.createElement('div');
+    header.className = 'gof-legal-card-header';
+
+    const titleGroup = doc.createElement('span');
+    titleGroup.className = 'gof-lib-title';
+    const name = doc.createElement('strong');
+    name.textContent = lib.name;
+    const version = doc.createElement('span');
+    version.className = 'gof-lib-version';
+    version.textContent = `v${lib.version}`;
+    titleGroup.append(name, version);
+
+    header.append(titleGroup, createBadge(doc, lib.license));
+    item.appendChild(header);
+
+    const meta = doc.createElement('div');
+    meta.className = 'gof-lib-meta';
+    const scope = doc.createElement('span');
+    scope.className = 'gof-lib-scope';
+    scope.textContent = lib.scope;
+    meta.appendChild(scope);
+
+    if (isSafeHttpsUrl(lib.repository)) {
+      meta.appendChild(
+        createSafeLink(
+          doc,
+          lib.repository,
+          'Repository',
+          `Repository for ${lib.name} (opens in new tab)`,
+        ),
+      );
+    }
+    item.appendChild(meta);
+
+    item.appendChild(createLicenseDetails(doc, lib.name, lib.license_text));
+    list.appendChild(item);
+  }
+
+  section.appendChild(list);
+  return section;
+}
+
+export function renderLicensesBundle(
+  container: HTMLElement,
+  bundle: LicensesBundle,
+  doc: Document = container.ownerDocument,
+): void {
+  const fragment = doc.createDocumentFragment();
+  fragment.appendChild(renderDisclaimersSection(doc, bundle.disclaimers));
+  fragment.appendChild(renderDataSourcesSection(doc, bundle.data_sources));
+  fragment.appendChild(renderProjectSection(doc, bundle.project));
+  fragment.appendChild(renderLibrariesSection(doc, bundle.libraries));
+  container.replaceChildren(fragment);
+}
+
+export async function loadLegalNotices(
+  container: HTMLElement,
+  deps: Partial<LegalLoaderDeps> = {},
+): Promise<LicensesBundle | null> {
+  const doc = container.ownerDocument;
+  const resolvedDeps: LegalLoaderDeps = {
+    getExtensionUrl: deps.getExtensionUrl ?? defaultLegalDeps.getExtensionUrl,
+    fetchFn: deps.fetchFn ?? defaultLegalDeps.fetchFn,
+  };
+
+  const loading = doc.createElement('p');
+  loading.className = 'gof-legal-loading';
+  loading.textContent = 'Loading license information…';
+  container.replaceChildren(loading);
+
+  try {
+    const url = resolvedDeps.getExtensionUrl(BUNDLED_LICENSES_PATH);
+    const response = await resolvedDeps.fetchFn(url);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const raw: unknown = await response.json();
+    const bundle = validateLicensesBundle(raw);
+    if (!bundle) {
+      throw new Error('Invalid license bundle format.');
+    }
+    renderLicensesBundle(container, bundle, doc);
+    return bundle;
+  } catch (error) {
+    const alertBox = doc.createElement('div');
+    alertBox.className = 'gof-legal-error';
+    alertBox.setAttribute('role', 'alert');
+
+    const title = doc.createElement('p');
+    title.className = 'gof-legal-error-title';
+    title.textContent = 'Unable to load bundled license information.';
+
+    const detail = doc.createElement('p');
+    detail.className = 'gof-legal-error-detail';
+    const reason = error instanceof Error && error.message ? error.message : 'Unknown error.';
+    detail.textContent = `Please inspect LICENSE and NOTICE in the extension package (${reason}).`;
+
+    alertBox.append(title, detail);
+    container.replaceChildren(alertBox);
+    return null;
+  }
+}

@@ -14,40 +14,69 @@
   </header>
 
   <main class="gof-popup-main">
-    <dl class="gof-stats">
-      <div class="gof-stat-row">
-        <dt>Indexed games</dt>
-        <dd id="indexed-count">—</dd>
-      </div>
-      <div class="gof-stat-row" id="potential-count-row" hidden>
-        <dt>Potential matches</dt>
-        <dd id="potential-count">—</dd>
-      </div>
-      <div class="gof-stat-row">
-        <dt>Last sync</dt>
-        <dd id="last-sync">—</dd>
-      </div>
-      <div class="gof-stat-row">
-        <dt>Data source</dt>
-        <dd id="data-source">—</dd>
-      </div>
-    </dl>
-
-    <div class="gof-preference">
-      <label class="gof-toggle-label" for="include-potential-toggle">
-        <input type="checkbox" id="include-potential-toggle" class="gof-toggle-input">
-        <span>Include potential matches</span>
-      </label>
-      <p class="gof-preference-hint">
-        Opt in to secondary AI-verified matches rescued from low heuristic scores.
-      </p>
+    <div class="gof-tabs" role="tablist" aria-label="Extension views">
+      <button
+        type="button"
+        role="tab"
+        id="tab-status"
+        class="gof-tab"
+        aria-selected="true"
+        aria-controls="panel-status"
+        tabindex="0"
+      >Status</button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-legal"
+        class="gof-tab"
+        aria-selected="false"
+        aria-controls="panel-legal"
+        tabindex="-1"
+      >Legal &amp; Licenses</button>
     </div>
 
-    <div class="gof-actions">
-      <button type="button" id="refresh-btn" class="gof-refresh-btn">Refresh Data</button>
-    </div>
+    <section id="panel-status" role="tabpanel" aria-labelledby="tab-status" class="gof-tabpanel">
+      <dl class="gof-stats">
+        <div class="gof-stat-row">
+          <dt>Indexed games</dt>
+          <dd id="indexed-count">—</dd>
+        </div>
+        <div class="gof-stat-row" id="potential-count-row" hidden>
+          <dt>Potential matches</dt>
+          <dd id="potential-count">—</dd>
+        </div>
+        <div class="gof-stat-row">
+          <dt>Last sync</dt>
+          <dd id="last-sync">—</dd>
+        </div>
+        <div class="gof-stat-row">
+          <dt>Data source</dt>
+          <dd id="data-source">—</dd>
+        </div>
+      </dl>
 
-    <p id="status-message" class="gof-status-message" role="status" aria-live="polite"></p>
+      <div class="gof-preference">
+        <label class="gof-toggle-label" for="include-potential-toggle">
+          <input type="checkbox" id="include-potential-toggle" class="gof-toggle-input">
+          <span>Include potential matches</span>
+        </label>
+        <p class="gof-preference-hint">
+          Opt in to secondary AI-verified matches rescued from low heuristic scores.
+        </p>
+      </div>
+
+      <div class="gof-actions">
+        <button type="button" id="refresh-btn" class="gof-refresh-btn">Refresh Data</button>
+      </div>
+
+      <p id="status-message" class="gof-status-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="panel-legal" role="tabpanel" aria-labelledby="tab-legal" class="gof-tabpanel gof-legal-panel" hidden>
+      <div id="legal-content" class="gof-legal-content" aria-live="polite">
+        <p class="gof-legal-loading">Loading license information…</p>
+      </div>
+    </section>
   </main>
 
   <footer class="gof-popup-footer">
