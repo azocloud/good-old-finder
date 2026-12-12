@@ -1,5 +1,5 @@
-import { registerMessageListener } from './browser-api.ts';
-import { getStatus, lookupApp, refreshDataset, setSettings } from './data-store.ts';
+import { registerInstalledListener, registerMessageListener } from './browser-api.ts';
+import { getStatus, lookupApp, refreshDataset, reseedFromBundle, setSettings } from './data-store.ts';
 import type { ExtensionSettings, RuntimeRequest, RuntimeResponse, ThemePreference } from './types.ts';
 
 function isThemePreference(value: unknown): value is ThemePreference {
@@ -97,4 +97,9 @@ export async function handleRuntimeMessage(
 
 if (globalThis.browser?.runtime || globalThis.chrome?.runtime) {
   registerMessageListener((message) => handleRuntimeMessage(message));
+  registerInstalledListener(async (details) => {
+    if (details.reason === 'install' || details.reason === 'update') {
+      await reseedFromBundle();
+    }
+  });
 }

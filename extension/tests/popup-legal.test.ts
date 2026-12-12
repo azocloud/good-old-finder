@@ -6,10 +6,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   applyThemePreference,
   initPopupTabs,
+  initTooltips,
   loadLegalNotices,
   renderLicensesBundle,
+  renderStatus,
 } from '../src/popup/popup.ts';
-import type { LicensesBundle } from '../src/types.ts';
+import type { ExtensionStatus, LicensesBundle } from '../src/types.ts';
 
 const currentFile = fileURLToPath(import.meta.url);
 const popupHtmlPath = resolve(dirname(currentFile), '..', 'src', 'popup', 'popup.html');
@@ -163,35 +165,96 @@ describe('popup accessible tabs and legal notices view', () => {
     expect(legalPanel.hidden).toBe(false);
   });
 
-  it('shows non-affiliation footer and applies system/light/dark theme overrides cleanly', () => {
-    const footerText = document.querySelector('.gof-popup-footer')?.textContent ?? '';
-    expect(footerText).not.toContain('Active on Steam store app pages.');
-    expect(footerText).toContain('not affiliated');
-    expect(footerText).toContain('GOG');
+  it('omits subtitle, shows updated footer, and applies theme overrides via custom dropdown', () => {
+    expect(document.body.textContent ?? '').not.toContain('Steam to GOG store link index');
+
+    const footerText = (document.querySelector('.gof-popup-footer')?.textContent ?? '').trim();
+    expect(footerText).toBe('Independent project, not affiliated with Valve (Steam) or GOG.');
+
+    const themeSelect = document.getElementById('theme-select') as HTMLSelectElement;
+    expect(themeSelect).not.toBeNull();
+    expect(themeSelect.tagName).toBe('SELECT');
+    expect(document.querySelectorAll('input[name="gof-theme"]')).toHaveLength(0);
 
     applyThemePreference('dark', document);
     expect(document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')?.content).toBe(
       'dark',
     );
     expect(document.documentElement.dataset.theme).toBe('dark');
-    expect((document.getElementById('theme-dark') as HTMLInputElement).checked).toBe(true);
+    expect(themeSelect.value).toBe('dark');
 
     applyThemePreference('light', document);
     expect(document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')?.content).toBe(
       'light',
     );
     expect(document.documentElement.dataset.theme).toBe('light');
-    expect((document.getElementById('theme-light') as HTMLInputElement).checked).toBe(true);
+    expect(themeSelect.value).toBe('light');
 
     applyThemePreference('system', document);
     expect(document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')?.content).toBe(
       'light dark',
     );
     expect(document.documentElement.dataset.theme).toBeUndefined();
-    expect((document.getElementById('theme-system') as HTMLInputElement).checked).toBe(true);
+    expect(themeSelect.value).toBe('system');
   });
 
-  it('renders disclaimers, third-party services (between disclaimers and data sources), project license, libraries, and filters unsafe URLs', () => {
+  it('shows warning icon when auto-updates are off and info icon when potential matches are off', () => {
+    initTooltips(document);
+
+    const baseStatus: ExtensionStatus = {
+      indexedCount: 742,
+      potentialIndexedCount: 0,
+      includePotentialMatches: false,
+      autoUpdateCatalog: false,
+      enableReferralLinks: false,
+      theme: 'system',
+      generatedAt: '2026-12-11T20:55:00Z',
+      lastSyncAt: '2026-12-11T20:55:00Z',
+      source: 'bundled',
+      stale: false,
+    };
+
+    renderStatus(baseStatus, document);
+
+    const autoUpdateWarning = document.getElementById('auto-update-warning') as HTMLElement;
+    const potentialInfo = document.getElementById('potential-disabled-info') as HTMLElement;
+    const potentialCount = document.getElementById('potential-count') as HTMLElement;
+
+    expect(autoUpdateWarning.hidden).toBe(false);
+    expect(potentialInfo.hidden).toBe(false);
+    expect(potentialCount.textContent).toBe('Disabled');
+    expect(document.getElementById('tip-auto-update')?.textContent).toContain(
+      'Automatic catalog updates are disabled',
+    );
+    expect(document.getElementById('tip-potential-info')?.textContent).toContain(
+      'Potential matches are disabled',
+    );
+
+    // Click toggle + Escape dismissal
+    const warnTrigger = autoUpdateWarning.querySelector('button') as HTMLButtonElement;
+    warnTrigger.click();
+    expect(autoUpdateWarning.classList.contains('is-open')).toBe(true);
+    warnTrigger.focus();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(autoUpdateWarning.classList.contains('is-open')).toBe(false);
+    expect(autoUpdateWarning.classList.contains('is-dismissed')).toBe(true);
+
+    // Enabling both hides both icons and shows numeric potential count
+    renderStatus(
+      {
+        ...baseStatus,
+        autoUpdateCatalog: true,
+        includePotentialMatches: true,
+        potentialIndexedCount: 15,
+      },
+      document,
+    );
+    expect(autoUpdateWarning.hidden).toBe(true);
+    expect(potentialInfo.hidden).toBe(true);
+    expect(potentialCount.textContent).toBe('15');
+  });
+
+  it('renders disclaimers (with GitHub repo link), third-party services, data sources, project license, libraries, and filters unsafe URLs', () => {
     const container = document.getElementById('legal-content') as HTMLElement;
     const bundle = createFixtureBundle();
 
@@ -207,6 +270,11 @@ describe('popup accessible tabs and legal notices view', () => {
       'Project License',
       'Used Libraries',
     ]);
+
+    const repoLinks = Array.from(container.querySelectorAll<HTMLAnchorElement>('a')).filter(
+      (a) => a.getAttribute('href') === 'https://github.com/azocloud/good-old-finder',
+    );
+    expect(repoLinks.length).toBeGreaterThanOrEqual(2);
 
     const text = container.textContent ?? '';
     expect(text).toContain('Valve Corporation (Steam)');

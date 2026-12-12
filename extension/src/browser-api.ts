@@ -21,10 +21,21 @@ export interface RuntimeMessageEvent {
   ): void;
 }
 
+export interface RuntimeInstalledDetails {
+  reason: string;
+  previousVersion?: string;
+}
+
+export interface RuntimeInstalledEvent {
+  addListener(callback: (details: RuntimeInstalledDetails) => void): void;
+}
+
 export interface BrowserRuntime {
   getURL(path: string): string;
+  getManifest?(): { version?: string };
   sendMessage(message: unknown): Promise<unknown>;
   onMessage: RuntimeMessageEvent;
+  onInstalled?: RuntimeInstalledEvent;
   lastError?: { message?: string };
 }
 
@@ -61,6 +72,31 @@ export async function storageSet(items: Record<string, unknown>): Promise<void> 
 export function getExtensionUrl(path: string): string {
   const api = getBrowserApi();
   return api.runtime.getURL(path);
+}
+
+export function getExtensionVersion(): string {
+  try {
+    const api = getBrowserApi();
+    const version = api.runtime.getManifest?.().version;
+    return typeof version === 'string' && version.trim().length > 0 ? version.trim() : '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+}
+
+export function registerInstalledListener(
+  handler: (details: RuntimeInstalledDetails) => Promise<void> | void,
+): void {
+  const api = getBrowserApi();
+  api.runtime.onInstalled?.addListener((details) => {
+    void (async () => {
+      try {
+        await handler(details);
+      } catch {
+        // Errors during background reseed are retried lazily on next lookup or status check.
+      }
+    })();
+  });
 }
 
 export async function sendRuntimeMessage<TResponse = RuntimeResponse>(

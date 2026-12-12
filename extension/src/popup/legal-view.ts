@@ -184,7 +184,11 @@ function createBadge(doc: Document, text: string): HTMLSpanElement {
   return badge;
 }
 
-function renderDisclaimersSection(doc: Document, disclaimers: string[]): HTMLElement {
+function renderDisclaimersSection(
+  doc: Document,
+  disclaimers: string[],
+  repositoryUrl: string,
+): HTMLElement {
   const section = doc.createElement('section');
   section.className = 'gof-legal-section';
   section.appendChild(createSectionHeading(doc, 'Disclaimers'));
@@ -195,6 +199,19 @@ function renderDisclaimersSection(doc: Document, disclaimers: string[]): HTMLEle
     const item = doc.createElement('li');
     item.textContent = disclaimer;
     list.appendChild(item);
+  }
+  if (isSafeHttpsUrl(repositoryUrl)) {
+    const repoItem = doc.createElement('li');
+    const repoLabel = doc.createElement('span');
+    repoLabel.textContent = 'Source code & issues: ';
+    const repoLink = createSafeLink(
+      doc,
+      repositoryUrl,
+      'GitHub Repository (azocloud/good-old-finder)',
+      'Good Old Finder GitHub repository (opens in new tab)',
+    );
+    repoItem.append(repoLabel, repoLink);
+    list.appendChild(repoItem);
   }
   section.appendChild(list);
   return section;
@@ -417,7 +434,9 @@ export function renderLicensesBundle(
   doc: Document = container.ownerDocument,
 ): void {
   const fragment = doc.createDocumentFragment();
-  fragment.appendChild(renderDisclaimersSection(doc, bundle.disclaimers));
+  fragment.appendChild(
+    renderDisclaimersSection(doc, bundle.disclaimers, bundle.project.repository),
+  );
   fragment.appendChild(renderThirdPartyServicesSection(doc, bundle.third_party_services));
   fragment.appendChild(renderDataSourcesSection(doc, bundle.data_sources));
   fragment.appendChild(renderProjectSection(doc, bundle.project));

@@ -1,4 +1,9 @@
-import { getExtensionUrl, storageGet, storageSet } from './browser-api.ts';
+import { getExtensionUrl, getExtensionVersion, storageGet, storageSet } from './browser-api.ts';
+import {
+  createIndexedDbStore,
+  type DatasetMeta,
+  type IdbDatasetStore,
+} from './idb-store.ts';
 import { formatGogButtonUrl, isSafeGogUrl } from './steam-parser.ts';
 import type {
   DataSource,
@@ -15,8 +20,6 @@ export const REMOTE_POTENTIAL_DATA_URL =
   'https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/data/steam_to_gog_potential.json';
 export const BUNDLED_DATA_PATH = 'data/steam_to_gog.json';
 export const BUNDLED_POTENTIAL_DATA_PATH = 'data/steam_to_gog_potential.json';
-export const STORAGE_KEY = 'gof_dataset_cache';
-export const POTENTIAL_STORAGE_KEY = 'gof_potential_dataset_cache';
 export const SETTINGS_STORAGE_KEY = 'gof_settings';
 export const DEFAULT_TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -27,19 +30,10 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   theme: 'system',
 };
 
-export type DatasetKind = 'primary' | 'potential';
-
 const APP_ID_RE = /^[1-9]\d*$/;
 
-export interface StoredDatasetCache {
-  data: SteamToGogData;
-  cachedAt: string;
-  source: 'bundled' | 'remote';
-}
-
-export interface LoadedDataset {
-  data: SteamToGogData;
-  cachedAt: string;
+export interface EnsuredDatabase {
+  meta: DatasetMeta;
   source: DataSource;
   stale: boolean;
 }
@@ -48,35 +42,65 @@ export interface DataStoreDeps {
   storageGet: (keys: string[]) => Promise<Record<string, unknown>>;
   storageSet: (items: Record<string, unknown>) => Promise<void>;
   getExtensionUrl: (path: string) => string;
+  getExtensionVersion: () => string;
   fetchFn: typeof fetch;
   now: () => number;
+  idbStore: IdbDatasetStore;
 }
+
+const defaultIdbStore = createIndexedDbStore();
 
 const defaultDeps: DataStoreDeps = {
   storageGet,
   storageSet,
   getExtensionUrl,
+  getExtensionVersion,
   fetchFn: (input, init) => globalThis.fetch(input, init),
   now: () => Date.now(),
+  idbStore: defaultIdbStore,
 };
+
+let pendingWrite: Promise<DatasetMeta> | null = null;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isThemePreference(value: unknown): value is ThemePreference {
+  return value === 'system' || value === 'light' || value === 'dark';
+}
+
+function normalizeSettings(raw: unknown): ExtensionSettings {
+  if (!isPlainObject(raw)) {
+    return { ...DEFAULT_SETTINGS };
+  }
+  return {
+    includePotentialMatches:
+      typeof raw.includePotentialMatches === 'boolean'
+        ? raw.includePotentialMatches
+        : DEFAULT_SETTINGS.includePotentialMatches,
+    autoUpdateCatalog:
+      typeof raw.autoUpdateCatalog === 'boolean'
+        ? raw.autoUpdateCatalog
+        : DEFAULT_SETTINGS.autoUpdateCatalog,
+    enableReferralLinks:
+      typeof raw.enableReferralLinks === 'boolean'
+        ? raw.enableReferralLinks
+        : DEFAULT_SETTINGS.enableReferralLinks,
+    theme: isThemePreference(raw.theme) ? raw.theme : DEFAULT_SETTINGS.theme,
+  };
 }
 
 export function validateSteamToGogData(raw: unknown): SteamToGogData | null {
   if (!isPlainObject(raw)) {
     return null;
   }
-
   if (raw.version !== 1) {
     return null;
   }
-
   if (typeof raw.generated_at !== 'string' || Number.isNaN(Date.parse(raw.generated_at))) {
     return null;
   }
-
   if (!isPlainObject(raw.matches)) {
     return null;
   }
@@ -105,28 +129,10 @@ export function validateSteamToGogData(raw: unknown): SteamToGogData | null {
   };
 }
 
-function parseStoredCache(raw: unknown): StoredDatasetCache | null {
-  if (!isPlainObject(raw)) {
-    return null;
-  }
-  if (typeof raw.cachedAt !== 'string' || Number.isNaN(Date.parse(raw.cachedAt))) {
-    return null;
-  }
-  if (raw.source !== 'bundled' && raw.source !== 'remote') {
-    return null;
-  }
-  const data = validateSteamToGogData(raw.data);
-  if (!data) {
-    return null;
-  }
-  return {
-    data,
-    cachedAt: raw.cachedAt,
-    source: raw.source,
-  };
-}
-
-async function fetchValidatedDataset(url: string, fetchFn: typeof fetch): Promise<SteamToGogData | null> {
+async function fetchValidatedDataset(
+  url: string,
+  fetchFn: typeof fetch,
+): Promise<SteamToGogData | null> {
   try {
     const response = await fetchFn(url, { cache: 'no-store' });
     if (!response.ok) {
@@ -139,35 +145,17 @@ async function fetchValidatedDataset(url: string, fetchFn: typeof fetch): Promis
   }
 }
 
-function datasetLocations(kind: DatasetKind): {
-  storageKey: string;
-  remoteUrl: string;
-  bundledPath: string;
-} {
-  if (kind === 'potential') {
-    return {
-      storageKey: POTENTIAL_STORAGE_KEY,
-      remoteUrl: REMOTE_POTENTIAL_DATA_URL,
-      bundledPath: BUNDLED_POTENTIAL_DATA_PATH,
-    };
-  }
-  return {
-    storageKey: STORAGE_KEY,
-    remoteUrl: REMOTE_DATA_URL,
-    bundledPath: BUNDLED_DATA_PATH,
-  };
-}
-
-async function persistCache(
-  storageKey: string,
-  data: SteamToGogData,
-  source: 'bundled' | 'remote',
+async function loadBundledDatasets(
   deps: DataStoreDeps,
-): Promise<StoredDatasetCache> {
-  const cachedAt = new Date(deps.now()).toISOString();
-  const payload: StoredDatasetCache = { data, cachedAt, source };
-  await deps.storageSet({ [storageKey]: payload });
-  return payload;
+): Promise<{ primary: SteamToGogData; potential: SteamToGogData | null }> {
+  const [primary, potential] = await Promise.all([
+    fetchValidatedDataset(deps.getExtensionUrl(BUNDLED_DATA_PATH), deps.fetchFn),
+    fetchValidatedDataset(deps.getExtensionUrl(BUNDLED_POTENTIAL_DATA_PATH), deps.fetchFn),
+  ]);
+  if (!primary) {
+    throw new Error('Unable to load valid bundled primary Steam-to-GOG dataset.');
+  }
+  return { primary, potential };
 }
 
 function isCacheStale(cachedAt: string, nowMs: number, ttlMs: number): boolean {
@@ -178,29 +166,23 @@ function isCacheStale(cachedAt: string, nowMs: number, ttlMs: number): boolean {
   return nowMs - cachedMs >= ttlMs;
 }
 
-function isThemePreference(value: unknown): value is ThemePreference {
-  return value === 'system' || value === 'light' || value === 'dark';
-}
-
-function normalizeSettings(raw: unknown): ExtensionSettings {
-  if (!isPlainObject(raw)) {
-    return { ...DEFAULT_SETTINGS };
+async function serializeWrite(task: () => Promise<DatasetMeta>): Promise<DatasetMeta> {
+  while (pendingWrite !== null) {
+    try {
+      await pendingWrite;
+    } catch {
+      // Previous write failed; proceed with our write attempt.
+    }
   }
-  return {
-    includePotentialMatches:
-      typeof raw.includePotentialMatches === 'boolean'
-        ? raw.includePotentialMatches
-        : DEFAULT_SETTINGS.includePotentialMatches,
-    autoUpdateCatalog:
-      typeof raw.autoUpdateCatalog === 'boolean'
-        ? raw.autoUpdateCatalog
-        : DEFAULT_SETTINGS.autoUpdateCatalog,
-    enableReferralLinks:
-      typeof raw.enableReferralLinks === 'boolean'
-        ? raw.enableReferralLinks
-        : DEFAULT_SETTINGS.enableReferralLinks,
-    theme: isThemePreference(raw.theme) ? raw.theme : DEFAULT_SETTINGS.theme,
-  };
+  const run = task();
+  pendingWrite = run;
+  try {
+    return await run;
+  } finally {
+    if (pendingWrite === run) {
+      pendingWrite = null;
+    }
+  }
 }
 
 export async function getSettings(deps: DataStoreDeps = defaultDeps): Promise<ExtensionSettings> {
@@ -218,68 +200,72 @@ export async function setSettings(
   return normalized;
 }
 
-export async function loadDatasetByKind(
-  kind: DatasetKind,
-  options: { forceRefresh?: boolean; allowAutoRefresh?: boolean; ttlMs?: number } = {},
+export async function reseedFromBundle(deps: DataStoreDeps = defaultDeps): Promise<DatasetMeta> {
+  return serializeWrite(async () => {
+    const { primary, potential } = await loadBundledDatasets(deps);
+    return deps.idbStore.replaceDatabase(primary, potential, {
+      extensionVersion: deps.getExtensionVersion(),
+      cachedAt: new Date(deps.now()).toISOString(),
+      source: 'bundled',
+    });
+  });
+}
+
+export async function ensureDatabase(
+  options: { allowAutoRefresh?: boolean; ttlMs?: number } = {},
   deps: DataStoreDeps = defaultDeps,
-): Promise<LoadedDataset> {
+): Promise<EnsuredDatabase> {
   const ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
   const allowAutoRefresh = options.allowAutoRefresh ?? false;
-  const { storageKey, remoteUrl, bundledPath } = datasetLocations(kind);
-  const storedRaw = await deps.storageGet([storageKey]);
-  const cached = parseStoredCache(storedRaw[storageKey]);
-  const stale = cached ? isCacheStale(cached.cachedAt, deps.now(), ttlMs) : true;
+  const currentVersion = deps.getExtensionVersion();
+  const meta = await deps.idbStore.getMeta();
 
-  if (cached && !options.forceRefresh && (!stale || !allowAutoRefresh)) {
+  if (!meta || meta.extensionVersion !== currentVersion) {
+    const seededMeta = await reseedFromBundle(deps);
     return {
-      data: cached.data,
-      cachedAt: cached.cachedAt,
-      source: 'cache',
-      stale: false,
-    };
-  }
-
-  if (options.forceRefresh || (allowAutoRefresh && cached && stale)) {
-    const remote = await fetchValidatedDataset(remoteUrl, deps.fetchFn);
-    if (remote) {
-      const saved = await persistCache(storageKey, remote, 'remote', deps);
-      return {
-        data: saved.data,
-        cachedAt: saved.cachedAt,
-        source: 'remote',
-        stale: false,
-      };
-    }
-    if (cached) {
-      return {
-        data: cached.data,
-        cachedAt: cached.cachedAt,
-        source: 'cache',
-        stale,
-      };
-    }
-  }
-
-  const bundledUrl = deps.getExtensionUrl(bundledPath);
-  const bundled = await fetchValidatedDataset(bundledUrl, deps.fetchFn);
-  if (bundled) {
-    const saved = await persistCache(storageKey, bundled, 'bundled', deps);
-    return {
-      data: saved.data,
-      cachedAt: saved.cachedAt,
+      meta: seededMeta,
       source: 'bundled',
       stale: false,
     };
   }
 
-  throw new Error(`Unable to load valid ${kind} Steam-to-GOG dataset from cache, remote, or bundle.`);
-}
+  const stale = isCacheStale(meta.cachedAt, deps.now(), ttlMs);
+  if (!allowAutoRefresh || !stale) {
+    return {
+      meta,
+      source: meta.source === 'bundled' ? 'bundled' : 'cache',
+      stale: false,
+    };
+  }
 
-export async function loadDataset(
-  options: { forceRefresh?: boolean; allowAutoRefresh?: boolean; ttlMs?: number } = {},
-  deps: DataStoreDeps = defaultDeps,
-): Promise<LoadedDataset> {
-  return loadDatasetByKind('primary', options, deps);
+  const [remotePrimary, remotePotential] = await Promise.all([
+    fetchValidatedDataset(REMOTE_DATA_URL, deps.fetchFn),
+    fetchValidatedDataset(REMOTE_POTENTIAL_DATA_URL, deps.fetchFn),
+  ]);
+
+  if (remotePrimary) {
+    const fallbackPotential =
+      remotePotential ??
+      (await fetchValidatedDataset(deps.getExtensionUrl(BUNDLED_POTENTIAL_DATA_PATH), deps.fetchFn));
+    const nextMeta = await serializeWrite(() =>
+      deps.idbStore.replaceDatabase(remotePrimary, fallbackPotential, {
+        extensionVersion: currentVersion,
+        cachedAt: new Date(deps.now()).toISOString(),
+        source: 'remote',
+      }),
+    );
+    return {
+      meta: nextMeta,
+      source: 'remote',
+      stale: false,
+    };
+  }
+
+  return {
+    meta,
+    source: 'cache',
+    stale: true,
+  };
 }
 
 export async function lookupApp(
@@ -289,10 +275,11 @@ export async function lookupApp(
   if (!APP_ID_RE.test(appId)) {
     return null;
   }
+
   const settings = await getSettings(deps);
-  const loadOptions = { allowAutoRefresh: settings.autoUpdateCatalog };
-  const { data } = await loadDataset(loadOptions, deps);
-  const primaryMatch = data.matches[appId] ?? null;
+  await ensureDatabase({ allowAutoRefresh: settings.autoUpdateCatalog }, deps);
+
+  const primaryMatch = await deps.idbStore.getMatch('primary', appId);
   if (primaryMatch) {
     const formattedUrl = formatGogButtonUrl(primaryMatch.url, settings.enableReferralLinks);
     if (formattedUrl) {
@@ -304,85 +291,94 @@ export async function lookupApp(
     return null;
   }
 
-  try {
-    const potential = await loadDatasetByKind('potential', loadOptions, deps);
-    const potentialMatch = potential.data.matches[appId] ?? null;
-    if (potentialMatch) {
-      const formattedUrl = formatGogButtonUrl(potentialMatch.url, settings.enableReferralLinks);
-      if (formattedUrl) {
-        return { ...potentialMatch, url: formattedUrl, tier: 'potential' };
-      }
+  const potentialMatch = await deps.idbStore.getMatch('potential', appId);
+  if (potentialMatch) {
+    const formattedUrl = formatGogButtonUrl(potentialMatch.url, settings.enableReferralLinks);
+    if (formattedUrl) {
+      return { ...potentialMatch, url: formattedUrl, tier: 'potential' };
     }
-  } catch {
-    return null;
   }
+
   return null;
 }
 
 function toExtensionStatus(
-  loaded: LoadedDataset,
+  ensured: EnsuredDatabase,
   settings: ExtensionSettings,
-  potentialIndexedCount: number,
 ): ExtensionStatus {
   return {
-    indexedCount: Object.keys(loaded.data.matches).length,
-    potentialIndexedCount,
+    indexedCount: ensured.meta.primaryCount,
+    potentialIndexedCount: settings.includePotentialMatches ? ensured.meta.potentialCount : 0,
     includePotentialMatches: settings.includePotentialMatches,
     autoUpdateCatalog: settings.autoUpdateCatalog,
     enableReferralLinks: settings.enableReferralLinks,
     theme: settings.theme,
-    generatedAt: loaded.data.generated_at,
-    lastSyncAt: loaded.cachedAt,
-    source: loaded.source,
-    stale: loaded.stale,
+    generatedAt: ensured.meta.generatedAt,
+    lastSyncAt: ensured.meta.cachedAt,
+    source: ensured.source,
+    stale: ensured.stale,
   };
-}
-
-async function getPotentialCount(
-  includePotentialMatches: boolean,
-  options: { forceRefresh?: boolean; allowAutoRefresh?: boolean },
-  deps: DataStoreDeps,
-): Promise<number> {
-  if (!includePotentialMatches) {
-    return 0;
-  }
-  try {
-    const loaded = await loadDatasetByKind('potential', options, deps);
-    return Object.keys(loaded.data.matches).length;
-  } catch {
-    return 0;
-  }
 }
 
 export async function getStatus(deps: DataStoreDeps = defaultDeps): Promise<ExtensionStatus> {
   const settings = await getSettings(deps);
-  const loadOptions = { allowAutoRefresh: settings.autoUpdateCatalog };
-  const [loaded, potentialCount] = await Promise.all([
-    loadDataset(loadOptions, deps),
-    getPotentialCount(settings.includePotentialMatches, loadOptions, deps),
-  ]);
-  return toExtensionStatus(loaded, settings, potentialCount);
+  const ensured = await ensureDatabase({ allowAutoRefresh: settings.autoUpdateCatalog }, deps);
+  return toExtensionStatus(ensured, settings);
 }
 
 export async function refreshDataset(
   deps: DataStoreDeps = defaultDeps,
 ): Promise<{ status: ExtensionStatus; refreshed: boolean; warning?: string }> {
-  const [loaded, settings] = await Promise.all([
-    loadDataset({ forceRefresh: true }, deps),
-    getSettings(deps),
-  ]);
-  const potentialCount = await getPotentialCount(
-    settings.includePotentialMatches,
-    { forceRefresh: true },
-    deps,
-  );
-  const status = toExtensionStatus(loaded, settings, potentialCount);
-  if (loaded.source === 'remote') {
+  const settings = await getSettings(deps);
+  const currentVersion = deps.getExtensionVersion();
+
+  let refreshed = false;
+  const meta = await serializeWrite(async () => {
+    // Always delete the existing IndexedDB before repopulating.
+    await deps.idbStore.deleteDatabase();
+
+    const [remotePrimary, remotePotential] = await Promise.all([
+      fetchValidatedDataset(REMOTE_DATA_URL, deps.fetchFn),
+      fetchValidatedDataset(REMOTE_POTENTIAL_DATA_URL, deps.fetchFn),
+    ]);
+
+    if (remotePrimary) {
+      refreshed = true;
+      const potential =
+        remotePotential ??
+        (await fetchValidatedDataset(
+          deps.getExtensionUrl(BUNDLED_POTENTIAL_DATA_PATH),
+          deps.fetchFn,
+        ));
+      return deps.idbStore.replaceDatabase(remotePrimary, potential, {
+        extensionVersion: currentVersion,
+        cachedAt: new Date(deps.now()).toISOString(),
+        source: 'remote',
+      });
+    }
+
+    // Remote failed: repopulate cleanly from bundled local files so IndexedDB never breaks.
+    const { primary, potential } = await loadBundledDatasets(deps);
+    return deps.idbStore.replaceDatabase(primary, potential, {
+      extensionVersion: currentVersion,
+      cachedAt: new Date(deps.now()).toISOString(),
+      source: 'bundled',
+    });
+  });
+
+  const ensured: EnsuredDatabase = {
+    meta,
+    source: refreshed ? 'remote' : 'bundled',
+    stale: false,
+  };
+  const status = toExtensionStatus(ensured, settings);
+
+  if (refreshed) {
     return { status, refreshed: true };
   }
   return {
     status,
     refreshed: false,
-    warning: 'Remote refresh failed or returned invalid data; kept fallback dataset.',
+    warning: 'Remote refresh failed or returned invalid data; reloaded bundled local dataset.',
   };
 }

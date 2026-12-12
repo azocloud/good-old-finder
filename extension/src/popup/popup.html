@@ -10,7 +10,6 @@
 <body>
   <header class="gof-popup-header">
     <h1>Good Old Finder</h1>
-    <p class="gof-subtitle">Steam to GOG store link index</p>
   </header>
 
   <main class="gof-popup-main">
@@ -47,11 +46,45 @@
     <section id="panel-status" role="tabpanel" aria-labelledby="tab-status" class="gof-tabpanel">
       <dl class="gof-stats">
         <div class="gof-stat-row">
-          <dt>Indexed games</dt>
+          <dt class="gof-stat-label">
+            <span>Indexed games</span>
+            <span class="gof-hint-wrap" id="auto-update-warning" hidden>
+              <button
+                type="button"
+                class="gof-hint-trigger gof-hint-trigger--warning"
+                aria-label="Automatic catalog updates are disabled"
+                aria-describedby="tip-auto-update"
+              >
+                <svg class="gof-hint-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                  <path fill="currentColor" d="M8 1.5a1.25 1.25 0 0 1 1.09.64l5.6 9.95A1.25 1.25 0 0 1 13.6 14H2.4a1.25 1.25 0 0 1-1.09-1.91l5.6-9.95A1.25 1.25 0 0 1 8 1.5Zm0 3.75a.75.75 0 0 0-.75.75v3.25a.75.75 0 0 0 1.5 0V6A.75.75 0 0 0 8 5.25Zm0 6.75a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8Z"/>
+                </svg>
+              </button>
+              <span id="tip-auto-update" role="tooltip" class="gof-tooltip">
+                Automatic catalog updates are disabled. Enable them in Settings or click Refresh Data to fetch newer GOG matches.
+              </span>
+            </span>
+          </dt>
           <dd id="indexed-count">—</dd>
         </div>
-        <div class="gof-stat-row" id="potential-count-row" hidden>
-          <dt>Potential matches</dt>
+        <div class="gof-stat-row" id="potential-count-row">
+          <dt class="gof-stat-label">
+            <span>Potential matches</span>
+            <span class="gof-hint-wrap" id="potential-disabled-info" hidden>
+              <button
+                type="button"
+                class="gof-hint-trigger gof-hint-trigger--info"
+                aria-label="Potential matches are disabled"
+                aria-describedby="tip-potential-info"
+              >
+                <svg class="gof-hint-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                  <path fill="currentColor" d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm0 3.1a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm-1 3.15a.75.75 0 0 1 .75-.75h.5a.75.75 0 0 1 .75.75v3.25h.25a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1 0-1.5H7.5V8.5H7a.75.75 0 0 1 0-1.5Z"/>
+                </svg>
+              </button>
+              <span id="tip-potential-info" role="tooltip" class="gof-tooltip">
+                Potential matches are disabled. Enable them in Settings to also show lower-confidence AI-verified GOG matches.
+              </span>
+            </span>
+          </dt>
           <dd id="potential-count">—</dd>
         </div>
         <div class="gof-stat-row">
@@ -72,24 +105,17 @@
     </section>
 
     <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" class="gof-tabpanel gof-settings-panel" hidden>
-      <fieldset class="gof-preference gof-theme-fieldset">
-        <legend class="gof-fieldset-legend">Theme</legend>
-        <div class="gof-theme-options">
-          <label class="gof-theme-option" for="theme-system">
-            <input type="radio" id="theme-system" name="gof-theme" value="system" checked>
-            <span>System</span>
-          </label>
-          <label class="gof-theme-option" for="theme-light">
-            <input type="radio" id="theme-light" name="gof-theme" value="light">
-            <span>Light</span>
-          </label>
-          <label class="gof-theme-option" for="theme-dark">
-            <input type="radio" id="theme-dark" name="gof-theme" value="dark">
-            <span>Dark</span>
-          </label>
+      <div class="gof-preference">
+        <div class="gof-select-row">
+          <label class="gof-select-label" for="theme-select">Theme</label>
+          <select id="theme-select" name="gof-theme" class="gof-select">
+            <option value="system" selected>System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
         </div>
         <p id="theme-system-hint" class="gof-setting-hint">Follows your OS color scheme.</p>
-      </fieldset>
+      </div>
 
       <div class="gof-preference">
         <label class="gof-toggle-label" for="auto-update-toggle">
@@ -142,7 +168,7 @@
   </main>
 
   <footer class="gof-popup-footer">
-    <p>Independent project — not affiliated with Valve (Steam) or GOG.</p>
+    <p>Independent project, not affiliated with Valve (Steam) or GOG.</p>
   </footer>
 </body>
 </html>

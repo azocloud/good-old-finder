@@ -62,9 +62,9 @@ export function applyThemePreference(theme: ThemePreference, doc: Document = doc
     doc.documentElement.dataset.theme = theme;
   }
 
-  const radios = doc.querySelectorAll<HTMLInputElement>('input[name="gof-theme"]');
-  for (const radio of radios) {
-    radio.checked = radio.value === theme;
+  const selectEl = doc.getElementById('theme-select');
+  if (selectEl instanceof HTMLSelectElement) {
+    selectEl.value = theme;
   }
 
   const hintEl = doc.getElementById('theme-system-hint');
@@ -77,6 +77,50 @@ export function applyThemePreference(theme: ThemePreference, doc: Document = doc
       hintEl.textContent = 'Pinned to Light theme regardless of OS setting.';
     }
   }
+}
+
+export function initTooltips(doc: Document = document): void {
+  const wraps = Array.from(doc.querySelectorAll<HTMLElement>('.gof-hint-wrap'));
+  if (wraps.length === 0) {
+    return;
+  }
+
+  for (const wrap of wraps) {
+    const trigger = wrap.querySelector<HTMLButtonElement>('.gof-hint-trigger');
+    if (trigger) {
+      trigger.addEventListener('click', () => {
+        wrap.classList.remove('is-dismissed');
+        const nextOpen = !wrap.classList.contains('is-open');
+        for (const other of wraps) {
+          other.classList.remove('is-open');
+        }
+        wrap.classList.toggle('is-open', nextOpen);
+      });
+    }
+
+    wrap.addEventListener('mouseleave', () => {
+      wrap.classList.remove('is-dismissed');
+    });
+
+    wrap.addEventListener('focusout', (event: FocusEvent) => {
+      const nextTarget = event.relatedTarget as Node | null;
+      if (!nextTarget || !wrap.contains(nextTarget)) {
+        wrap.classList.remove('is-dismissed', 'is-open');
+      }
+    });
+  }
+
+  doc.addEventListener('keydown', (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') {
+      return;
+    }
+    for (const wrap of wraps) {
+      wrap.classList.remove('is-open');
+      if (wrap.matches(':hover') || wrap.contains(doc.activeElement)) {
+        wrap.classList.add('is-dismissed');
+      }
+    }
+  });
 }
 
 export function initPopupTabs(
@@ -184,7 +228,7 @@ function formatSource(status: ExtensionStatus): string {
     case 'remote':
       return 'Remote (jsDelivr)';
     case 'cache':
-      return status.stale ? 'Local cache (stale)' : 'Local cache';
+      return status.stale ? 'IndexedDB (stale)' : 'IndexedDB cache';
     case 'bundled':
       return 'Bundled snapshot';
     case 'uninitialized':
@@ -192,22 +236,34 @@ function formatSource(status: ExtensionStatus): string {
   }
 }
 
-function renderStatus(status: ExtensionStatus): void {
-  const countEl = document.getElementById('indexed-count');
-  const potentialRow = document.getElementById('potential-count-row');
-  const potentialCountEl = document.getElementById('potential-count');
-  const syncEl = document.getElementById('last-sync');
-  const sourceEl = document.getElementById('data-source');
-  const potentialToggle = document.getElementById('include-potential-toggle');
-  const autoUpdateToggle = document.getElementById('auto-update-toggle');
-  const referralToggle = document.getElementById('referral-links-toggle');
+export function renderStatus(status: ExtensionStatus, doc: Document = document): void {
+  const countEl = doc.getElementById('indexed-count');
+  const autoUpdateWarning = doc.getElementById('auto-update-warning');
+  const potentialCountEl = doc.getElementById('potential-count');
+  const potentialDisabledInfo = doc.getElementById('potential-disabled-info');
+  const syncEl = doc.getElementById('last-sync');
+  const sourceEl = doc.getElementById('data-source');
+  const potentialToggle = doc.getElementById('include-potential-toggle');
+  const autoUpdateToggle = doc.getElementById('auto-update-toggle');
+  const referralToggle = doc.getElementById('referral-links-toggle');
 
   if (countEl) {
     countEl.textContent = status.indexedCount.toLocaleString();
   }
-  if (potentialRow && potentialCountEl) {
-    potentialRow.hidden = !status.includePotentialMatches;
-    potentialCountEl.textContent = status.potentialIndexedCount.toLocaleString();
+  if (autoUpdateWarning) {
+    autoUpdateWarning.hidden = status.autoUpdateCatalog;
+  }
+  if (potentialCountEl) {
+    if (status.includePotentialMatches) {
+      potentialCountEl.textContent = status.potentialIndexedCount.toLocaleString();
+      potentialCountEl.classList.remove('gof-stat-muted');
+    } else {
+      potentialCountEl.textContent = 'Disabled';
+      potentialCountEl.classList.add('gof-stat-muted');
+    }
+  }
+  if (potentialDisabledInfo) {
+    potentialDisabledInfo.hidden = status.includePotentialMatches;
   }
   if (potentialToggle instanceof HTMLInputElement) {
     potentialToggle.checked = status.includePotentialMatches;
@@ -227,7 +283,7 @@ function renderStatus(status: ExtensionStatus): void {
 
   currentTheme = status.theme;
   writeCachedTheme(status.theme);
-  applyThemePreference(status.theme);
+  applyThemePreference(status.theme, doc);
 }
 
 function setMessage(elementId: string, text: string, isError = false): void {
@@ -257,7 +313,7 @@ async function loadInitialStatus(): Promise<void> {
 async function handleRefresh(button: HTMLButtonElement): Promise<void> {
   button.disabled = true;
   button.textContent = 'Refreshing...';
-  setMessage('status-message', 'Checking for updated GOG matches...');
+  setMessage('status-message', 'Rebuilding local index from remote dataset...');
 
   try {
     const response = await sendRuntimeMessage<StatusResponse>({ type: 'REFRESH_DATA' });
@@ -266,7 +322,7 @@ async function handleRefresh(button: HTMLButtonElement): Promise<void> {
       if (response.refreshed) {
         setMessage('status-message', 'Index updated from remote dataset.');
       } else {
-        setMessage('status-message', response.warning ?? 'Using fallback dataset.', true);
+        setMessage('status-message', response.warning ?? 'Reloaded bundled local dataset.', true);
       }
     } else {
       setMessage('status-message', response.error, true);
@@ -283,7 +339,7 @@ async function handleRefresh(button: HTMLButtonElement): Promise<void> {
 async function updatePreference(
   patch: Partial<ExtensionSettings>,
   successText: string,
-  control?: HTMLInputElement,
+  control?: HTMLInputElement | HTMLSelectElement,
   revert?: () => void,
 ): Promise<void> {
   if (control) {
@@ -319,6 +375,7 @@ if (typeof document !== 'undefined') {
 
 document.addEventListener('DOMContentLoaded', () => {
   applyThemePreference(currentTheme);
+  initTooltips(document);
 
   const darkMedia =
     typeof window.matchMedia === 'function'
@@ -365,6 +422,30 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const themeSelect = document.getElementById('theme-select');
+  if (themeSelect instanceof HTMLSelectElement) {
+    themeSelect.addEventListener('change', () => {
+      if (!isThemePreference(themeSelect.value)) {
+        return;
+      }
+      const prevTheme = currentTheme;
+      const nextTheme = themeSelect.value;
+      currentTheme = nextTheme;
+      writeCachedTheme(nextTheme);
+      applyThemePreference(nextTheme);
+      void updatePreference(
+        { theme: nextTheme },
+        `Theme set to ${nextTheme}.`,
+        themeSelect,
+        () => {
+          currentTheme = prevTheme;
+          writeCachedTheme(prevTheme);
+          applyThemePreference(prevTheme);
+        },
+      );
+    });
+  }
+
   const autoUpdateToggle = document.getElementById('auto-update-toggle');
   if (autoUpdateToggle instanceof HTMLInputElement) {
     autoUpdateToggle.addEventListener('change', () => {
@@ -405,30 +486,6 @@ document.addEventListener('DOMContentLoaded', () => {
         referralToggle,
         () => {
           referralToggle.checked = !enabled;
-        },
-      );
-    });
-  }
-
-  const themeRadios = document.querySelectorAll<HTMLInputElement>('input[name="gof-theme"]');
-  for (const radio of themeRadios) {
-    radio.addEventListener('change', () => {
-      if (!radio.checked || !isThemePreference(radio.value)) {
-        return;
-      }
-      const prevTheme = currentTheme;
-      const nextTheme = radio.value;
-      currentTheme = nextTheme;
-      writeCachedTheme(nextTheme);
-      applyThemePreference(nextTheme);
-      void updatePreference(
-        { theme: nextTheme },
-        `Theme set to ${nextTheme}.`,
-        radio,
-        () => {
-          currentTheme = prevTheme;
-          writeCachedTheme(prevTheme);
-          applyThemePreference(prevTheme);
         },
       );
     });
