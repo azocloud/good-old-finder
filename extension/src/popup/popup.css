@@ -167,8 +167,14 @@
   box-sizing: border-box;
 }
 
+html,
 body {
-  inline-size: 340px;
+  inline-size: 360px;
+  max-inline-size: 360px;
+  overflow-x: hidden;
+}
+
+body {
   margin: 0;
   padding: 16px;
   background-color: var(--gof-bg);
@@ -538,9 +544,10 @@ body {
 .gof-tooltip {
   position: absolute;
   inset-block-start: calc(100% + 6px);
-  inset-inline-start: -16px;
+  inset-inline-start: -8px;
   z-index: 20;
-  inline-size: 224px;
+  inline-size: 210px;
+  max-inline-size: 210px;
   padding: 8px 10px;
   border: 1px solid var(--gof-border);
   border-radius: 6px;
@@ -683,6 +690,7 @@ body {
 .gof-toggle-input {
   inline-size: 16px;
   block-size: 16px;
+  margin: 0;
   flex-shrink: 0;
   accent-color: var(--gof-accent-indicator);
   cursor: pointer;

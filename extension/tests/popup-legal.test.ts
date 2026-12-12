@@ -169,7 +169,7 @@ describe('popup accessible tabs and legal notices view', () => {
     expect(document.body.textContent ?? '').not.toContain('Steam to GOG store link index');
 
     const footerText = (document.querySelector('.gof-popup-footer')?.textContent ?? '').trim();
-    expect(footerText).toBe('not affiliated with Valve (Steam) or GOG.');
+    expect(footerText).toBe('Not affiliated with Valve (Steam) or GOG.');
 
     const themeSelect = document.getElementById('theme-select') as HTMLSelectElement;
     expect(themeSelect).not.toBeNull();
