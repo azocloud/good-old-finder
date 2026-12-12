@@ -1,7 +1,31 @@
 {
   "version": 1,
-  "generated_at": "2026-12-12T09:51:10Z",
+  "generated_at": "2026-12-12T12:44:37Z",
   "matches": {
+    "281990": {
+      "gog_id": "1468493317",
+      "url": "https://www.gog.com/en/game/stellaris_upgrade_bundle"
+    },
+    "333980": {
+      "gog_id": "1118925565",
+      "url": "https://www.gog.com/en/game/akibas_trip_undead_undressed_complete_outfit_set"
+    },
+    "356190": {
+      "gog_id": "1275526091",
+      "url": "https://www.gog.com/en/game/middleearth_the_shadow_bundle"
+    },
+    "724470": {
+      "gog_id": "2022547845",
+      "url": "https://www.gog.com/en/game/lazy_galaxy_bundle"
+    },
+    "832360": {
+      "gog_id": "1684889868",
+      "url": "https://www.gog.com/en/game/hotel_magnate"
+    },
+    "1639390": {
+      "gog_id": "1425481106",
+      "url": "https://www.gog.com/en/game/thermonuclear"
+    },
     "2377970": {
       "gog_id": "1374142013",
       "url": "https://www.gog.com/en/game/cats_hidden_around_the_world"
