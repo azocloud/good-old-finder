@@ -113,21 +113,29 @@ jobs:
       - name: Archive clean source code for Mozilla AMO review
         run: |
           git archive --format=zip --output /tmp/good-old-finder-source.zip HEAD -- \
-            LICENSE \
-            NOTICE \
-            README.md \
-            docs/PUBLISHING.md \
-            licenses \
             extension \
             data/steam_to_gog.json \
             data/steam_to_gog_potential.json \
+            LICENSE \
+            NOTICE \
+            licenses \
             pipeline/pyproject.toml \
             pipeline/uv.lock
+          unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'extension/README.md'
+          unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'extension/src/background.ts'
+          unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'extension/src/content.ts'
+          unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'extension/package.json'
+          unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'data/steam_to_gog.json'
+          unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'data/steam_to_gog_potential.json'
+          if unzip -Z1 /tmp/good-old-finder-source.zip | grep -Eq '^(Makefile|README\.md|CHROMEWEBSTORE\.md|AGENTS\.md|\.github/|docs/|pipeline/src/|pipeline/tests/)|(node_modules/|extension/dist/)'; then
+            echo "Error: Unexpected non-extension file found in AMO source archive."
+            exit 1
+          fi
 
       - name: Sign Firefox extension via Mozilla AMO (unlisted)
         env:
-          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
-          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
           mkdir -p /tmp/signed-firefox
           extension/node_modules/.bin/web-ext sign \
@@ -135,8 +143,8 @@ jobs:
             --source-dir extension/dist/firefox \
             --artifacts-dir /tmp/signed-firefox \
             --upload-source-code /tmp/good-old-finder-source.zip \
-            --api-key "$AMO_JWT_ISSUER" \
-            --api-secret "$AMO_JWT_SECRET"
+            --amo-metadata extension/manifests/amo-metadata.json \
+            --approval-timeout=900000
           shopt -s nullglob
           xpis=(/tmp/signed-firefox/*.xpi)
           if [ "${#xpis[@]}" -ne 1 ]; then
@@ -145,6 +153,14 @@ jobs:
             exit 1
           fi
           cp "${xpis[0]}" /tmp/release-artifacts/good-old-finder-firefox.xpi
+
+      - name: Preserve signed release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-release-${{ needs.version-gate.outputs.version }}
+          path: /tmp/release-artifacts/
+          retention-days: 7
+          if-no-files-found: error
 
       - name: Extract Firefox metadata and artifact SHA-256
         id: firefox_meta
@@ -190,6 +206,7 @@ jobs:
             gh release create "$RELEASE_TAG" \
               /tmp/release-artifacts/good-old-finder-firefox.xpi \
               /tmp/release-artifacts/good-old-finder-chrome.zip \
+              --verify-tag \
               --title "Good Old Finder v${RELEASE_VERSION}" \
               --notes "$NOTES" \
               --generate-notes

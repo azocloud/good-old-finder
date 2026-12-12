@@ -217,4 +217,14 @@ describe('built extension manifests and assets', () => {
       }
     });
   }
+
+  it('provides valid AMO reviewer approval_notes metadata', () => {
+    const amoMetadataPath = resolve(extensionRoot, 'manifests', 'amo-metadata.json');
+    expect(existsSync(amoMetadataPath)).toBe(true);
+    const amoMetadata = JSON.parse(readFileSync(amoMetadataPath, 'utf8')) as {
+      version?: { approval_notes?: unknown };
+    };
+    expect(typeof amoMetadata.version?.approval_notes).toBe('string');
+    expect((amoMetadata.version?.approval_notes as string).trim().length).toBeGreaterThan(0);
+  });
 });

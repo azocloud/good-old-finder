@@ -1,0 +1,5 @@
+{
+  "version": {
+    "approval_notes": "Build instructions for reproducing the submitted Firefox extension from the attached source archive:\n\nEnvironment: Linux (Ubuntu) with Node.js 22 and npm.\n\nSteps from the extracted source archive root:\n1. cd extension\n2. npm ci\n3. npm run build:firefox\n\nOutput directory: extension/dist/firefox/ (TypeScript sources under extension/src/ are bundled into IIFE scripts via esbuild with minify: false; licenses metadata is generated offline from committed files into data/licenses.json). Full details are also in extension/README.md inside the archive."
+  }
+}
