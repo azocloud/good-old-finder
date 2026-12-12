@@ -117,20 +117,27 @@ jobs:
 
       - name: Archive clean source code for Mozilla AMO review
         run: |
-          git archive --format=zip --output /tmp/good-old-finder-source.zip HEAD -- \
+          rm -rf /tmp/gof-amo-source /tmp/good-old-finder-source.zip
+          mkdir -p /tmp/gof-amo-source
+          git archive HEAD -- \
             extension \
             data/steam_to_gog.json \
             data/steam_to_gog_potential.json \
             LICENSE \
             NOTICE \
-            licenses
-          unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'extension/README.md'
+            licenses | tar -x -C /tmp/gof-amo-source
+          mv /tmp/gof-amo-source/extension/README.md /tmp/gof-amo-source/README.md
+          (cd /tmp/gof-amo-source && zip -r -q -9 /tmp/good-old-finder-source.zip .)
+          rm -rf /tmp/gof-amo-source
+          unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'README.md'
+          unzip -p /tmp/good-old-finder-source.zip README.md | grep -q 'Reproducible Firefox Build Instructions'
           unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'extension/src/background.ts'
           unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'extension/src/content.ts'
           unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'extension/package.json'
+          unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'extension/package-lock.json'
           unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'data/steam_to_gog.json'
           unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'data/steam_to_gog_potential.json'
-          if unzip -Z1 /tmp/good-old-finder-source.zip | grep -Eq '^(Makefile|README\.md|CHROMEWEBSTORE\.md|AGENTS\.md|\.github/|docs/|pipeline/)|(node_modules/|extension/dist/)'; then
+          if unzip -Z1 /tmp/good-old-finder-source.zip | grep -Eq '^(Makefile|CHROMEWEBSTORE\.md|AGENTS\.md|\.github/|docs/|pipeline/|extension/README\.md)|(node_modules/|extension/dist/)'; then
             echo "Error: Unexpected non-extension file found in AMO source archive."
             exit 1
           fi

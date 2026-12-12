@@ -8,7 +8,7 @@ Cross-browser **Manifest V3** extension (Chrome & Firefox) built from TypeScript
 
 ### Build Environment
 
-- **Operating System:** Ubuntu 24.04 LTS (Linux, x86_64). Matches Mozilla's default reviewer environment (`Ubuntu 24.04.4 LTS`, `Node 24.14.0`, `npm 11.9.0`); the build output is platform-independent and reproduces byte-for-byte identically on both **ARM64** and **x86_64**.
+- **Operating System:** Ubuntu 24.04 LTS (Linux, x86_64). Matches Mozilla's default reviewer environment (`Ubuntu 24.04.4 LTS`, `Node 24.14.0`, `npm 11.9.0`); `extension/package-lock.json` includes multi-architecture optional dependencies (including `@esbuild/linux-arm64`), and the build output is platform-independent and reproduces byte-for-byte identically on both **ARM64** and **x86_64**.
 - **Required Runtime Versions:**
   - **Node.js `24.14.0`** — [https://nodejs.org/en/download](https://nodejs.org/en/download)
   - **npm `11.9.0`** (bundled with Node.js `24.14.0`) — [https://docs.npmjs.com/downloading-and-installing-node-js-and-npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm)
@@ -33,9 +33,10 @@ npm run build:firefox
 
 ### Source Archive Contents & How the Build Works
 
-The source archive contains everything required to reproduce the build cleanly offline after `npm ci`:
+The source archive contains everything required to reproduce the build cleanly offline after `npm ci` (with `extension/node_modules/` and `extension/dist/` excluded):
 
-- `extension/` — all TypeScript/HTML/CSS sources (`src/`), manifests (`manifests/`), custom PNG icons (`assets/icons/`), build scripts (`scripts/build.mjs`, `scripts/generate-licenses.mjs`), `package.json`, `package-lock.json`, and this `README.md`.
+- `README.md` (at the source archive root; stored at `extension/README.md` in Git) — these build instructions.
+- `extension/` — all TypeScript/HTML/CSS sources (`src/`), manifests (`manifests/`), custom PNG icons (`assets/icons/`), build scripts (`scripts/build.mjs`, `scripts/generate-licenses.mjs`), `package.json`, and `package-lock.json`.
 - `data/steam_to_gog.json` and `data/steam_to_gog_potential.json` — static Steam-to-GOG ID/URL lookup tables bundled into `dist/firefox/data/`.
 - `LICENSE`, `NOTICE`, and `licenses/` — project and data-source license texts bundled into `dist/firefox/data/licenses.json`.
 
@@ -43,7 +44,7 @@ The source archive contains everything required to reproduce the build cleanly o
 1. Compiles `src/background.ts`, `src/content.ts`, and `src/popup/popup.ts` with `esbuild` (`bundle: true`, `format: 'iife'`, `platform: 'browser'`, `target: ['firefox121']`, `minify: false`, `sourcemap: false`).
 2. Copies static assets (`src/content.css`, `src/popup/popup.html`, `src/popup/themes.css`, `src/popup/popup.css`, and the committed `16×16`, `48×48`, and `128×128` PNG icons from `assets/icons/`).
 3. Copies `../data/steam_to_gog.json` and `../data/steam_to_gog_potential.json` into `dist/firefox/data/`.
-4. Runs `scripts/generate-licenses.mjs` deterministically offline to produce `dist/firefox/data/licenses.json` from `LICENSE`, `NOTICE`, `licenses/*.txt`, `extension/package.json` (`node_modules/`), and the timestamp of `dist/firefox/data/steam_to_gog.json`.
+4. Runs `scripts/generate-licenses.mjs` deterministically offline to produce `dist/firefox/data/licenses.json` from `LICENSE`, `NOTICE`, `licenses/*.txt`, `extension/package.json` (`node_modules/`), and the static `generated_at` JSON field inside `dist/firefox/data/steam_to_gog.json` (never filesystem `mtime` or wall-clock time).
 5. Merges `manifests/base.json` and `manifests/firefox.json` into `dist/firefox/manifest.json`.
 
 ---
