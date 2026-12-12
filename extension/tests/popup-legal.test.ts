@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  applyThemePreference,
   initPopupTabs,
   loadLegalNotices,
   renderLicensesBundle,
@@ -27,6 +28,16 @@ function createFixtureBundle(): LicensesBundle {
     },
     disclaimers: [
       'Good Old Finder is an independent, unofficial open-source project and is not affiliated with Valve Corporation (Steam) or GOG sp. z o.o. (GOG.com).',
+    ],
+    third_party_services: [
+      {
+        name: 'jsDelivr CDN (Prospect One)',
+        purpose: 'Optional delivery of static game-index JSON files and Firefox update manifests.',
+        data_protection:
+          'Automatic catalog updates are off by default; when contacted, jsDelivr processes standard HTTP connection metadata only.',
+        url: 'https://www.jsdelivr.com/',
+        privacy_policy_url: 'https://www.jsdelivr.com/terms',
+      },
     ],
     data_sources: [
       {
@@ -87,75 +98,121 @@ describe('popup accessible tabs and legal notices view', () => {
     mountPopupBody();
   });
 
-  it('switches tabs via click and keyboard (ArrowRight, ArrowLeft, Home, End)', () => {
+  it('switches across all three tabs (Status -> Settings -> Legal) via click and keyboard', () => {
     const activated: string[] = [];
     initPopupTabs(document, (tabId) => {
       activated.push(tabId);
     });
 
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    expect(tabs.map((tab) => tab.id)).toEqual(['tab-status', 'tab-settings', 'tab-legal']);
+
     const statusTab = document.getElementById('tab-status') as HTMLButtonElement;
+    const settingsTab = document.getElementById('tab-settings') as HTMLButtonElement;
     const legalTab = document.getElementById('tab-legal') as HTMLButtonElement;
     const statusPanel = document.getElementById('panel-status') as HTMLElement;
+    const settingsPanel = document.getElementById('panel-settings') as HTMLElement;
     const legalPanel = document.getElementById('panel-legal') as HTMLElement;
 
     expect(statusTab.getAttribute('aria-selected')).toBe('true');
     expect(statusTab.getAttribute('tabindex')).toBe('0');
+    expect(settingsTab.getAttribute('aria-selected')).toBe('false');
+    expect(settingsTab.getAttribute('tabindex')).toBe('-1');
     expect(legalTab.getAttribute('aria-selected')).toBe('false');
     expect(legalTab.getAttribute('tabindex')).toBe('-1');
     expect(statusPanel.hidden).toBe(false);
+    expect(settingsPanel.hidden).toBe(true);
     expect(legalPanel.hidden).toBe(true);
 
     // Initial state has not activated any new tab yet
     expect(activated).toEqual([]);
 
-    // Click legal tab
-    legalTab.click();
-    expect(legalTab.getAttribute('aria-selected')).toBe('true');
-    expect(legalTab.getAttribute('tabindex')).toBe('0');
-    expect(statusTab.getAttribute('aria-selected')).toBe('false');
-    expect(statusTab.getAttribute('tabindex')).toBe('-1');
+    // Click Settings tab (second tab)
+    settingsTab.click();
+    expect(settingsTab.getAttribute('aria-selected')).toBe('true');
+    expect(settingsTab.getAttribute('tabindex')).toBe('0');
     expect(statusPanel.hidden).toBe(true);
-    expect(legalPanel.hidden).toBe(false);
-    expect(activated).toEqual(['tab-legal']);
-
-    // ArrowLeft from legal -> status
-    legalTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
-    expect(statusTab.getAttribute('aria-selected')).toBe('true');
-    expect(document.activeElement).toBe(statusTab);
-    expect(statusPanel.hidden).toBe(false);
+    expect(settingsPanel.hidden).toBe(false);
     expect(legalPanel.hidden).toBe(true);
+    expect(activated).toEqual(['tab-settings']);
 
-    // ArrowRight from status -> legal
-    statusTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    // ArrowRight from Settings -> Legal
+    settingsTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     expect(legalTab.getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(legalTab);
     expect(statusPanel.hidden).toBe(true);
+    expect(settingsPanel.hidden).toBe(true);
     expect(legalPanel.hidden).toBe(false);
 
-    // Home -> status
-    legalTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    // ArrowLeft from Legal -> Settings
+    legalTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    expect(settingsTab.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(settingsTab);
+    expect(settingsPanel.hidden).toBe(false);
+
+    // Home -> Status
+    settingsTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
     expect(statusTab.getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(statusTab);
     expect(statusPanel.hidden).toBe(false);
-    expect(legalPanel.hidden).toBe(true);
 
-    // End -> legal
+    // End -> Legal
     statusTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
     expect(legalTab.getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(legalTab);
-    expect(statusPanel.hidden).toBe(true);
     expect(legalPanel.hidden).toBe(false);
   });
 
-  it('renders disclaimers, data sources, project license, libraries, and filters unsafe URLs', () => {
+  it('shows non-affiliation footer and applies system/light/dark theme overrides cleanly', () => {
+    const footerText = document.querySelector('.gof-popup-footer')?.textContent ?? '';
+    expect(footerText).not.toContain('Active on Steam store app pages.');
+    expect(footerText).toContain('not affiliated');
+    expect(footerText).toContain('GOG');
+
+    applyThemePreference('dark', document);
+    expect(document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')?.content).toBe(
+      'dark',
+    );
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect((document.getElementById('theme-dark') as HTMLInputElement).checked).toBe(true);
+
+    applyThemePreference('light', document);
+    expect(document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')?.content).toBe(
+      'light',
+    );
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect((document.getElementById('theme-light') as HTMLInputElement).checked).toBe(true);
+
+    applyThemePreference('system', document);
+    expect(document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')?.content).toBe(
+      'light dark',
+    );
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect((document.getElementById('theme-system') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('renders disclaimers, third-party services (between disclaimers and data sources), project license, libraries, and filters unsafe URLs', () => {
     const container = document.getElementById('legal-content') as HTMLElement;
     const bundle = createFixtureBundle();
 
     renderLicensesBundle(container, bundle);
 
+    const headings = Array.from(container.querySelectorAll('h2.gof-legal-heading')).map(
+      (el) => el.textContent,
+    );
+    expect(headings).toEqual([
+      'Disclaimers',
+      'Third-Party Services & Data Protection',
+      'Data Sources & Attribution',
+      'Project License',
+      'Used Libraries',
+    ]);
+
     const text = container.textContent ?? '';
     expect(text).toContain('Valve Corporation (Steam)');
     expect(text).toContain('GOG sp. z o.o. (GOG.com)');
+    expect(text).toContain('jsDelivr CDN (Prospect One)');
+    expect(text).toContain('Automatic catalog updates are off by default');
     expect(text).toContain('kolioaris/steam-games');
     expect(text).toContain('CC-BY-NC-4.0');
     expect(text).toContain('Attribution-NonCommercial 4.0 International');

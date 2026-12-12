@@ -4,6 +4,7 @@ import type {
   LibraryLicenseEntry,
   LicensesBundle,
   ProjectLicenseInfo,
+  ThirdPartyServiceEntry,
 } from '../types.ts';
 
 export const BUNDLED_LICENSES_PATH = 'data/licenses.json';
@@ -68,6 +69,19 @@ function isLibraryLicenseEntry(value: unknown): value is LibraryLicenseEntry {
   );
 }
 
+function isThirdPartyServiceEntry(value: unknown): value is ThirdPartyServiceEntry {
+  if (!isPlainObject(value)) {
+    return false;
+  }
+  return (
+    typeof value.name === 'string' &&
+    typeof value.purpose === 'string' &&
+    typeof value.data_protection === 'string' &&
+    typeof value.url === 'string' &&
+    typeof value.privacy_policy_url === 'string'
+  );
+}
+
 export function validateLicensesBundle(raw: unknown): LicensesBundle | null {
   if (!isPlainObject(raw)) {
     return null;
@@ -76,6 +90,12 @@ export function validateLicensesBundle(raw: unknown): LicensesBundle | null {
     return null;
   }
   if (!isProjectLicenseInfo(raw.project) || !isStringArray(raw.disclaimers)) {
+    return null;
+  }
+  if (
+    !Array.isArray(raw.third_party_services) ||
+    !raw.third_party_services.every((entry) => isThirdPartyServiceEntry(entry))
+  ) {
     return null;
   }
   if (
@@ -96,6 +116,7 @@ export function validateLicensesBundle(raw: unknown): LicensesBundle | null {
     generated_at: raw.generated_at,
     project: raw.project,
     disclaimers: raw.disclaimers,
+    third_party_services: raw.third_party_services,
     data_sources: raw.data_sources,
     libraries: raw.libraries,
   };
@@ -330,6 +351,66 @@ function renderLibrariesSection(doc: Document, libraries: LibraryLicenseEntry[])
   return section;
 }
 
+function renderThirdPartyServicesSection(
+  doc: Document,
+  services: ThirdPartyServiceEntry[],
+): HTMLElement {
+  const section = doc.createElement('section');
+  section.className = 'gof-legal-section';
+  section.appendChild(createSectionHeading(doc, 'Third-Party Services & Data Protection'));
+
+  const list = doc.createElement('ul');
+  list.className = 'gof-legal-list';
+
+  for (const service of services) {
+    const item = doc.createElement('li');
+    item.className = 'gof-legal-card';
+
+    const header = doc.createElement('div');
+    header.className = 'gof-legal-card-header';
+    const name = doc.createElement('strong');
+    name.textContent = service.name;
+    header.append(name, createBadge(doc, 'CDN'));
+    item.appendChild(header);
+
+    const purpose = doc.createElement('p');
+    purpose.className = 'gof-legal-role';
+    purpose.textContent = service.purpose;
+    item.appendChild(purpose);
+
+    const dataProtection = doc.createElement('p');
+    dataProtection.className = 'gof-legal-attribution';
+    dataProtection.textContent = service.data_protection;
+    item.appendChild(dataProtection);
+
+    const linksRow = doc.createElement('div');
+    linksRow.className = 'gof-legal-links';
+    if (isSafeHttpsUrl(service.url)) {
+      linksRow.appendChild(
+        createSafeLink(doc, service.url, 'Website', `Website for ${service.name} (opens in new tab)`),
+      );
+    }
+    if (isSafeHttpsUrl(service.privacy_policy_url)) {
+      linksRow.appendChild(
+        createSafeLink(
+          doc,
+          service.privacy_policy_url,
+          'Terms & Privacy Policy',
+          `Terms and Privacy Policy for ${service.name} (opens in new tab)`,
+        ),
+      );
+    }
+    if (linksRow.childElementCount > 0) {
+      item.appendChild(linksRow);
+    }
+
+    list.appendChild(item);
+  }
+
+  section.appendChild(list);
+  return section;
+}
+
 export function renderLicensesBundle(
   container: HTMLElement,
   bundle: LicensesBundle,
@@ -337,6 +418,7 @@ export function renderLicensesBundle(
 ): void {
   const fragment = doc.createDocumentFragment();
   fragment.appendChild(renderDisclaimersSection(doc, bundle.disclaimers));
+  fragment.appendChild(renderThirdPartyServicesSection(doc, bundle.third_party_services));
   fragment.appendChild(renderDataSourcesSection(doc, bundle.data_sources));
   fragment.appendChild(renderProjectSection(doc, bundle.project));
   fragment.appendChild(renderLibrariesSection(doc, bundle.libraries));

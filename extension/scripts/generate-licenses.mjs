@@ -7,6 +7,18 @@ const DISCLAIMERS = [
   'Good Old Finder is an independent, unofficial open-source project and is not affiliated with, endorsed by, or sponsored by Valve Corporation (Steam) or GOG sp. z o.o. (GOG.com). All trademarks are the property of their respective owners.',
 ];
 
+const THIRD_PARTY_SERVICES = [
+  {
+    name: 'jsDelivr CDN (Prospect One)',
+    purpose:
+      'Optional delivery of static game-index JSON files (when you click Refresh Data or opt into automatic catalog updates) and Firefox self-hosted extension update checks.',
+    data_protection:
+      'Automatic catalog updates are disabled by default. When contacted, jsDelivr processes standard HTTP connection metadata (such as IP address, user agent, and requested static file path) to serve cached files. Good Old Finder never sends visited Steam pages, browsing history, or user identifiers.',
+    url: 'https://www.jsdelivr.com/',
+    privacy_policy_url: 'https://www.jsdelivr.com/terms',
+  },
+];
+
 const PIPELINE_FALLBACKS = {
   httpx: { license: 'BSD-3-Clause', repository: 'https://github.com/encode/httpx' },
   polars: { license: 'MIT', repository: 'https://github.com/pola-rs/polars' },
@@ -271,6 +283,7 @@ export async function generateLicensesBundle(repoRoot, extensionRoot) {
       license_text: projectLicense.trim(),
     },
     disclaimers: DISCLAIMERS,
+    third_party_services: THIRD_PARTY_SERVICES,
     data_sources: [
       {
         name: 'kolioaris/steam-games',

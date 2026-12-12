@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_SETTINGS,
   DEFAULT_TTL_MS,
   REMOTE_DATA_URL,
   REMOTE_POTENTIAL_DATA_URL,
   SETTINGS_STORAGE_KEY,
   STORAGE_KEY,
+  getSettings,
   getStatus,
   loadDataset,
   lookupApp,
@@ -159,10 +161,16 @@ describe('data-store', () => {
     expect(await lookupApp('555555', deps)).toBeNull();
     const statusOff = await getStatus(deps);
     expect(statusOff.includePotentialMatches).toBe(false);
+    expect(statusOff.autoUpdateCatalog).toBe(false);
+    expect(statusOff.enableReferralLinks).toBe(false);
+    expect(statusOff.theme).toBe('system');
     expect(statusOff.potentialIndexedCount).toBe(0);
 
     await setSettings({ includePotentialMatches: true }, deps);
-    expect(store[SETTINGS_STORAGE_KEY]).toEqual({ includePotentialMatches: true });
+    expect(store[SETTINGS_STORAGE_KEY]).toEqual({
+      ...DEFAULT_SETTINGS,
+      includePotentialMatches: true,
+    });
 
     const potentialMatch = await lookupApp('555555', deps);
     expect(potentialMatch).toEqual({ ...POTENTIAL_FIXTURE.matches['555555'], tier: 'potential' });
@@ -172,28 +180,68 @@ describe('data-store', () => {
     expect(statusOn.potentialIndexedCount).toBe(1);
   });
 
-  it('serves fresh local cache without network requests', async () => {
-    const nowMs = Date.parse('2026-12-11T15:00:00Z');
+  it('appends referral parameters to lookupApp URLs only when enableReferralLinks is enabled', async () => {
+    const { deps } = createTestDeps({
+      potentialBundledResponse: async () =>
+        new Response(JSON.stringify(POTENTIAL_FIXTURE), { status: 200 }),
+    });
+
+    const plainPrimary = await lookupApp('292030', deps);
+    expect(plainPrimary?.url).toBe('https://www.gog.com/en/game/the_witcher_3_wild_hunt');
+
+    await setSettings({ enableReferralLinks: true, includePotentialMatches: true }, deps);
+
+    const taggedPrimary = await lookupApp('292030', deps);
+    expect(taggedPrimary?.url).toBe(
+      'https://www.gog.com/en/game/the_witcher_3_wild_hunt?utm_source=gof-good-old-finder-extension&utm_medium=referral',
+    );
+
+    const taggedPotential = await lookupApp('555555', deps);
+    expect(taggedPotential?.url).toBe(
+      'https://www.gog.com/en/game/potential_match_game?utm_source=gof-good-old-finder-extension&utm_medium=referral',
+    );
+  });
+
+  it('merges partial settings patches without clobbering other preferences', async () => {
+    const { deps } = createTestDeps();
+    await setSettings({ autoUpdateCatalog: true, enableReferralLinks: true }, deps);
+    await setSettings({ theme: 'dark' }, deps);
+
+    expect(await getSettings(deps)).toEqual({
+      includePotentialMatches: false,
+      autoUpdateCatalog: true,
+      enableReferralLinks: true,
+      theme: 'dark',
+    });
+  });
+
+  it('keeps expired local cache offline by default when autoUpdateCatalog is disabled', async () => {
+    const nowMs = Date.parse('2026-12-13T12:00:00Z');
+    const expiredCachedAt = new Date(nowMs - DEFAULT_TTL_MS - 60_000).toISOString();
     const { deps } = createTestDeps({
       nowMs,
       initialStorage: {
         [STORAGE_KEY]: {
           data: BUNDLED_FIXTURE,
-          cachedAt: '2026-12-11T14:00:00Z',
+          cachedAt: expiredCachedAt,
           source: 'bundled',
         },
       },
       remoteResponse: async () => {
-        throw new Error('Should not hit network while cache is fresh');
+        throw new Error('Should not hit network when autoUpdateCatalog is off');
       },
     });
 
-    const loaded = await loadDataset({}, deps);
-    expect(loaded.source).toBe('cache');
-    expect(loaded.stale).toBe(false);
+    const status = await getStatus(deps);
+    expect(status.source).toBe('cache');
+    expect(status.autoUpdateCatalog).toBe(false);
+    expect(status.indexedCount).toBe(1);
+
+    const match = await lookupApp('292030', deps);
+    expect(match?.gog_id).toBe('1207664643');
   });
 
-  it('refreshes from remote when cache TTL has expired and gracefully falls back on errors', async () => {
+  it('refreshes from remote when autoUpdateCatalog is opted in and TTL expires, and falls back on errors', async () => {
     const nowMs = Date.parse('2026-12-13T12:00:00Z');
     const expiredCachedAt = new Date(nowMs - DEFAULT_TTL_MS - 60_000).toISOString();
 
@@ -205,11 +253,29 @@ describe('data-store', () => {
           cachedAt: expiredCachedAt,
           source: 'bundled',
         },
+        [SETTINGS_STORAGE_KEY]: {
+          ...DEFAULT_SETTINGS,
+          autoUpdateCatalog: true,
+        },
       },
     });
-    const refreshed = await loadDataset({}, okDeps);
-    expect(refreshed.source).toBe('remote');
-    expect(Object.keys(refreshed.data.matches)).toHaveLength(2);
+    const refreshedStatus = await getStatus(okDeps);
+    expect(refreshedStatus.source).toBe('remote');
+    expect(refreshedStatus.indexedCount).toBe(2);
+
+    const { deps: manualDeps } = createTestDeps({
+      nowMs,
+      initialStorage: {
+        [STORAGE_KEY]: {
+          data: BUNDLED_FIXTURE,
+          cachedAt: expiredCachedAt,
+          source: 'bundled',
+        },
+      },
+    });
+    const manualRefresh = await refreshDataset(manualDeps);
+    expect(manualRefresh.refreshed).toBe(true);
+    expect(manualRefresh.status.indexedCount).toBe(2);
 
     const { deps: failingDeps } = createTestDeps({
       nowMs,

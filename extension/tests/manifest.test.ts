@@ -61,6 +61,13 @@ interface LicensesBundleContract {
     license_text: string;
   };
   disclaimers: string[];
+  third_party_services: Array<{
+    name: string;
+    purpose: string;
+    data_protection: string;
+    url: string;
+    privacy_policy_url: string;
+  }>;
   data_sources: Array<{
     name: string;
     role: string;
@@ -186,6 +193,12 @@ describe('built extension manifests and assets', () => {
       expect(licenses.disclaimers.length).toBeGreaterThanOrEqual(1);
       expect(licenses.disclaimers.join(' ')).toContain('Valve Corporation');
       expect(licenses.disclaimers.join(' ')).toContain('GOG');
+
+      const jsdelivr = licenses.third_party_services.find((s) => s.name.includes('jsDelivr'));
+      expect(jsdelivr).toBeDefined();
+      expect(jsdelivr?.url).toBe('https://www.jsdelivr.com/');
+      expect(jsdelivr?.privacy_policy_url).toBe('https://www.jsdelivr.com/terms');
+      expect(jsdelivr?.data_protection.length).toBeGreaterThan(0);
 
       const steamGames = licenses.data_sources.find((d) => d.name === 'kolioaris/steam-games');
       expect(steamGames).toBeDefined();

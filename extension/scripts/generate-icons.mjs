@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 
 const SIZES = [16, 48, 128];
-const PURPLE_BG = [120, 56, 123, 255]; // #78387b
-const PURPLE_ACCENT = [146, 68, 150, 255]; // #924496
+const ORANGE_BG = [194, 73, 13, 255]; // #c2490d
+const ORANGE_ACCENT = [217, 94, 24, 255]; // #d95e18
 const WHITE = [255, 255, 255, 255];
 const TRANSPARENT = [0, 0, 0, 0];
 
@@ -83,7 +83,7 @@ function encodePngRgba(size) {
         if (isGlyphPixel(nx, ny)) {
           rgba = WHITE;
         } else {
-          rgba = ny < 0.45 ? PURPLE_ACCENT : PURPLE_BG;
+          rgba = ny < 0.45 ? ORANGE_ACCENT : ORANGE_BG;
         }
       }
       const pxOffset = rowOffset + 1 + x * 4;

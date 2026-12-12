@@ -17,13 +17,13 @@ Key Features
 Displays a clean "Available on GOG" button next to the purchase options on matching Steam game pages
 Opens the exact matching GOG store page in a new tab with one click
 Leaves unmatched Steam pages completely untouched
-Includes a lightweight two-tab popup (**Status** | **Legal & Licenses**) showing indexed game counts, sync status, a manual Refresh button, an opt-in toggle for potential matches, and bundled open-source licenses & data-source attributions
+Includes a lightweight three-tab popup (**Status** | **Settings** | **Legal & Licenses**) with light/dark theme support, indexed game counts, a manual Refresh button, privacy-first opt-in settings (automatic catalog updates off by default, potential matches, optional referral link tags), third-party service disclosures, and bundled open-source licenses & data-source attributions
 Works offline using a built-in game catalog with optional updates from the open-source repository
 
 How to Use
 1. Install Good Old Finder in your browser.
 2. Browse any game page on the Steam Store.
-3. If the game is available DRM-free on GOG, click the purple "Available on GOG" button near the Buy or Add to Cart section to open its GOG store page.
+3. If the game is available DRM-free on GOG, click the orange "Available on GOG" button near the Buy or Add to Cart section to open its GOG store page.
 4. Click the Good Old Finder toolbar icon anytime to view catalog status, refresh the game list, or review third-party licenses and attributions in the Legal & Licenses tab.
 
 Privacy and Permissions
@@ -53,8 +53,8 @@ English
 | Marquee Promo Tile | 1400×560 | ⬜ Not created | |
 
 ### Screenshot Notes
-- Screenshot 1: Steam store game page (e.g., The Witcher 3: Wild Hunt) showing the purple "Available on GOG" button cleanly integrated next to the Steam purchase area.
-- Screenshot 2: Extension toolbar popup showing the **Status** tab (indexed game count, last sync timestamp, data source, potential-matches toggle, and Refresh button) alongside the **Legal & Licenses** tab.
+- Screenshot 1: Steam store game page (e.g., The Witcher 3: Wild Hunt) showing the orange "Available on GOG" button cleanly integrated next to the Steam purchase area.
+- Screenshot 2: Extension toolbar popup showing the **Status**, **Settings** (theme, opt-in automatic updates, potential matches, opt-in referral tag, privacy info), and **Legal & Licenses** tabs.
 - Screenshot 3: Side-by-side comparison showing an unmatched Steam game page remaining completely unmodified.
 
 ## Permissions Justification

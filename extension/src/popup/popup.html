@@ -27,6 +27,15 @@
       <button
         type="button"
         role="tab"
+        id="tab-settings"
+        class="gof-tab"
+        aria-selected="false"
+        aria-controls="panel-settings"
+        tabindex="-1"
+      >Settings</button>
+      <button
+        type="button"
+        role="tab"
         id="tab-legal"
         class="gof-tab"
         aria-selected="false"
@@ -55,6 +64,43 @@
         </div>
       </dl>
 
+      <div class="gof-actions">
+        <button type="button" id="refresh-btn" class="gof-refresh-btn">Refresh Data</button>
+      </div>
+
+      <p id="status-message" class="gof-status-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" class="gof-tabpanel gof-settings-panel" hidden>
+      <fieldset class="gof-preference gof-theme-fieldset">
+        <legend class="gof-fieldset-legend">Theme</legend>
+        <div class="gof-theme-options">
+          <label class="gof-theme-option" for="theme-system">
+            <input type="radio" id="theme-system" name="gof-theme" value="system" checked>
+            <span>System</span>
+          </label>
+          <label class="gof-theme-option" for="theme-light">
+            <input type="radio" id="theme-light" name="gof-theme" value="light">
+            <span>Light</span>
+          </label>
+          <label class="gof-theme-option" for="theme-dark">
+            <input type="radio" id="theme-dark" name="gof-theme" value="dark">
+            <span>Dark</span>
+          </label>
+        </div>
+        <p id="theme-system-hint" class="gof-setting-hint">Follows your OS color scheme.</p>
+      </fieldset>
+
+      <div class="gof-preference">
+        <label class="gof-toggle-label" for="auto-update-toggle">
+          <input type="checkbox" id="auto-update-toggle" class="gof-toggle-input">
+          <span>Automatic catalog updates</span>
+        </label>
+        <p class="gof-preference-hint">
+          Off by default for privacy. When enabled, checks jsDelivr every 24 hours for updated game lists. Manual Refresh Data always works.
+        </p>
+      </div>
+
       <div class="gof-preference">
         <label class="gof-toggle-label" for="include-potential-toggle">
           <input type="checkbox" id="include-potential-toggle" class="gof-toggle-input">
@@ -65,11 +111,27 @@
         </p>
       </div>
 
-      <div class="gof-actions">
-        <button type="button" id="refresh-btn" class="gof-refresh-btn">Refresh Data</button>
+      <div class="gof-preference">
+        <label class="gof-toggle-label" for="referral-links-toggle">
+          <input type="checkbox" id="referral-links-toggle" class="gof-toggle-input">
+          <span>Append referral tag to GOG links</span>
+        </label>
+        <p class="gof-preference-hint">
+          Off by default. Strictly opt-in (no affiliate deal or commission). Appends <code>?utm_source=gof-good-old-finder-extension&amp;utm_medium=referral</code> to Steam page GOG buttons so GOG can see visits came from this extension.
+        </p>
       </div>
 
-      <p id="status-message" class="gof-status-message" role="status" aria-live="polite"></p>
+      <div class="gof-preference gof-privacy-card">
+        <h2 class="gof-privacy-heading">Privacy</h2>
+        <p class="gof-privacy-text">
+          All Steam App ID lookups happen strictly locally on your device. Good Old Finder never collects or transmits your browsing history, visited Steam URLs, or personal data.
+        </p>
+        <p class="gof-privacy-text">
+          No background network requests are made unless you enable automatic catalog updates above or click Refresh Data manually.
+        </p>
+      </div>
+
+      <p id="settings-message" class="gof-status-message" role="status" aria-live="polite"></p>
     </section>
 
     <section id="panel-legal" role="tabpanel" aria-labelledby="tab-legal" class="gof-tabpanel gof-legal-panel" hidden>
@@ -80,7 +142,7 @@
   </main>
 
   <footer class="gof-popup-footer">
-    <p>Active on Steam store app pages.</p>
+    <p>Independent project — not affiliated with Valve (Steam) or GOG.</p>
   </footer>
 </body>
 </html>

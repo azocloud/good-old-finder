@@ -12,8 +12,13 @@ export interface SteamToGogData {
   matches: Record<string, GogMatch>;
 }
 
+export type ThemePreference = 'system' | 'light' | 'dark';
+
 export interface ExtensionSettings {
   includePotentialMatches: boolean;
+  autoUpdateCatalog: boolean;
+  enableReferralLinks: boolean;
+  theme: ThemePreference;
 }
 
 export type DataSource = 'cache' | 'bundled' | 'remote';
@@ -22,6 +27,9 @@ export interface ExtensionStatus {
   indexedCount: number;
   potentialIndexedCount: number;
   includePotentialMatches: boolean;
+  autoUpdateCatalog: boolean;
+  enableReferralLinks: boolean;
+  theme: ThemePreference;
   generatedAt: string | null;
   lastSyncAt: string | null;
   source: DataSource | 'uninitialized';
@@ -32,7 +40,13 @@ export type RuntimeRequest =
   | { type: 'LOOKUP_APP'; appId: string }
   | { type: 'GET_STATUS' }
   | { type: 'REFRESH_DATA' }
-  | { type: 'SET_PREFERENCES'; includePotentialMatches: boolean };
+  | {
+      type: 'SET_PREFERENCES';
+      includePotentialMatches?: boolean;
+      autoUpdateCatalog?: boolean;
+      enableReferralLinks?: boolean;
+      theme?: ThemePreference;
+    };
 
 export type LookupAppResponse =
   | { ok: true; match: GogMatch | null }
@@ -71,11 +85,20 @@ export interface LibraryLicenseEntry {
   license_text: string;
 }
 
+export interface ThirdPartyServiceEntry {
+  name: string;
+  purpose: string;
+  data_protection: string;
+  url: string;
+  privacy_policy_url: string;
+}
+
 export interface LicensesBundle {
   version: number;
   generated_at: string;
   project: ProjectLicenseInfo;
   disclaimers: string[];
+  third_party_services: ThirdPartyServiceEntry[];
   data_sources: DataSourceLicenseEntry[];
   libraries: LibraryLicenseEntry[];
 }

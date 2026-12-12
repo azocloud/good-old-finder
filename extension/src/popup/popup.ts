@@ -1,8 +1,83 @@
 import { sendRuntimeMessage } from '../browser-api.ts';
-import type { ExtensionStatus, StatusResponse } from '../types.ts';
+import type {
+  ExtensionSettings,
+  ExtensionStatus,
+  StatusResponse,
+  ThemePreference,
+} from '../types.ts';
 import { loadLegalNotices, renderLicensesBundle } from './legal-view.ts';
 
 export { loadLegalNotices, renderLicensesBundle };
+
+const THEME_CACHE_KEY = 'gof_theme_preference';
+
+function isThemePreference(value: unknown): value is ThemePreference {
+  return value === 'system' || value === 'light' || value === 'dark';
+}
+
+function readCachedTheme(): ThemePreference {
+  try {
+    const cached = globalThis.localStorage?.getItem(THEME_CACHE_KEY);
+    return isThemePreference(cached) ? cached : 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+function writeCachedTheme(theme: ThemePreference): void {
+  try {
+    if (theme === 'system') {
+      globalThis.localStorage?.removeItem(THEME_CACHE_KEY);
+    } else {
+      globalThis.localStorage?.setItem(THEME_CACHE_KEY, theme);
+    }
+  } catch {
+    // Ignore storage errors in restricted contexts.
+  }
+}
+
+function getSystemSchemeLabel(doc: Document): 'Dark' | 'Light' {
+  const win = doc.defaultView;
+  if (win && typeof win.matchMedia === 'function') {
+    return win.matchMedia('(prefers-color-scheme: dark)').matches ? 'Dark' : 'Light';
+  }
+  return 'Light';
+}
+
+export function applyThemePreference(theme: ThemePreference, doc: Document = document): void {
+  const metaContent = theme === 'system' ? 'light dark' : theme;
+  let meta = doc.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  if (!meta && doc.head) {
+    meta = doc.createElement('meta');
+    meta.name = 'color-scheme';
+    doc.head.appendChild(meta);
+  }
+  if (meta) {
+    meta.content = metaContent;
+  }
+
+  if (theme === 'system') {
+    delete doc.documentElement.dataset.theme;
+  } else {
+    doc.documentElement.dataset.theme = theme;
+  }
+
+  const radios = doc.querySelectorAll<HTMLInputElement>('input[name="gof-theme"]');
+  for (const radio of radios) {
+    radio.checked = radio.value === theme;
+  }
+
+  const hintEl = doc.getElementById('theme-system-hint');
+  if (hintEl) {
+    if (theme === 'system') {
+      hintEl.textContent = `Follows OS preference (currently ${getSystemSchemeLabel(doc)}).`;
+    } else if (theme === 'dark') {
+      hintEl.textContent = 'Pinned to Dark theme regardless of OS setting.';
+    } else {
+      hintEl.textContent = 'Pinned to Light theme regardless of OS setting.';
+    }
+  }
+}
 
 export function initPopupTabs(
   doc: Document = document,
@@ -107,7 +182,7 @@ function formatTimestamp(iso: string | null): string {
 function formatSource(status: ExtensionStatus): string {
   switch (status.source) {
     case 'remote':
-      return 'Remote (GitHub)';
+      return 'Remote (jsDelivr)';
     case 'cache':
       return status.stale ? 'Local cache (stale)' : 'Local cache';
     case 'bundled':
@@ -123,7 +198,9 @@ function renderStatus(status: ExtensionStatus): void {
   const potentialCountEl = document.getElementById('potential-count');
   const syncEl = document.getElementById('last-sync');
   const sourceEl = document.getElementById('data-source');
-  const toggleEl = document.getElementById('include-potential-toggle');
+  const potentialToggle = document.getElementById('include-potential-toggle');
+  const autoUpdateToggle = document.getElementById('auto-update-toggle');
+  const referralToggle = document.getElementById('referral-links-toggle');
 
   if (countEl) {
     countEl.textContent = status.indexedCount.toLocaleString();
@@ -132,8 +209,14 @@ function renderStatus(status: ExtensionStatus): void {
     potentialRow.hidden = !status.includePotentialMatches;
     potentialCountEl.textContent = status.potentialIndexedCount.toLocaleString();
   }
-  if (toggleEl instanceof HTMLInputElement) {
-    toggleEl.checked = status.includePotentialMatches;
+  if (potentialToggle instanceof HTMLInputElement) {
+    potentialToggle.checked = status.includePotentialMatches;
+  }
+  if (autoUpdateToggle instanceof HTMLInputElement) {
+    autoUpdateToggle.checked = status.autoUpdateCatalog;
+  }
+  if (referralToggle instanceof HTMLInputElement) {
+    referralToggle.checked = status.enableReferralLinks;
   }
   if (syncEl) {
     syncEl.textContent = formatTimestamp(status.lastSyncAt ?? status.generatedAt);
@@ -141,10 +224,14 @@ function renderStatus(status: ExtensionStatus): void {
   if (sourceEl) {
     sourceEl.textContent = formatSource(status);
   }
+
+  currentTheme = status.theme;
+  writeCachedTheme(status.theme);
+  applyThemePreference(status.theme);
 }
 
-function setStatusMessage(text: string, isError = false): void {
-  const msgEl = document.getElementById('status-message');
+function setMessage(elementId: string, text: string, isError = false): void {
+  const msgEl = document.getElementById(elementId);
   if (!msgEl) {
     return;
   }
@@ -157,70 +244,92 @@ async function loadInitialStatus(): Promise<void> {
     const response = await sendRuntimeMessage<StatusResponse>({ type: 'GET_STATUS' });
     if (response.ok) {
       renderStatus(response.status);
-      setStatusMessage('');
+      setMessage('status-message', '');
     } else {
-      setStatusMessage(response.error, true);
+      setMessage('status-message', response.error, true);
     }
   } catch (error) {
     const text = error instanceof Error ? error.message : 'Unable to read extension status.';
-    setStatusMessage(text, true);
+    setMessage('status-message', text, true);
   }
 }
 
 async function handleRefresh(button: HTMLButtonElement): Promise<void> {
   button.disabled = true;
   button.textContent = 'Refreshing...';
-  setStatusMessage('Checking for updated GOG matches...');
+  setMessage('status-message', 'Checking for updated GOG matches...');
 
   try {
     const response = await sendRuntimeMessage<StatusResponse>({ type: 'REFRESH_DATA' });
     if (response.ok) {
       renderStatus(response.status);
       if (response.refreshed) {
-        setStatusMessage('Index updated from remote dataset.');
+        setMessage('status-message', 'Index updated from remote dataset.');
       } else {
-        setStatusMessage(response.warning ?? 'Using fallback dataset.', true);
+        setMessage('status-message', response.warning ?? 'Using fallback dataset.', true);
       }
     } else {
-      setStatusMessage(response.error, true);
+      setMessage('status-message', response.error, true);
     }
   } catch (error) {
     const text = error instanceof Error ? error.message : 'Refresh failed.';
-    setStatusMessage(text, true);
+    setMessage('status-message', text, true);
   } finally {
     button.disabled = false;
     button.textContent = 'Refresh Data';
   }
 }
 
-async function handleTogglePotential(checkbox: HTMLInputElement): Promise<void> {
-  checkbox.disabled = true;
+async function updatePreference(
+  patch: Partial<ExtensionSettings>,
+  successText: string,
+  control?: HTMLInputElement,
+  revert?: () => void,
+): Promise<void> {
+  if (control) {
+    control.disabled = true;
+  }
   try {
     const response = await sendRuntimeMessage<StatusResponse>({
       type: 'SET_PREFERENCES',
-      includePotentialMatches: checkbox.checked,
+      ...patch,
     });
     if (response.ok) {
       renderStatus(response.status);
-      setStatusMessage(
-        response.status.includePotentialMatches
-          ? 'Potential matches enabled.'
-          : 'Potential matches disabled.',
-      );
+      setMessage('settings-message', successText);
     } else {
-      checkbox.checked = !checkbox.checked;
-      setStatusMessage(response.error, true);
+      revert?.();
+      setMessage('settings-message', response.error, true);
     }
   } catch (error) {
-    checkbox.checked = !checkbox.checked;
+    revert?.();
     const text = error instanceof Error ? error.message : 'Unable to update preference.';
-    setStatusMessage(text, true);
+    setMessage('settings-message', text, true);
   } finally {
-    checkbox.disabled = false;
+    if (control) {
+      control.disabled = false;
+    }
   }
 }
 
+let currentTheme: ThemePreference = readCachedTheme();
+if (typeof document !== 'undefined') {
+  applyThemePreference(currentTheme);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  applyThemePreference(currentTheme);
+
+  const darkMedia =
+    typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : null;
+  darkMedia?.addEventListener('change', () => {
+    if (currentTheme === 'system') {
+      applyThemePreference('system');
+    }
+  });
+
   let legalLoaded = false;
   let legalLoading = false;
 
@@ -255,11 +364,75 @@ document.addEventListener('DOMContentLoaded', () => {
       void handleRefresh(refreshBtn);
     });
   }
-  const toggleEl = document.getElementById('include-potential-toggle');
-  if (toggleEl instanceof HTMLInputElement) {
-    toggleEl.addEventListener('change', () => {
-      void handleTogglePotential(toggleEl);
+
+  const autoUpdateToggle = document.getElementById('auto-update-toggle');
+  if (autoUpdateToggle instanceof HTMLInputElement) {
+    autoUpdateToggle.addEventListener('change', () => {
+      const enabled = autoUpdateToggle.checked;
+      void updatePreference(
+        { autoUpdateCatalog: enabled },
+        enabled ? 'Automatic catalog updates enabled.' : 'Automatic catalog updates disabled.',
+        autoUpdateToggle,
+        () => {
+          autoUpdateToggle.checked = !enabled;
+        },
+      );
     });
   }
+
+  const potentialToggle = document.getElementById('include-potential-toggle');
+  if (potentialToggle instanceof HTMLInputElement) {
+    potentialToggle.addEventListener('change', () => {
+      const enabled = potentialToggle.checked;
+      void updatePreference(
+        { includePotentialMatches: enabled },
+        enabled ? 'Potential matches enabled.' : 'Potential matches disabled.',
+        potentialToggle,
+        () => {
+          potentialToggle.checked = !enabled;
+        },
+      );
+    });
+  }
+
+  const referralToggle = document.getElementById('referral-links-toggle');
+  if (referralToggle instanceof HTMLInputElement) {
+    referralToggle.addEventListener('change', () => {
+      const enabled = referralToggle.checked;
+      void updatePreference(
+        { enableReferralLinks: enabled },
+        enabled ? 'Referral link tags enabled.' : 'Referral link tags disabled.',
+        referralToggle,
+        () => {
+          referralToggle.checked = !enabled;
+        },
+      );
+    });
+  }
+
+  const themeRadios = document.querySelectorAll<HTMLInputElement>('input[name="gof-theme"]');
+  for (const radio of themeRadios) {
+    radio.addEventListener('change', () => {
+      if (!radio.checked || !isThemePreference(radio.value)) {
+        return;
+      }
+      const prevTheme = currentTheme;
+      const nextTheme = radio.value;
+      currentTheme = nextTheme;
+      writeCachedTheme(nextTheme);
+      applyThemePreference(nextTheme);
+      void updatePreference(
+        { theme: nextTheme },
+        `Theme set to ${nextTheme}.`,
+        radio,
+        () => {
+          currentTheme = prevTheme;
+          writeCachedTheme(prevTheme);
+          applyThemePreference(prevTheme);
+        },
+      );
+    });
+  }
+
   void loadInitialStatus();
 });

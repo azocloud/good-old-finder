@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { extractSteamAppId, isSafeGogUrl } from '../src/steam-parser.ts';
+import {
+  extractSteamAppId,
+  formatGogButtonUrl,
+  isSafeGogUrl,
+} from '../src/steam-parser.ts';
 
 describe('extractSteamAppId', () => {
   it('extracts app ID from canonical Steam app URLs', () => {
@@ -38,5 +42,26 @@ describe('isSafeGogUrl', () => {
     expect(isSafeGogUrl('https://user:pass@www.gog.com/game/witcher')).toBe(false);
     expect(isSafeGogUrl('not-a-url')).toBe(false);
     expect(isSafeGogUrl('')).toBe(false);
+  });
+});
+
+describe('formatGogButtonUrl', () => {
+  it('returns plain GOG URL unchanged when referral links are disabled', () => {
+    const url = 'https://www.gog.com/en/game/the_witcher_3_wild_hunt';
+    expect(formatGogButtonUrl(url, false)).toBe(url);
+  });
+
+  it('appends opt-in UTM referral parameters when referral links are enabled', () => {
+    expect(formatGogButtonUrl('https://www.gog.com/en/game/the_witcher_3_wild_hunt', true)).toBe(
+      'https://www.gog.com/en/game/the_witcher_3_wild_hunt?utm_source=gof-good-old-finder-extension&utm_medium=referral',
+    );
+    expect(formatGogButtonUrl('https://www.gog.com/en/game/cyberpunk_2077?lang=en', true)).toBe(
+      'https://www.gog.com/en/game/cyberpunk_2077?lang=en&utm_source=gof-good-old-finder-extension&utm_medium=referral',
+    );
+  });
+
+  it('returns null for unsafe URLs regardless of referral toggle', () => {
+    expect(formatGogButtonUrl('javascript:alert(1)', false)).toBeNull();
+    expect(formatGogButtonUrl('https://evil.gog.com/game/test', true)).toBeNull();
   });
 });

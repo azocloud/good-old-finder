@@ -24,7 +24,7 @@
   margin: 0;
   border: 0;
   border-radius: 1px;
-  background-color: #78387b;
+  background-color: #c2490d;
   color: #ffffff !important;
   font-family: "Motiva Sans", Arial, Helvetica, sans-serif;
   font-size: 13px;
@@ -38,35 +38,35 @@
 }
 
 .gof-gog-btn:hover {
-  background-color: #924496;
+  background-color: #d15311;
   color: #ffffff !important;
   text-decoration: none !important;
 }
 
 .gof-gog-btn:active {
-  background-color: #5e2b61;
+  background-color: #9e3a09;
 }
 
 .gof-gog-btn:focus-visible {
-  outline: 3px solid #f4d6f6;
+  outline: 3px solid #ffd2a6;
   outline-offset: 2px;
 }
 
 .gof-gog-btn--potential {
   box-sizing: border-box;
   height: 32px;
-  border: 1px dashed #c274c7;
-  background-color: #4f2a57;
+  border: 1px dashed #eb8c4c;
+  background-color: #7c3512;
 }
 
 .gof-gog-btn--potential:hover {
-  background-color: #6b3675;
-  border-color: #dca6e0;
+  background-color: #964117;
+  border-color: #f6b37f;
 }
 
 .gof-gog-btn--potential:active {
-  background-color: #412248;
-  border-color: #b465ba;
+  background-color: #662b0e;
+  border-color: #d9793a;
 }
 
 .gof-gog-icon {

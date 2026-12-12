@@ -44,3 +44,19 @@ export function isSafeGogUrl(rawUrl: string): boolean {
 
   return ALLOWED_GOG_HOSTS.has(parsed.hostname.toLowerCase());
 }
+
+export const GOG_REFERRAL_UTM_SOURCE = 'gof-good-old-finder-extension';
+export const GOG_REFERRAL_UTM_MEDIUM = 'referral';
+
+export function formatGogButtonUrl(rawUrl: string, enableReferralLinks: boolean): string | null {
+  if (!isSafeGogUrl(rawUrl)) {
+    return null;
+  }
+  if (!enableReferralLinks) {
+    return rawUrl;
+  }
+  const parsed = new URL(rawUrl);
+  parsed.searchParams.set('utm_source', GOG_REFERRAL_UTM_SOURCE);
+  parsed.searchParams.set('utm_medium', GOG_REFERRAL_UTM_MEDIUM);
+  return parsed.toString();
+}

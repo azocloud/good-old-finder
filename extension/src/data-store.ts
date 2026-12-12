@@ -1,11 +1,12 @@
 import { getExtensionUrl, storageGet, storageSet } from './browser-api.ts';
-import { isSafeGogUrl } from './steam-parser.ts';
+import { formatGogButtonUrl, isSafeGogUrl } from './steam-parser.ts';
 import type {
   DataSource,
   ExtensionSettings,
   ExtensionStatus,
   GogMatch,
   SteamToGogData,
+  ThemePreference,
 } from './types.ts';
 
 export const REMOTE_DATA_URL =
@@ -18,6 +19,13 @@ export const STORAGE_KEY = 'gof_dataset_cache';
 export const POTENTIAL_STORAGE_KEY = 'gof_potential_dataset_cache';
 export const SETTINGS_STORAGE_KEY = 'gof_settings';
 export const DEFAULT_TTL_MS = 24 * 60 * 60 * 1000;
+
+export const DEFAULT_SETTINGS: ExtensionSettings = {
+  includePotentialMatches: false,
+  autoUpdateCatalog: false,
+  enableReferralLinks: false,
+  theme: 'system',
+};
 
 export type DatasetKind = 'primary' | 'potential';
 
@@ -170,38 +178,59 @@ function isCacheStale(cachedAt: string, nowMs: number, ttlMs: number): boolean {
   return nowMs - cachedMs >= ttlMs;
 }
 
+function isThemePreference(value: unknown): value is ThemePreference {
+  return value === 'system' || value === 'light' || value === 'dark';
+}
+
+function normalizeSettings(raw: unknown): ExtensionSettings {
+  if (!isPlainObject(raw)) {
+    return { ...DEFAULT_SETTINGS };
+  }
+  return {
+    includePotentialMatches:
+      typeof raw.includePotentialMatches === 'boolean'
+        ? raw.includePotentialMatches
+        : DEFAULT_SETTINGS.includePotentialMatches,
+    autoUpdateCatalog:
+      typeof raw.autoUpdateCatalog === 'boolean'
+        ? raw.autoUpdateCatalog
+        : DEFAULT_SETTINGS.autoUpdateCatalog,
+    enableReferralLinks:
+      typeof raw.enableReferralLinks === 'boolean'
+        ? raw.enableReferralLinks
+        : DEFAULT_SETTINGS.enableReferralLinks,
+    theme: isThemePreference(raw.theme) ? raw.theme : DEFAULT_SETTINGS.theme,
+  };
+}
+
 export async function getSettings(deps: DataStoreDeps = defaultDeps): Promise<ExtensionSettings> {
   const storedRaw = await deps.storageGet([SETTINGS_STORAGE_KEY]);
-  const raw = storedRaw[SETTINGS_STORAGE_KEY];
-  if (isPlainObject(raw) && typeof raw.includePotentialMatches === 'boolean') {
-    return { includePotentialMatches: raw.includePotentialMatches };
-  }
-  return { includePotentialMatches: false };
+  return normalizeSettings(storedRaw[SETTINGS_STORAGE_KEY]);
 }
 
 export async function setSettings(
-  settings: ExtensionSettings,
+  patch: Partial<ExtensionSettings>,
   deps: DataStoreDeps = defaultDeps,
 ): Promise<ExtensionSettings> {
-  const normalized: ExtensionSettings = {
-    includePotentialMatches: Boolean(settings.includePotentialMatches),
-  };
+  const current = await getSettings(deps);
+  const normalized = normalizeSettings({ ...current, ...patch });
   await deps.storageSet({ [SETTINGS_STORAGE_KEY]: normalized });
   return normalized;
 }
 
 export async function loadDatasetByKind(
   kind: DatasetKind,
-  options: { forceRefresh?: boolean; ttlMs?: number } = {},
+  options: { forceRefresh?: boolean; allowAutoRefresh?: boolean; ttlMs?: number } = {},
   deps: DataStoreDeps = defaultDeps,
 ): Promise<LoadedDataset> {
   const ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
+  const allowAutoRefresh = options.allowAutoRefresh ?? false;
   const { storageKey, remoteUrl, bundledPath } = datasetLocations(kind);
   const storedRaw = await deps.storageGet([storageKey]);
   const cached = parseStoredCache(storedRaw[storageKey]);
   const stale = cached ? isCacheStale(cached.cachedAt, deps.now(), ttlMs) : true;
 
-  if (cached && !options.forceRefresh && !stale) {
+  if (cached && !options.forceRefresh && (!stale || !allowAutoRefresh)) {
     return {
       data: cached.data,
       cachedAt: cached.cachedAt,
@@ -210,7 +239,7 @@ export async function loadDatasetByKind(
     };
   }
 
-  if (options.forceRefresh || (cached && stale)) {
+  if (options.forceRefresh || (allowAutoRefresh && cached && stale)) {
     const remote = await fetchValidatedDataset(remoteUrl, deps.fetchFn);
     if (remote) {
       const saved = await persistCache(storageKey, remote, 'remote', deps);
@@ -247,7 +276,7 @@ export async function loadDatasetByKind(
 }
 
 export async function loadDataset(
-  options: { forceRefresh?: boolean; ttlMs?: number } = {},
+  options: { forceRefresh?: boolean; allowAutoRefresh?: boolean; ttlMs?: number } = {},
   deps: DataStoreDeps = defaultDeps,
 ): Promise<LoadedDataset> {
   return loadDatasetByKind('primary', options, deps);
@@ -260,22 +289,29 @@ export async function lookupApp(
   if (!APP_ID_RE.test(appId)) {
     return null;
   }
-  const { data } = await loadDataset({}, deps);
+  const settings = await getSettings(deps);
+  const loadOptions = { allowAutoRefresh: settings.autoUpdateCatalog };
+  const { data } = await loadDataset(loadOptions, deps);
   const primaryMatch = data.matches[appId] ?? null;
-  if (primaryMatch && isSafeGogUrl(primaryMatch.url)) {
-    return { ...primaryMatch, tier: 'primary' };
+  if (primaryMatch) {
+    const formattedUrl = formatGogButtonUrl(primaryMatch.url, settings.enableReferralLinks);
+    if (formattedUrl) {
+      return { ...primaryMatch, url: formattedUrl, tier: 'primary' };
+    }
   }
 
-  const settings = await getSettings(deps);
   if (!settings.includePotentialMatches) {
     return null;
   }
 
   try {
-    const potential = await loadDatasetByKind('potential', {}, deps);
+    const potential = await loadDatasetByKind('potential', loadOptions, deps);
     const potentialMatch = potential.data.matches[appId] ?? null;
-    if (potentialMatch && isSafeGogUrl(potentialMatch.url)) {
-      return { ...potentialMatch, tier: 'potential' };
+    if (potentialMatch) {
+      const formattedUrl = formatGogButtonUrl(potentialMatch.url, settings.enableReferralLinks);
+      if (formattedUrl) {
+        return { ...potentialMatch, url: formattedUrl, tier: 'potential' };
+      }
     }
   } catch {
     return null;
@@ -292,6 +328,9 @@ function toExtensionStatus(
     indexedCount: Object.keys(loaded.data.matches).length,
     potentialIndexedCount,
     includePotentialMatches: settings.includePotentialMatches,
+    autoUpdateCatalog: settings.autoUpdateCatalog,
+    enableReferralLinks: settings.enableReferralLinks,
+    theme: settings.theme,
     generatedAt: loaded.data.generated_at,
     lastSyncAt: loaded.cachedAt,
     source: loaded.source,
@@ -301,7 +340,7 @@ function toExtensionStatus(
 
 async function getPotentialCount(
   includePotentialMatches: boolean,
-  options: { forceRefresh?: boolean },
+  options: { forceRefresh?: boolean; allowAutoRefresh?: boolean },
   deps: DataStoreDeps,
 ): Promise<number> {
   if (!includePotentialMatches) {
@@ -316,8 +355,12 @@ async function getPotentialCount(
 }
 
 export async function getStatus(deps: DataStoreDeps = defaultDeps): Promise<ExtensionStatus> {
-  const [loaded, settings] = await Promise.all([loadDataset({}, deps), getSettings(deps)]);
-  const potentialCount = await getPotentialCount(settings.includePotentialMatches, {}, deps);
+  const settings = await getSettings(deps);
+  const loadOptions = { allowAutoRefresh: settings.autoUpdateCatalog };
+  const [loaded, potentialCount] = await Promise.all([
+    loadDataset(loadOptions, deps),
+    getPotentialCount(settings.includePotentialMatches, loadOptions, deps),
+  ]);
   return toExtensionStatus(loaded, settings, potentialCount);
 }
 
