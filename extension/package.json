@@ -5,9 +5,9 @@
   "description": "Cross-browser Manifest V3 extension showing GOG store links on Steam game pages",
   "type": "module",
   "scripts": {
-    "build": "node scripts/generate-icons.mjs && node scripts/build.mjs",
-    "build:chrome": "node scripts/generate-icons.mjs && node scripts/build.mjs --target chrome",
-    "build:firefox": "node scripts/generate-icons.mjs && node scripts/build.mjs --target firefox",
+    "build": "node scripts/build.mjs",
+    "build:chrome": "node scripts/build.mjs --target chrome",
+    "build:firefox": "node scripts/build.mjs --target firefox",
     "generate:licenses": "node scripts/generate-licenses.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests scripts",

@@ -43,7 +43,7 @@ Base and browser-specific manifests live in `extension/manifests/`:
 
 ## 3. Build & Asset Scripts
 
-- `extension/scripts/generate-icons.mjs` — Generates real `16x16`, `48x48`, and `128x128` PNG icons in `extension/assets/icons/`.
+- `extension/assets/icons/` — Committed `16×16`, `48×48`, and `128×128` PNG extension icons copied into each target bundle during build.
 - `extension/scripts/generate-licenses.mjs` — Exports `generateLicensesBundle(repoRoot, extensionRoot)` (also runnable via `npm run generate:licenses`) with zero network calls at build time, compiling root `LICENSE`, `NOTICE`, `licenses/CC-BY-NC-4.0.txt`, `licenses/APACHE-2.0.txt`, `extension/package.json` + `node_modules/`, and `pipeline/pyproject.toml` + `.venv/*.dist-info` (with `pipeline/uv.lock` fallback) into a `version: 1` `LicensesBundle` JSON payload.
 - `extension/scripts/build.mjs` — Uses `esbuild` to bundle Chrome and Firefox targets into:
   - `extension/dist/chrome/`
