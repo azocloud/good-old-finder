@@ -24,7 +24,7 @@ Direct links: [Firefox `.xpi` (latest)](https://github.com/azocloud/good-old-fin
 1. Click **Download for Chrome** above (`good-old-finder-chrome.zip`) and extract it to a **permanent folder** on your computer (do not delete or move this folder after loading).
 2. Open `chrome://extensions/` and enable **Developer mode** (top right).
 3. Click **Load unpacked** and select the extracted folder (containing `manifest.json`).
-4. The extension stays installed permanently across browser restarts. When a new release is published, download the latest ZIP, extract it over the same folder, and click **Reload** on `chrome://extensions/` (your game catalog still updates automatically every 24 hours).
+4. The extension stays installed permanently across browser restarts. When a new release is published, download the latest ZIP, extract it over the same folder, and click **Reload** on `chrome://extensions/` (you can refresh the game catalog anytime in the popup, or opt in to automatic 24-hour updates in **Settings**).
 
 ---
 
@@ -32,7 +32,7 @@ Direct links: [Firefox `.xpi` (latest)](https://github.com/azocloud/good-old-fin
 
 ### Prerequisites
 - **Python `>= 3.12`** and [`uv`](https://docs.astral.sh/uv/) (for the data pipeline)
-- **Node.js `>= 20`** and `npm` (for the browser extension)
+- **Node.js `24.14.0`** and **npm `11.9.0`** (for the browser extension; auto-selected if [Volta](https://volta.sh/) is installed)
 
 ### Setup & Verify Everything
 

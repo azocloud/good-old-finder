@@ -30,7 +30,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24.14.0'
 
       - name: Compare pushed tag against extension version
         id: check
@@ -58,9 +58,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24.14.0'
           cache: 'npm'
           cache-dependency-path: extension/package-lock.json
+
+      - name: Log Node.js and npm versions
+        run: |
+          node --version
+          npm --version
 
       - name: Verify version sync and AMO signing credentials
         env:
@@ -226,7 +231,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24.14.0'
 
       - name: Update extension/updates.json manifest
         env:

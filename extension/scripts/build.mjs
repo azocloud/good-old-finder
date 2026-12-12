@@ -77,7 +77,8 @@ async function buildTarget(target) {
     resolve(outDir, 'data', 'steam_to_gog_potential.json'),
   );
 
-  const licensesBundle = await generateLicensesBundle(repoRoot, extensionRoot);
+  const bundledDataPath = resolve(outDir, 'data', 'steam_to_gog.json');
+  const licensesBundle = await generateLicensesBundle(repoRoot, extensionRoot, bundledDataPath);
   await writeFile(
     resolve(outDir, 'data', 'licenses.json'),
     `${JSON.stringify(licensesBundle, null, 2)}\n`,

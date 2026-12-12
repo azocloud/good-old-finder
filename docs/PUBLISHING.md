@@ -108,14 +108,14 @@ If you enable branch protection or rulesets on `main` (such as requiring pull re
 
 Good Old Finder compiles TypeScript sources via `esbuild` (`bundle: true`, `minify: false`, `format: 'iife'`) and generates `dist/firefox/data/licenses.json` from committed project metadata. The workflow uploads a clean source ZIP via `--upload-source-code` (containing `extension/` including [`extension/README.md`](../extension/README.md) plus only `data/steam_to_gog*.json` and license text files `LICENSE`, `NOTICE`, `licenses/` — never `Makefile`, root docs, CI workflows, or `pipeline/`) so Mozilla reviewers can reproduce `extension/dist/firefox/` offline:
 
-- **Runtime requirement:** Node.js `>= 22` and `npm`
+- **Build environment:** Ubuntu 24.04 LTS with **Node.js `24.14.0`** and **npm `11.9.0`** (matching Mozilla's default reviewer environment; pinned via `volta` in `extension/package.json` for local dev and via `actions/setup-node@v4` in `.github/workflows/release.yml`). Output is platform-independent across ARM64 and x86_64.
 - **Build commands from the extracted source archive root:**
   ```bash
   cd extension
   npm ci
   npm run build:firefox
   ```
-- **Output directory:** `extension/dist/firefox/` (matches the contents of the signed `.xpi` excluding Mozilla's `META-INF/` signature files).
+- **Output directory:** `extension/dist/firefox/` (matches the contents of the signed `.xpi` excluding Mozilla's `META-INF/` signature files with zero `diff -ru` differences, including `data/licenses.json`).
 
 ---
 
@@ -125,7 +125,7 @@ Good Old Finder compiles TypeScript sources via `esbuild` (`bundle: true`, `mini
   - **Firefox (`>= 140.0`):** Firefox periodically checks `https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/extension/updates.json` (configured via `browser_specific_settings.gecko.update_url`), verifies the `sha256:` digest and Mozilla's signature on the `.xpi`, and updates the extension automatically in the background. Users can also trigger an immediate check in `about:addons` → gear icon → **Check for Updates**.
   - **Chrome / Chromium:** Because the Chrome build is distributed outside the Chrome Web Store as a Developer Mode unpacked package, Chrome does **not** auto-update it. Users update manually by downloading the latest `good-old-finder-chrome.zip`, extracting it over the same folder on disk (overwriting existing files), and clicking **Reload** on the extension card at `chrome://extensions/`.
 - **Game Match Catalog (`steam_to_gog.json`) Updates:**
-  - Independently of extension version releases, **both** Firefox and Chrome extensions automatically fetch updated game mappings from GitHub every 24 hours (or on demand via **Refresh Data** in the popup).
+  - Independently of extension version releases, **both** Firefox and Chrome extensions bundle a local catalog snapshot and allow manual refreshes via **Refresh Data** in the popup. Users can also opt in to automatic 24-hour catalog checks from jsDelivr CDN under **Settings → Automatic catalog updates** (disabled by default for privacy).
 
 ---
 

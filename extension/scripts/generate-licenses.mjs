@@ -19,7 +19,7 @@ const THIRD_PARTY_SERVICES = [
   },
 ];
 
-const PIPELINE_FALLBACKS = {
+const PIPELINE_LIBRARIES = {
   httpx: {
     version: '0.29.0',
     scope: 'pipeline-runtime',
@@ -131,8 +131,6 @@ const PIPELINE_FALLBACKS = {
   },
 };
 
-const normalizePyName = (name) => name.trim().toLowerCase().replace(/[-_.]+/g, '-');
-
 function normalizeRepoUrl(raw, fallbackHomepage) {
   const candidate = typeof raw === 'string' ? raw : raw?.url;
   const source = (candidate || fallbackHomepage || '').trim();
@@ -205,179 +203,56 @@ async function collectExtensionLibraries(extensionRoot, pkgJson) {
   return results;
 }
 
-function parsePyprojectDeps(tomlText) {
-  const extractArray = (sectionRegex, key) => {
-    const sectionMatch = tomlText.match(sectionRegex);
-    if (!sectionMatch) return [];
-    const arrMatch = sectionMatch[0].match(new RegExp(`^${key}\\s*=\\s*\\[([\\s\\S]*?)\\]`, 'm'));
-    if (!arrMatch) return [];
-    return [...arrMatch[1].matchAll(/"([^"]+)"/g)].map((m) => {
-      const spec = m[1].trim();
-      const nameMatch = spec.match(/^([A-Za-z0-9_.-]+)/);
-      return nameMatch ? nameMatch[1] : spec;
-    });
-  };
-  const optionalSeen = new Set();
-  const optionalDeps = [];
-  for (const extraKey of ['decision-model', 'decision-model-rocm']) {
-    for (const name of extractArray(
-      /\[project\.optional-dependencies\][\s\S]*?(?=\n\[|$)/,
-      extraKey,
-    )) {
-      const norm = normalizePyName(name);
-      if (optionalSeen.has(norm)) continue;
-      optionalSeen.add(norm);
-      optionalDeps.push({ name, scope: 'pipeline-optional' });
-    }
-  }
-  return [
-    ...extractArray(/\[project\][\s\S]*?(?=\n\[|$)/, 'dependencies').map((name) => ({
-      name,
-      scope: 'pipeline-runtime',
-    })),
-    ...optionalDeps,
-  ];
+function collectPipelineLibraries() {
+  return Object.entries(PIPELINE_LIBRARIES).map(([key, info]) => {
+    const displayName = info.displayName ?? key;
+    return {
+      name: displayName,
+      version: info.version,
+      scope: info.scope,
+      license: info.license,
+      repository: info.repository,
+      license_text: `SPDX-License-Identifier: ${info.license} (${displayName}@${info.version})`,
+    };
+  });
 }
 
-function parseUvLockVersions(lockText) {
-  const versions = new Map();
-  for (const block of lockText.split(/^\[\[package\]\]\s*$/m)) {
-    const nameMatch = block.match(/^name\s*=\s*"([^"]+)"/m);
-    const verMatch = block.match(/^version\s*=\s*"([^"]+)"/m);
-    if (nameMatch && verMatch) versions.set(normalizePyName(nameMatch[1]), verMatch[1]);
-  }
-  return versions;
-}
-
-function parseDistMetadata(metadataText) {
-  const headerBlock = metadataText.split(/\r?\n\r?\n/, 1)[0] ?? '';
-  const headers = new Map();
-  const projectUrls = [];
-  const classifiers = [];
-  let lastKey = null;
-  for (const line of headerBlock.split(/\r?\n/)) {
-    if (/^[ \t]+/.test(line) && lastKey) {
-      headers.set(lastKey, `${headers.get(lastKey) ?? ''}\n${line.trim()}`.trim());
-      continue;
-    }
-    const idx = line.indexOf(':');
-    if (idx === -1) continue;
-    const key = line.slice(0, idx).trim();
-    const val = line.slice(idx + 1).trim();
-    lastKey = key;
-    if (key === 'Project-URL') projectUrls.push(val);
-    else if (key === 'Classifier') classifiers.push(val);
-    else if (!headers.has(key)) headers.set(key, val);
-  }
-  let license = headers.get('License-Expression') ?? '';
-  const rawLicense = headers.get('License') ?? '';
-  if (!license && rawLicense && !/^copyright\b/i.test(rawLicense) && rawLicense.length <= 80) {
-    license = rawLicense;
-  }
-  if (!license) {
-    const cls = classifiers.find((c) => c.startsWith('License :: OSI Approved :: '));
-    if (cls) license = cls.split('::').pop().trim().replace(/\s+License$/i, '');
-  }
-  let repo = null;
-  for (const label of ['Repository', 'Source', 'Source Code', 'Code', 'GitHub', 'Homepage']) {
-    const hit = projectUrls.find((u) => u.toLowerCase().startsWith(`${label.toLowerCase()},`));
-    if (hit) {
-      repo = normalizeRepoUrl(hit.slice(hit.indexOf(',') + 1));
-      if (repo) break;
-    }
-  }
-  if (!repo) repo = normalizeRepoUrl(headers.get('Home-page') ?? headers.get('Home-Page'));
-  return { version: headers.get('Version') ?? null, license: license || null, repository: repo };
-}
-
-async function findDistInfoMap(pipelineRoot) {
-  const map = new Map();
-  const libDir = resolve(pipelineRoot, '.venv', 'lib');
-  if (!existsSync(libDir)) return map;
-  for (const pyDir of (await readdir(libDir, { withFileTypes: true })).filter(
-    (d) => d.isDirectory() && d.name.startsWith('python'),
-  )) {
-    const sitePackages = join(libDir, pyDir.name, 'site-packages');
-    if (!existsSync(sitePackages)) continue;
-    for (const entry of await readdir(sitePackages, { withFileTypes: true })) {
-      if (!entry.isDirectory() || !entry.name.endsWith('.dist-info')) continue;
-      const stem = entry.name.slice(0, -'.dist-info'.length);
-      const dashIdx = stem.lastIndexOf('-');
-      if (dashIdx > 0) map.set(normalizePyName(stem.slice(0, dashIdx)), join(sitePackages, entry.name));
-    }
-  }
-  return map;
-}
-
-async function collectPipelineLibraries(pipelineRoot) {
-  const pyprojectPath = resolve(pipelineRoot, 'pyproject.toml');
-  if (!existsSync(pyprojectPath)) {
-    return Object.entries(PIPELINE_FALLBACKS).map(([key, info]) => {
-      const displayName = info.displayName ?? key;
-      return {
-        name: displayName,
-        version: info.version,
-        scope: info.scope,
-        license: info.license,
-        repository: info.repository,
-        license_text: `SPDX-License-Identifier: ${info.license} (${displayName}@${info.version})`,
-      };
-    });
-  }
-  const pyprojectText = await readFile(pyprojectPath, 'utf8');
-  const lockPath = resolve(pipelineRoot, 'uv.lock');
-  const lockVersions = existsSync(lockPath)
-    ? parseUvLockVersions(await readFile(lockPath, 'utf8'))
-    : new Map();
-  const distInfoMap = await findDistInfoMap(pipelineRoot);
-  const results = [];
-  for (const { name, scope } of parsePyprojectDeps(pyprojectText)) {
-    const norm = normalizePyName(name);
-    const fallback = PIPELINE_FALLBACKS[norm] ?? { license: 'UNKNOWN', repository: null };
-    const distDir = distInfoMap.get(norm);
-    let version = lockVersions.get(norm) ?? 'unknown';
-    let license = fallback.license;
-    let repository = fallback.repository;
-    let licenseText = null;
-    if (distDir) {
-      const metaPath = join(distDir, 'METADATA');
-      if (existsSync(metaPath)) {
-        const parsed = parseDistMetadata(await readFile(metaPath, 'utf8'));
-        version = parsed.version ?? version;
-        license = parsed.license ?? license;
-        repository = parsed.repository ?? repository;
+async function resolveDeterministicTimestamp(datasetPath) {
+  if (datasetPath && existsSync(datasetPath)) {
+    try {
+      const parsed = JSON.parse(await readFile(datasetPath, 'utf8'));
+      if (typeof parsed?.generated_at === 'string') {
+        const dt = new Date(parsed.generated_at);
+        if (!Number.isNaN(dt.getTime())) {
+          return dt.toISOString().replace(/\.\d{3}Z$/, 'Z');
+        }
       }
-      licenseText =
-        (await readFirstLicenseFile(join(distDir, 'licenses'))) ??
-        (await readFirstLicenseFile(distDir));
+    } catch {
+      // Fall through to current UTC timestamp if dataset JSON is unavailable.
     }
-    results.push({
-      name,
-      version,
-      scope,
-      license,
-      repository,
-      license_text:
-        licenseText ||
-        `SPDX-License-Identifier: ${license}. Pinned version ${version} from pipeline/uv.lock (install pipeline/.venv for full bundled distribution license text).`,
-    });
   }
-  return results;
+  return new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
 
-export async function generateLicensesBundle(repoRoot, extensionRoot) {
-  const [projectLicense, noticeText, ccByNcText, apache2Text, extPkgRaw] = await Promise.all([
-    readFile(resolve(repoRoot, 'LICENSE'), 'utf8'),
-    readFile(resolve(repoRoot, 'NOTICE'), 'utf8'),
-    readFile(resolve(repoRoot, 'licenses', 'CC-BY-NC-4.0.txt'), 'utf8'),
-    readFile(resolve(repoRoot, 'licenses', 'APACHE-2.0.txt'), 'utf8'),
-    readFile(resolve(extensionRoot, 'package.json'), 'utf8'),
-  ]);
+export async function generateLicensesBundle(
+  repoRoot,
+  extensionRoot,
+  datasetPath = resolve(repoRoot, 'data', 'steam_to_gog.json'),
+) {
+  const [projectLicense, noticeText, ccByNcText, apache2Text, extPkgRaw, generatedAt] =
+    await Promise.all([
+      readFile(resolve(repoRoot, 'LICENSE'), 'utf8'),
+      readFile(resolve(repoRoot, 'NOTICE'), 'utf8'),
+      readFile(resolve(repoRoot, 'licenses', 'CC-BY-NC-4.0.txt'), 'utf8'),
+      readFile(resolve(repoRoot, 'licenses', 'APACHE-2.0.txt'), 'utf8'),
+      readFile(resolve(extensionRoot, 'package.json'), 'utf8'),
+      resolveDeterministicTimestamp(datasetPath),
+    ]);
   const extLibraries = await collectExtensionLibraries(extensionRoot, JSON.parse(extPkgRaw));
-  const pyLibraries = await collectPipelineLibraries(resolve(repoRoot, 'pipeline'));
+  const pyLibraries = collectPipelineLibraries();
   return {
     version: 1,
-    generated_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+    generated_at: generatedAt,
     project: {
       name: 'Good Old Finder',
       license: 'MIT',
