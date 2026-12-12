@@ -1,7 +1,11 @@
 {
   "version": 1,
-  "generated_at": "2026-12-11T15:01:59Z",
+  "generated_at": "2026-12-12T09:51:10Z",
   "matches": {
+    "2280": {
+      "gog_id": "1317223010",
+      "url": "https://www.gog.com/en/game/doom_doom_ii"
+    },
     "32900": {
       "gog_id": "2081165399",
       "url": "https://www.gog.com/en/game/restaurant_empire_bundle"
@@ -38,6 +42,10 @@
       "gog_id": "1447106073",
       "url": "https://www.gog.com/en/game/prison_architect_starter_edition"
     },
+    "236850": {
+      "gog_id": "1566152741",
+      "url": "https://www.gog.com/en/game/europa_universalis_iv_starter_edition_2024"
+    },
     "252190": {
       "gog_id": "1988808085",
       "url": "https://www.gog.com/en/game/defenders_quest_2_mists_of_ruin"
@@ -62,6 +70,10 @@
       "gog_id": "1709371377",
       "url": "https://www.gog.com/en/game/gunslugs"
     },
+    "392160": {
+      "gog_id": "1572182745",
+      "url": "https://www.gog.com/en/game/x4_foundations"
+    },
     "453090": {
       "gog_id": "1214198742",
       "url": "https://www.gog.com/en/game/parkitect_deluxe"
@@ -77,6 +89,14 @@
     "472420": {
       "gog_id": "1691741958",
       "url": "https://www.gog.com/en/game/duke_grabowski_mighty_swashbuckler_deluxe"
+    },
+    "494730": {
+      "gog_id": "2031000462",
+      "url": "https://www.gog.com/en/game/galacticare"
+    },
+    "494840": {
+      "gog_id": "1771607985",
+      "url": "https://www.gog.com/en/game/uboat"
     },
     "532790": {
       "gog_id": "1308733567",
@@ -110,25 +130,61 @@
       "gog_id": "1730761582",
       "url": "https://www.gog.com/en/game/the_siege_and_the_sandfox"
     },
+    "688060": {
+      "gog_id": "1301888900",
+      "url": "https://www.gog.com/en/game/odd_realm"
+    },
     "690830": {
       "gog_id": "1446930743",
       "url": "https://www.gog.com/en/game/foundation"
+    },
+    "721180": {
+      "gog_id": "1135575116",
+      "url": "https://www.gog.com/en/game/dustborn"
+    },
+    "763180": {
+      "gog_id": "1860935568",
+      "url": "https://www.gog.com/en/game/anima_flux"
     },
     "771870": {
       "gog_id": "1762190036",
       "url": "https://www.gog.com/en/game/bullet_runner"
     },
+    "780310": {
+      "gog_id": "1420296461",
+      "url": "https://www.gog.com/en/game/the_riftbreaker_deluxe_edition"
+    },
+    "784150": {
+      "gog_id": "1860281269",
+      "url": "https://www.gog.com/en/game/workers_resources_soviet_republic"
+    },
     "821250": {
       "gog_id": "2052553067",
       "url": "https://www.gog.com/en/game/flotsam"
+    },
+    "832500": {
+      "gog_id": "1471388865",
+      "url": "https://www.gog.com/en/game/3_minutes_to_midnight_a_comedy_graphic_adventure"
     },
     "866570": {
       "gog_id": "2049411947",
       "url": "https://www.gog.com/en/game/system_shock_2_25th_anniversary_remaster"
     },
+    "867210": {
+      "gog_id": "1097426220",
+      "url": "https://www.gog.com/en/game/songs_of_conquest"
+    },
+    "883230": {
+      "gog_id": "2104035837",
+      "url": "https://www.gog.com/en/game/times_galaxy"
+    },
     "903930": {
       "gog_id": "2135254565",
       "url": "https://www.gog.com/en/game/brigador_killers_deluxe_edition"
+    },
+    "908360": {
+      "gog_id": "1810633427",
+      "url": "https://www.gog.com/en/game/monomyth"
     },
     "912840": {
       "gog_id": "1487406969",
@@ -150,6 +206,10 @@
       "gog_id": "1589675197",
       "url": "https://www.gog.com/en/game/space_haven"
     },
+    "986130": {
+      "gog_id": "1563605244",
+      "url": "https://www.gog.com/en/game/shadows_of_doubt_supporter_bundle"
+    },
     "990380": {
       "gog_id": "1253025084",
       "url": "https://www.gog.com/en/game/metal_eden"
@@ -166,6 +226,10 @@
       "gog_id": "1081061667",
       "url": "https://www.gog.com/en/game/chernobylite_premium_edition"
     },
+    "1028310": {
+      "gog_id": "1089181037",
+      "url": "https://www.gog.com/en/game/book_of_hours_anthology_edition"
+    },
     "1029780": {
       "gog_id": "1697094317",
       "url": "https://www.gog.com/en/game/going_medieval"
@@ -174,9 +238,17 @@
       "gog_id": "1558393671",
       "url": "https://www.gog.com/en/game/hollow_knight_silksong"
     },
+    "1032740": {
+      "gog_id": "1929067392",
+      "url": "https://www.gog.com/en/game/how_to_build_a_flying_city"
+    },
     "1034140": {
       "gog_id": "2033799141",
       "url": "https://www.gog.com/en/game/subverse"
+    },
+    "1069160": {
+      "gog_id": "1514991646",
+      "url": "https://www.gog.com/en/game/skald_against_the_black_priory"
     },
     "1072550": {
       "gog_id": "1681700510",
@@ -185,6 +257,10 @@
     "1074280": {
       "gog_id": "1491256552",
       "url": "https://www.gog.com/en/game/oirbo"
+    },
+    "1076750": {
+      "gog_id": "1630833604",
+      "url": "https://www.gog.com/en/game/dream_engines_nomad_cities"
     },
     "1082190": {
       "gog_id": "1440468422",
@@ -198,6 +274,10 @@
       "gog_id": "1259735298",
       "url": "https://www.gog.com/en/game/kingdom_of_night"
     },
+    "1098770": {
+      "gog_id": "1602588462",
+      "url": "https://www.gog.com/en/game/the_crimson_diamond"
+    },
     "1105670": {
       "gog_id": "1127628732",
       "url": "https://www.gog.com/en/game/the_last_spell_legendary_edition"
@@ -205,6 +285,10 @@
     "1116480": {
       "gog_id": "1309298705",
       "url": "https://www.gog.com/en/game/slender_threads"
+    },
+    "1121320": {
+      "gog_id": "1786008709",
+      "url": "https://www.gog.com/en/game/chains_of_fury"
     },
     "1124420": {
       "gog_id": "1471295151",
@@ -229,6 +313,10 @@
     "1154960": {
       "gog_id": "1466090483",
       "url": "https://www.gog.com/en/game/ardenfall"
+    },
+    "1157740": {
+      "gog_id": "2036598559",
+      "url": "https://www.gog.com/en/game/iron_meat"
     },
     "1159090": {
       "gog_id": "1800289209",
@@ -262,9 +350,21 @@
       "gog_id": "1443870075",
       "url": "https://www.gog.com/en/game/ved"
     },
+    "1183850": {
+      "gog_id": "1469060845",
+      "url": "https://www.gog.com/en/game/pneumata"
+    },
     "1184370": {
       "gog_id": "1882046319",
       "url": "https://www.gog.com/en/game/pathfinder_wrath_of_the_rigtheous_game_of_the_year_edition"
+    },
+    "1189220": {
+      "gog_id": "1426562478",
+      "url": "https://www.gog.com/en/game/exophobia"
+    },
+    "1202200": {
+      "gog_id": "1224353136",
+      "url": "https://www.gog.com/en/game/paleo_pines_halloween_bundle"
     },
     "1205270": {
       "gog_id": "1339157411",
@@ -290,6 +390,10 @@
       "gog_id": "1657623040",
       "url": "https://www.gog.com/en/game/rosewater"
     },
+    "1232580": {
+      "gog_id": "2146936074",
+      "url": "https://www.gog.com/en/game/knock_on_the_coffin_lid"
+    },
     "1234990": {
       "gog_id": "1972873494",
       "url": "https://www.gog.com/en/game/pry_into_the_void"
@@ -297,6 +401,10 @@
     "1244800": {
       "gog_id": "2129541333",
       "url": "https://www.gog.com/en/game/terraformers_collection"
+    },
+    "1248080": {
+      "gog_id": "1347621305",
+      "url": "https://www.gog.com/en/game/cygni"
     },
     "1263240": {
       "gog_id": "1322527974",
@@ -310,13 +418,29 @@
       "gog_id": "1732747264",
       "url": "https://www.gog.com/en/game/together_in_battle"
     },
+    "1272320": {
+      "gog_id": "1946916562",
+      "url": "https://www.gog.com/en/game/diplomacy_is_not_an_option"
+    },
     "1275550": {
       "gog_id": "1925961964",
       "url": "https://www.gog.com/en/game/arctic_awakening"
     },
+    "1277130": {
+      "gog_id": "1326221139",
+      "url": "https://www.gog.com/en/game/deathbound"
+    },
     "1281040": {
       "gog_id": "1103818610",
       "url": "https://www.gog.com/en/game/baby_steps"
+    },
+    "1286990": {
+      "gog_id": "1572894987",
+      "url": "https://www.gog.com/en/game/conscript"
+    },
+    "1287530": {
+      "gog_id": "1388358094",
+      "url": "https://www.gog.com/en/game/lords_and_villeins_the_great_houses_edition"
     },
     "1289720": {
       "gog_id": "1528554507",
@@ -330,6 +454,10 @@
       "gog_id": "1726399793",
       "url": "https://www.gog.com/en/game/adventure_of_samsara"
     },
+    "1296610": {
+      "gog_id": "1155924803",
+      "url": "https://www.gog.com/en/game/peglin"
+    },
     "1297900": {
       "gog_id": "1537831577",
       "url": "https://www.gog.com/en/game/gothic_1_remake"
@@ -341,6 +469,10 @@
     "1299290": {
       "gog_id": "1448685189",
       "url": "https://www.gog.com/en/game/somber_echoes"
+    },
+    "1299690": {
+      "gog_id": "1883089802",
+      "url": "https://www.gog.com/en/game/gori_cuddly_carnage"
     },
     "1304280": {
       "gog_id": "1174733633",
@@ -374,6 +506,14 @@
       "gog_id": "1748339827",
       "url": "https://www.gog.com/en/game/becastled"
     },
+    "1330660": {
+      "gog_id": "1459426075",
+      "url": "https://www.gog.com/en/game/train_life_a_railway_simulator"
+    },
+    "1337760": {
+      "gog_id": "1215309094",
+      "url": "https://www.gog.com/en/game/potion_permit_complete_edition"
+    },
     "1342690": {
       "gog_id": "1993347488",
       "url": "https://www.gog.com/en/game/radiolight"
@@ -398,9 +538,21 @@
       "gog_id": "1813195186",
       "url": "https://www.gog.com/en/game/marshmallow_all_the_way_home"
     },
+    "1372000": {
+      "gog_id": "1958841280",
+      "url": "https://www.gog.com/en/game/flowstone_saga"
+    },
+    "1372660": {
+      "gog_id": "1804631901",
+      "url": "https://www.gog.com/en/game/an_amazing_wizard_demo"
+    },
     "1373090": {
       "gog_id": "1619000895",
       "url": "https://www.gog.com/en/game/yes_your_grace_2_snowfall"
+    },
+    "1373960": {
+      "gog_id": "1366870568",
+      "url": "https://www.gog.com/en/game/indika"
     },
     "1374860": {
       "gog_id": "1641966950",
@@ -426,9 +578,25 @@
       "gog_id": "1907797192",
       "url": "https://www.gog.com/en/game/aztecs_the_last_sun"
     },
+    "1416960": {
+      "gog_id": "1926646258",
+      "url": "https://www.gog.com/en/game/everafter_falls"
+    },
     "1425180": {
       "gog_id": "1761731394",
       "url": "https://www.gog.com/en/game/vessels_of_decay"
+    },
+    "1428520": {
+      "gog_id": "1091750624",
+      "url": "https://www.gog.com/en/game/mech_engineer"
+    },
+    "1429850": {
+      "gog_id": "1600194878",
+      "url": "https://www.gog.com/en/game/sumerian_six"
+    },
+    "1432850": {
+      "gog_id": "2061867517",
+      "url": "https://www.gog.com/en/game/farewell_north"
     },
     "1435410": {
       "gog_id": "1575323267",
@@ -441,6 +609,10 @@
     "1447650": {
       "gog_id": "1566560444",
       "url": "https://www.gog.com/en/game/space_station_designer"
+    },
+    "1454960": {
+      "gog_id": "2033569195",
+      "url": "https://www.gog.com/en/game/dark_sky"
     },
     "1465550": {
       "gog_id": "1744182176",
@@ -462,6 +634,18 @@
       "gog_id": "1186521704",
       "url": "https://www.gog.com/en/game/reality_break"
     },
+    "1478850": {
+      "gog_id": "1718766484",
+      "url": "https://www.gog.com/en/game/vendir_plague_of_lies"
+    },
+    "1485690": {
+      "gog_id": "1631763702",
+      "url": "https://www.gog.com/en/game/potion_tycoon"
+    },
+    "1487560": {
+      "gog_id": "1641407586",
+      "url": "https://www.gog.com/en/game/starcrawlers_chimera"
+    },
     "1491410": {
       "gog_id": "2079763780",
       "url": "https://www.gog.com/en/game/eternal_strands"
@@ -473,6 +657,10 @@
     "1493440": {
       "gog_id": "1415559694",
       "url": "https://www.gog.com/en/game/tormentor"
+    },
+    "1493520": {
+      "gog_id": "1729763132",
+      "url": "https://www.gog.com/en/game/beat_hazard_3"
     },
     "1494810": {
       "gog_id": "1163819466",
@@ -487,16 +675,24 @@
       "url": "https://www.gog.com/en/game/tank_squad"
     },
     "1510470": {
-      "gog_id": "2126389668",
-      "url": "https://www.gog.com/en/game/prim_demo"
+      "gog_id": "2062710536",
+      "url": "https://www.gog.com/en/game/prim"
     },
     "1515000": {
       "gog_id": "1929718166",
       "url": "https://www.gog.com/en/game/wild_country"
     },
+    "1522160": {
+      "gog_id": "1250684333",
+      "url": "https://www.gog.com/en/game/disney_epic_mickey_rebrushed"
+    },
     "1534340": {
       "gog_id": "1834728952",
       "url": "https://www.gog.com/en/game/fida_puti_samurai_set"
+    },
+    "1536090": {
+      "gog_id": "2026258967",
+      "url": "https://www.gog.com/en/game/echoes_of_plum_grove"
     },
     "1546080": {
       "gog_id": "1234008475",
@@ -506,6 +702,18 @@
       "gog_id": "1664517546",
       "url": "https://www.gog.com/en/game/raidborn_premium_edition"
     },
+    "1552140": {
+      "gog_id": "1292729587",
+      "url": "https://www.gog.com/en/game/suzukuri_dungeon_karin_in_the_mountain"
+    },
+    "1555910": {
+      "gog_id": "1436868350",
+      "url": "https://www.gog.com/en/game/wet_nightmares"
+    },
+    "1563870": {
+      "gog_id": "2023189858",
+      "url": "https://www.gog.com/en/game/lesson_learned"
+    },
     "1567530": {
       "gog_id": "1801069603",
       "url": "https://www.gog.com/en/game/vlad_circus_curse_of_asmodeus"
@@ -513,6 +721,14 @@
     "1573280": {
       "gog_id": "1938960957",
       "url": "https://www.gog.com/en/game/ww2_rebuilder_gold_edition"
+    },
+    "1574820": {
+      "gog_id": "1930246738",
+      "url": "https://www.gog.com/en/game/until_then"
+    },
+    "1574870": {
+      "gog_id": "1101195027",
+      "url": "https://www.gog.com/en/game/usc_counterforce"
     },
     "1575810": {
       "gog_id": "1463088381",
@@ -522,13 +738,29 @@
       "gog_id": "1824652164",
       "url": "https://www.gog.com/en/game/survive_the_fall"
     },
+    "1579390": {
+      "gog_id": "1191988292",
+      "url": "https://www.gog.com/en/game/spiral"
+    },
     "1581100": {
       "gog_id": "1889756815",
       "url": "https://www.gog.com/en/game/bittersweet_birthday"
     },
+    "1581490": {
+      "gog_id": "2134608058",
+      "url": "https://www.gog.com/en/game/the_phantom_fellows"
+    },
+    "1582650": {
+      "gog_id": "1441020563",
+      "url": "https://www.gog.com/en/game/caravan_sandwitch"
+    },
     "1583520": {
       "gog_id": "1928945121",
       "url": "https://www.gog.com/en/game/under_the_island"
+    },
+    "1585180": {
+      "gog_id": "1254250206",
+      "url": "https://www.gog.com/en/game/drova_forsaken_kin"
     },
     "1587130": {
       "gog_id": "1652265782",
@@ -562,6 +794,10 @@
       "gog_id": "1855265933",
       "url": "https://www.gog.com/en/game/the_alters"
     },
+    "1601580": {
+      "gog_id": "1728870436",
+      "url": "https://www.gog.com/en/game/frostpunk_2"
+    },
     "1604630": {
       "gog_id": "1566250117",
       "url": "https://www.gog.com/en/game/kriophobia"
@@ -574,17 +810,41 @@
       "gog_id": "1978170800",
       "url": "https://www.gog.com/en/game/unusual_findings"
     },
+    "1611600": {
+      "gog_id": "1178636130",
+      "url": "https://www.gog.com/en/game/warno"
+    },
+    "1614440": {
+      "gog_id": "1882554410",
+      "url": "https://www.gog.com/en/game/bo_path_of_the_teal_lotus"
+    },
+    "1619230": {
+      "gog_id": "1313240513",
+      "url": "https://www.gog.com/en/game/the_star_named_eos"
+    },
     "1620730": {
       "gog_id": "1774500758",
       "url": "https://www.gog.com/en/game/hell_is_us"
+    },
+    "1621690": {
+      "gog_id": "1084933262",
+      "url": "https://www.gog.com/en/game/core_keeper"
     },
     "1626620": {
       "gog_id": "2127467286",
       "url": "https://www.gog.com/en/game/koira"
     },
+    "1627570": {
+      "gog_id": "1314181310",
+      "url": "https://www.gog.com/en/game/the_plucky_squire"
+    },
     "1631230": {
       "gog_id": "1742283541",
       "url": "https://www.gog.com/en/game/grimstar_crystals_are_the_new_oil"
+    },
+    "1631470": {
+      "gog_id": "1537683156",
+      "url": "https://www.gog.com/en/game/critter_cove"
     },
     "1635500": {
       "gog_id": "1983408801",
@@ -605,6 +865,10 @@
     "1640400": {
       "gog_id": "1120985759",
       "url": "https://www.gog.com/en/game/janosik_2"
+    },
+    "1640630": {
+      "gog_id": "1074303835",
+      "url": "https://www.gog.com/en/game/heading_out"
     },
     "1643320": {
       "gog_id": "1769087520",
@@ -634,13 +898,25 @@
       "gog_id": "1592003664",
       "url": "https://www.gog.com/en/game/age_of_wonders_4_starter_edition"
     },
+    "1671720": {
+      "gog_id": "1893457940",
+      "url": "https://www.gog.com/en/game/athenian_rhapsody"
+    },
     "1672810": {
       "gog_id": "1785970306",
       "url": "https://www.gog.com/en/game/mio_memories_in_orbit"
     },
+    "1674820": {
+      "gog_id": "1761114940",
+      "url": "https://www.gog.com/en/game/tfc_the_fertile_crescent"
+    },
     "1674830": {
       "gog_id": "1104090907",
       "url": "https://www.gog.com/en/game/victory_at_sea_atlantic_world_war_ii_naval_warfare"
+    },
+    "1675830": {
+      "gog_id": "2071181157",
+      "url": "https://www.gog.com/en/game/1000xresist"
     },
     "1681430": {
       "gog_id": "1846774951",
@@ -654,9 +930,21 @@
       "gog_id": "1381052621",
       "url": "https://www.gog.com/en/game/nearmage"
     },
+    "1687700": {
+      "gog_id": "1950469242",
+      "url": "https://www.gog.com/en/game/crash_time_undercover"
+    },
     "1689390": {
       "gog_id": "2021953714",
       "url": "https://www.gog.com/en/game/mythrealm"
+    },
+    "1691190": {
+      "gog_id": "1980363786",
+      "url": "https://www.gog.com/en/game/rogue_waters"
+    },
+    "1692550": {
+      "gog_id": "1258452737",
+      "url": "https://www.gog.com/en/game/the_journey_of_autumn"
     },
     "1699230": {
       "gog_id": "1807870850",
@@ -666,6 +954,14 @@
       "gog_id": "1414368460",
       "url": "https://www.gog.com/en/game/sengoku_dynasty"
     },
+    "1707710": {
+      "gog_id": "1508704615",
+      "url": "https://www.gog.com/en/game/puppet_house"
+    },
+    "1709730": {
+      "gog_id": "1249415623",
+      "url": "https://www.gog.com/en/game/beyond_the_edge_of_owlsgard_deluxe_edition"
+    },
     "1709880": {
       "gog_id": "1690056578",
       "url": "https://www.gog.com/en/game/loco_motive"
@@ -673,6 +969,14 @@
     "1711700": {
       "gog_id": "2091609572",
       "url": "https://www.gog.com/en/game/sounos_curse"
+    },
+    "1712350": {
+      "gog_id": "1211603686",
+      "url": "https://www.gog.com/en/game/riven"
+    },
+    "1716310": {
+      "gog_id": "1689105266",
+      "url": "https://www.gog.com/en/game/awaken_astral_blade_deluxe_edition_2"
     },
     "1717190": {
       "gog_id": "1359270943",
@@ -682,9 +986,17 @@
       "gog_id": "1716387415",
       "url": "https://www.gog.com/en/game/mandragora_whispers_of_the_witch_tree"
     },
+    "1722700": {
+      "gog_id": "1218630756",
+      "url": "https://www.gog.com/en/game/fireside"
+    },
     "1724140": {
       "gog_id": "1311462573",
       "url": "https://www.gog.com/en/game/craftomation_101_programming_craft"
+    },
+    "1733170": {
+      "gog_id": "1187373403",
+      "url": "https://www.gog.com/en/game/killing_time_resurrected"
     },
     "1734680": {
       "gog_id": "1331823035",
@@ -698,17 +1010,37 @@
       "gog_id": "1458460306",
       "url": "https://www.gog.com/en/game/cop_bastard_deluxe_edition"
     },
+    "1750770": {
+      "gog_id": "2046486768",
+      "url": "https://www.gog.com/en/game/starcom_unknown_space"
+    },
     "1751730": {
       "gog_id": "2146521586",
       "url": "https://www.gog.com/en/game/fire_and_ashes"
+    },
+    "1763030": {
+      "gog_id": "1889262144",
+      "url": "https://www.gog.com/en/game/master_key"
+    },
+    "1769130": {
+      "gog_id": "1316596741",
+      "url": "https://www.gog.com/en/game/the_ancients"
     },
     "1771300": {
       "gog_id": "1076704248",
       "url": "https://www.gog.com/en/game/kingdom_come_deliverance_ii"
     },
+    "1771980": {
+      "gog_id": "2097780718",
+      "url": "https://www.gog.com/en/game/the_operator"
+    },
     "1780070": {
       "gog_id": "1094798140",
       "url": "https://www.gog.com/en/game/seeds_of_calamity"
+    },
+    "1781890": {
+      "gog_id": "1147253767",
+      "url": "https://www.gog.com/en/game/the_coma_2b_catacomb"
     },
     "1794880": {
       "gog_id": "1566737619",
@@ -722,9 +1054,17 @@
       "gog_id": "1097598185",
       "url": "https://www.gog.com/en/game/labyrinth_of_the_demon_king"
     },
+    "1807220": {
+      "gog_id": "1972984122",
+      "url": "https://www.gog.com/en/game/welcome_to_empyreum"
+    },
     "1807360": {
       "gog_id": "1763953268",
       "url": "https://www.gog.com/en/game/dreadful_river"
+    },
+    "1807810": {
+      "gog_id": "1208101406",
+      "url": "https://www.gog.com/en/game/the_axis_unseen"
     },
     "1808680": {
       "gog_id": "1162644122",
@@ -754,6 +1094,10 @@
       "gog_id": "2056050499",
       "url": "https://www.gog.com/en/game/gravelord"
     },
+    "1826090": {
+      "gog_id": "2106668030",
+      "url": "https://www.gog.com/en/game/kalyzmyr"
+    },
     "1829270": {
       "gog_id": "1422676057",
       "url": "https://www.gog.com/en/game/roadout"
@@ -766,9 +1110,21 @@
       "gog_id": "1763633750",
       "url": "https://www.gog.com/en/game/fountains"
     },
+    "1843540": {
+      "gog_id": "1173472993",
+      "url": "https://www.gog.com/en/game/akimbot"
+    },
     "1848440": {
       "gog_id": "1432087047",
       "url": "https://www.gog.com/en/game/foolish_mortals"
+    },
+    "1861120": {
+      "gog_id": "1354287537",
+      "url": "https://www.gog.com/en/game/line_time"
+    },
+    "1865930": {
+      "gog_id": "2131397412",
+      "url": "https://www.gog.com/en/game/space_prison"
     },
     "1865960": {
       "gog_id": "2086493490",
@@ -778,17 +1134,41 @@
       "gog_id": "1147922764",
       "url": "https://www.gog.com/en/game/the_edge_of_allegoria"
     },
+    "1872780": {
+      "gog_id": "2036247277",
+      "url": "https://www.gog.com/en/game/murder_on_space_station_52"
+    },
+    "1874550": {
+      "gog_id": "1413027245",
+      "url": "https://www.gog.com/en/game/moonfire_a_seekers_saga"
+    },
+    "1875060": {
+      "gog_id": "1136049934",
+      "url": "https://www.gog.com/en/game/reus_2"
+    },
     "1875580": {
       "gog_id": "1413488655",
       "url": "https://www.gog.com/en/game/mina_the_hollower"
+    },
+    "1876590": {
+      "gog_id": "1577997347",
+      "url": "https://www.gog.com/en/game/i_am_your_beast"
     },
     "1880610": {
       "gog_id": "1382025145",
       "url": "https://www.gog.com/en/game/deliver_at_all_costs"
     },
+    "1885110": {
+      "gog_id": "1578053756",
+      "url": "https://www.gog.com/en/game/cryptmaster"
+    },
     "1885930": {
       "gog_id": "1142787622",
       "url": "https://www.gog.com/en/game/gigasword"
+    },
+    "1889740": {
+      "gog_id": "1758114530",
+      "url": "https://www.gog.com/en/game/paper_trail"
     },
     "1892100": {
       "gog_id": "2100449574",
@@ -797,6 +1177,14 @@
     "1892750": {
       "gog_id": "1694486959",
       "url": "https://www.gog.com/en/game/regulators"
+    },
+    "1894470": {
+      "gog_id": "1858070354",
+      "url": "https://www.gog.com/en/game/pandaty"
+    },
+    "1897110": {
+      "gog_id": "1234073027",
+      "url": "https://www.gog.com/en/game/edge_of_sanity"
     },
     "1900250": {
       "gog_id": "1521373707",
@@ -842,9 +1230,21 @@
       "gog_id": "1989027205",
       "url": "https://www.gog.com/en/game/arcadia_fallen_ii"
     },
+    "1924780": {
+      "gog_id": "1302781809",
+      "url": "https://www.gog.com/en/game/arzette_the_jewel_of_faramore_digital_deluxe_bundle"
+    },
+    "1928540": {
+      "gog_id": "2054255205",
+      "url": "https://www.gog.com/en/game/horticular_build_a_garden_attract_wildlife"
+    },
     "1933370": {
       "gog_id": "1749756718",
       "url": "https://www.gog.com/en/game/mark_of_the_deep"
+    },
+    "1933840": {
+      "gog_id": "1263921885",
+      "url": "https://www.gog.com/en/game/moon_mystery"
     },
     "1937880": {
       "gog_id": "1649690928",
@@ -854,13 +1254,29 @@
       "gog_id": "1913376893",
       "url": "https://www.gog.com/en/game/go_home_annie"
     },
+    "1939970": {
+      "gog_id": "1484887196",
+      "url": "https://www.gog.com/en/game/nobody_wants_to_die"
+    },
     "1941370": {
       "gog_id": "2079891661",
       "url": "https://www.gog.com/en/game/dancin_divas"
     },
+    "1942280": {
+      "gog_id": "1638201898",
+      "url": "https://www.gog.com/en/game/brotato_supporter_bundle"
+    },
     "1943730": {
       "gog_id": "2141207403",
       "url": "https://www.gog.com/en/game/wicked_island"
+    },
+    "1944310": {
+      "gog_id": "1375443460",
+      "url": "https://www.gog.com/en/game/whispers_in_the_moss"
+    },
+    "1962890": {
+      "gog_id": "1405176446",
+      "url": "https://www.gog.com/en/game/in_heat_lustful_nights"
     },
     "1962950": {
       "gog_id": "2137859649",
@@ -870,6 +1286,10 @@
       "gog_id": "1561928791",
       "url": "https://www.gog.com/en/game/aphelion"
     },
+    "1966970": {
+      "gog_id": "1447293176",
+      "url": "https://www.gog.com/en/game/ingression"
+    },
     "1969810": {
       "gog_id": "1470464512",
       "url": "https://www.gog.com/en/game/enter_the_chronosphere"
@@ -878,21 +1298,45 @@
       "gog_id": "1307628548",
       "url": "https://www.gog.com/en/game/crystals_of_irm"
     },
+    "1973310": {
+      "gog_id": "1892000832",
+      "url": "https://www.gog.com/en/game/phoenix_springs"
+    },
     "1975280": {
       "gog_id": "1237976550",
       "url": "https://www.gog.com/en/game/between_two_worlds_special_edition"
+    },
+    "1978590": {
+      "gog_id": "1983918143",
+      "url": "https://www.gog.com/en/game/anger_foot"
     },
     "1982120": {
       "gog_id": "2015942036",
       "url": "https://www.gog.com/en/game/paper_animal_adventure"
     },
+    "1983300": {
+      "gog_id": "1230360115",
+      "url": "https://www.gog.com/en/game/paper_ghost_stories_third_eye_open"
+    },
     "1983620": {
       "gog_id": "2040733521",
       "url": "https://www.gog.com/en/game/infinitevania"
     },
+    "1985050": {
+      "gog_id": "1608211875",
+      "url": "https://www.gog.com/en/game/field_of_glory_kingdoms"
+    },
     "1989070": {
       "gog_id": "1173453440",
       "url": "https://www.gog.com/en/game/synergy"
+    },
+    "1989320": {
+      "gog_id": "1527048819",
+      "url": "https://www.gog.com/en/game/astor_blade_of_the_monolith"
+    },
+    "1996010": {
+      "gog_id": "1109825617",
+      "url": "https://www.gog.com/en/game/crow_country"
     },
     "1996390": {
       "gog_id": "1713106360",
@@ -914,9 +1358,21 @@
       "gog_id": "1224331459",
       "url": "https://www.gog.com/en/game/voidling_bound"
     },
+    "2005010": {
+      "gog_id": "2080489491",
+      "url": "https://www.gog.com/en/game/warhammer_40000_boltgun_forges_of_corruption_edition"
+    },
+    "2012670": {
+      "gog_id": "1642065793",
+      "url": "https://www.gog.com/en/game/maiden_cops"
+    },
     "2016820": {
       "gog_id": "1526202614",
       "url": "https://www.gog.com/en/game/maelstrom_legacy_the_tesla_mystery"
+    },
+    "2017620": {
+      "gog_id": "1698642015",
+      "url": "https://www.gog.com/en/game/beloved_rapture"
     },
     "2019760": {
       "gog_id": "1775684513",
@@ -930,13 +1386,25 @@
       "gog_id": "1692697494",
       "url": "https://www.gog.com/en/game/die_in_the_dungeon"
     },
+    "2052040": {
+      "gog_id": "1859338654",
+      "url": "https://www.gog.com/en/game/golden_lap"
+    },
     "2052160": {
       "gog_id": "1697018444",
       "url": "https://www.gog.com/en/game/dont_die_collect_loot"
     },
+    "2052990": {
+      "gog_id": "1588488761",
+      "url": "https://www.gog.com/en/game/my_lovely_empress"
+    },
     "2054660": {
       "gog_id": "1638016837",
       "url": "https://www.gog.com/en/game/disney_illusion_island_starring_mickey_and_friends"
+    },
+    "2058150": {
+      "gog_id": "1347517438",
+      "url": "https://www.gog.com/en/game/duck_paradox_digital_deluxe_edition"
     },
     "2058730": {
       "gog_id": "1710471232",
@@ -946,6 +1414,10 @@
       "gog_id": "1886673828",
       "url": "https://www.gog.com/en/game/forgotlings"
     },
+    "2060590": {
+      "gog_id": "1168516524",
+      "url": "https://www.gog.com/en/game/wilmot_works_it_out"
+    },
     "2062380": {
       "gog_id": "1910404586",
       "url": "https://www.gog.com/en/game/roots_in_the_sky_the_hand_of_glory_2"
@@ -953,6 +1425,10 @@
     "2066020": {
       "gog_id": "1082969636",
       "url": "https://www.gog.com/en/game/soulstone_survivors"
+    },
+    "2067050": {
+      "gog_id": "1255050011",
+      "url": "https://www.gog.com/en/game/squirrel_with_a_gun"
     },
     "2067310": {
       "gog_id": "1449555183",
@@ -962,17 +1438,37 @@
       "gog_id": "1698321962",
       "url": "https://www.gog.com/en/game/esophaguys"
     },
+    "2073490": {
+      "gog_id": "1604363030",
+      "url": "https://www.gog.com/en/game/to_the_stars"
+    },
+    "2081080": {
+      "gog_id": "1771890724",
+      "url": "https://www.gog.com/en/game/capes"
+    },
     "2083660": {
       "gog_id": "1438752943",
       "url": "https://www.gog.com/en/game/littlelands"
+    },
+    "2084000": {
+      "gog_id": "1104084973",
+      "url": "https://www.gog.com/en/game/shogun_showdown"
     },
     "2085620": {
       "gog_id": "2044620531",
       "url": "https://www.gog.com/en/game/second_sun"
     },
+    "2088770": {
+      "gog_id": "1451930194",
+      "url": "https://www.gog.com/en/game/deck_of_souls"
+    },
     "2092840": {
       "gog_id": "2053145869",
       "url": "https://www.gog.com/en/game/the_occultist"
+    },
+    "2096030": {
+      "gog_id": "1614777056",
+      "url": "https://www.gog.com/en/game/snow_plowing_simulator"
     },
     "2097030": {
       "gog_id": "1995212266",
@@ -990,9 +1486,21 @@
       "gog_id": "1794993474",
       "url": "https://www.gog.com/en/game/order_automatica"
     },
+    "2107550": {
+      "gog_id": "1264025551",
+      "url": "https://www.gog.com/en/game/valley_peaks"
+    },
     "2108180": {
       "gog_id": "1857773119",
       "url": "https://www.gog.com/en/game/swordhaven_iron_conspiracy"
+    },
+    "2109390": {
+      "gog_id": "1391050089",
+      "url": "https://www.gog.com/en/game/overboss"
+    },
+    "2111190": {
+      "gog_id": "1699513994",
+      "url": "https://www.gog.com/en/game/mullet_madjack"
     },
     "2111550": {
       "gog_id": "1571645040",
@@ -1006,6 +1514,10 @@
       "gog_id": "1719874648",
       "url": "https://www.gog.com/en/game/blasphemous_2_mea_culpa_edition_bundle"
     },
+    "2118810": {
+      "gog_id": "1263094765",
+      "url": "https://www.gog.com/en/game/breachway"
+    },
     "2121510": {
       "gog_id": "2084941195",
       "url": "https://www.gog.com/en/game/tenebris_somnia"
@@ -1014,9 +1526,17 @@
       "gog_id": "1103992342",
       "url": "https://www.gog.com/en/game/forgotten_but_unbroken"
     },
+    "2123640": {
+      "gog_id": "1271165533",
+      "url": "https://www.gog.com/en/game/hollowbody"
+    },
     "2124100": {
       "gog_id": "1810600552",
       "url": "https://www.gog.com/en/game/transience"
+    },
+    "2124490": {
+      "gog_id": "2051029707",
+      "url": "https://www.gog.com/en/game/silent_hill_2"
     },
     "2126190": {
       "gog_id": "1568032028",
@@ -1042,6 +1562,14 @@
       "gog_id": "1839377078",
       "url": "https://www.gog.com/en/game/possessors"
     },
+    "2138610": {
+      "gog_id": "1648446931",
+      "url": "https://www.gog.com/en/game/the_legend_of_heroes_trails_through_daybreak_standard_edition"
+    },
+    "2139840": {
+      "gog_id": "1204087532",
+      "url": "https://www.gog.com/en/game/skelethrone_the_chronicles_of_ericona"
+    },
     "2140650": {
       "gog_id": "1136733408",
       "url": "https://www.gog.com/en/game/harvest_moon_the_winds_of_anthos_complete"
@@ -1050,13 +1578,25 @@
       "gog_id": "1295242061",
       "url": "https://www.gog.com/en/game/spirits_of_baciu_demo"
     },
+    "2144640": {
+      "gog_id": "1124254961",
+      "url": "https://www.gog.com/en/game/endzone_2"
+    },
     "2146390": {
       "gog_id": "1465777032",
       "url": "https://www.gog.com/en/game/ctrl_alt_deal"
     },
+    "2147330": {
+      "gog_id": "1960521569",
+      "url": "https://www.gog.com/en/game/still_joking"
+    },
     "2147380": {
       "gog_id": "1765610130",
       "url": "https://www.gog.com/en/game/heroes_of_science_and_fiction"
+    },
+    "2150910": {
+      "gog_id": "2046236380",
+      "url": "https://www.gog.com/en/game/spellcats_auto_card_tactics"
     },
     "2153190": {
       "gog_id": "1387294258",
@@ -1082,6 +1622,10 @@
       "gog_id": "1967904485",
       "url": "https://www.gog.com/en/game/yet_another_zombie_survivors"
     },
+    "2165620": {
+      "gog_id": "1581374473",
+      "url": "https://www.gog.com/en/game/pool_cleaning_simulator"
+    },
     "2167260": {
       "gog_id": "1514317168",
       "url": "https://www.gog.com/en/game/rendering_ranger_r_rewind"
@@ -1098,6 +1642,14 @@
       "gog_id": "1149287774",
       "url": "https://www.gog.com/en/game/two_beasts_or_not_to_beast"
     },
+    "2179170": {
+      "gog_id": "2056304878",
+      "url": "https://www.gog.com/en/game/a_tower_full_of_cats"
+    },
+    "2183910": {
+      "gog_id": "1807364253",
+      "url": "https://www.gog.com/en/game/trap_yuri_garden"
+    },
     "2184080": {
       "gog_id": "1092303801",
       "url": "https://www.gog.com/en/game/echo_weaver"
@@ -1110,6 +1662,10 @@
       "gog_id": "2027926246",
       "url": "https://www.gog.com/en/game/vampires_bloodlord_rising"
     },
+    "2195140": {
+      "gog_id": "1298468373",
+      "url": "https://www.gog.com/en/game/volgarr_the_viking_ii"
+    },
     "2195410": {
       "gog_id": "1500697454",
       "url": "https://www.gog.com/en/game/songs_of_silence"
@@ -1117,6 +1673,18 @@
     "2199510": {
       "gog_id": "1224037419",
       "url": "https://www.gog.com/en/game/herald_the_interactive_period_drama_complete_edition"
+    },
+    "2200410": {
+      "gog_id": "1827130835",
+      "url": "https://www.gog.com/en/game/tales_from_candleforth"
+    },
+    "2202120": {
+      "gog_id": "1295663680",
+      "url": "https://www.gog.com/en/game/63_days"
+    },
+    "2206240": {
+      "gog_id": "1781378077",
+      "url": "https://www.gog.com/en/game/footgun_underground"
     },
     "2206350": {
       "gog_id": "1842687477",
@@ -1126,9 +1694,21 @@
       "gog_id": "1376143136",
       "url": "https://www.gog.com/en/game/total_chaos"
     },
+    "2213120": {
+      "gog_id": "1985859739",
+      "url": "https://www.gog.com/en/game/while_we_wait_here"
+    },
     "2213700": {
       "gog_id": "1609546427",
       "url": "https://www.gog.com/en/game/sintopia"
+    },
+    "2216660": {
+      "gog_id": "1299857302",
+      "url": "https://www.gog.com/en/game/mortal_glory_2_dlc"
+    },
+    "2225010": {
+      "gog_id": "1701448842",
+      "url": "https://www.gog.com/en/game/plague_london_1665"
     },
     "2226430": {
       "gog_id": "1762371285",
@@ -1142,9 +1722,21 @@
       "gog_id": "1408275117",
       "url": "https://www.gog.com/en/game/moses_plato_last_train_to_clawville"
     },
+    "2233120": {
+      "gog_id": "1099397157",
+      "url": "https://www.gog.com/en/game/a_quiet_place_the_road_ahead"
+    },
     "2237320": {
       "gog_id": "1673729127",
       "url": "https://www.gog.com/en/game/dwarf_delve"
+    },
+    "2238630": {
+      "gog_id": "1169843398",
+      "url": "https://www.gog.com/en/game/forgotten_mines"
+    },
+    "2240150": {
+      "gog_id": "1384091612",
+      "url": "https://www.gog.com/en/game/summers_gone_season_1"
     },
     "2244700": {
       "gog_id": "1570934743",
@@ -1158,6 +1750,14 @@
       "gog_id": "1672000739",
       "url": "https://www.gog.com/en/game/everdeep_aurora"
     },
+    "2252360": {
+      "gog_id": "2009810577",
+      "url": "https://www.gog.com/en/game/lesson_learned_cult_of_the_elizabeth"
+    },
+    "2253930": {
+      "gog_id": "1290088049",
+      "url": "https://www.gog.com/en/game/kamikaze_lassplanes"
+    },
     "2254990": {
       "gog_id": "1780499066",
       "url": "https://www.gog.com/en/game/permafrost"
@@ -1165,6 +1765,14 @@
     "2259310": {
       "gog_id": "1096472049",
       "url": "https://www.gog.com/en/game/order_13"
+    },
+    "2262980": {
+      "gog_id": "1089518582",
+      "url": "https://www.gog.com/en/game/ringlorn_saga_gaiden"
+    },
+    "2272250": {
+      "gog_id": "1362070236",
+      "url": "https://www.gog.com/en/game/forgive_me_father_2_deluxe_edition"
     },
     "2274620": {
       "gog_id": "1078493913",
@@ -1181,6 +1789,10 @@
     "2287330": {
       "gog_id": "2108847100",
       "url": "https://www.gog.com/en/game/empire_of_the_ants"
+    },
+    "2288600": {
+      "gog_id": "1637335997",
+      "url": "https://www.gog.com/en/game/son_of_a_gun"
     },
     "2289750": {
       "gog_id": "1106055337",
@@ -1202,9 +1814,29 @@
       "gog_id": "1845291578",
       "url": "https://www.gog.com/en/game/realpolitiks_3"
     },
+    "2304440": {
+      "gog_id": "1248037989",
+      "url": "https://www.gog.com/en/game/creatures_of_ava"
+    },
+    "2305840": {
+      "gog_id": "1835386056",
+      "url": "https://www.gog.com/en/game/cat_quest_iii"
+    },
     "2308630": {
       "gog_id": "1471820611",
       "url": "https://www.gog.com/en/game/dawnfolk"
+    },
+    "2310160": {
+      "gog_id": "1102410141",
+      "url": "https://www.gog.com/en/game/operation_polygon_storm"
+    },
+    "2312160": {
+      "gog_id": "1905556132",
+      "url": "https://www.gog.com/en/game/frogun_encore"
+    },
+    "2312770": {
+      "gog_id": "1394639102",
+      "url": "https://www.gog.com/en/game/linkito"
     },
     "2315400": {
       "gog_id": "1709121647",
@@ -1218,6 +1850,14 @@
       "gog_id": "1597401098",
       "url": "https://www.gog.com/en/game/little_big_adventure_twinsens_quest"
     },
+    "2321350": {
+      "gog_id": "1871009736",
+      "url": "https://www.gog.com/en/game/stormedge"
+    },
+    "2321860": {
+      "gog_id": "1517216562",
+      "url": "https://www.gog.com/en/game/8th_heaven"
+    },
     "2325180": {
       "gog_id": "1846932341",
       "url": "https://www.gog.com/en/game/mirage_7"
@@ -1226,6 +1866,18 @@
       "gog_id": "2068475668",
       "url": "https://www.gog.com/en/game/forestrike"
     },
+    "2330030": {
+      "gog_id": "1904276377",
+      "url": "https://www.gog.com/en/game/the_murder_of_sherlock_holmes"
+    },
+    "2331330": {
+      "gog_id": "1336548526",
+      "url": "https://www.gog.com/en/game/the_bridge_curse_2_the_extrication"
+    },
+    "2332240": {
+      "gog_id": "2073659013",
+      "url": "https://www.gog.com/en/game/beyond_shadowgate"
+    },
     "2348400": {
       "gog_id": "1854984441",
       "url": "https://www.gog.com/en/game/techno_banter"
@@ -1233,6 +1885,10 @@
     "2350270": {
       "gog_id": "1750052635",
       "url": "https://www.gog.com/en/game/primal_planet"
+    },
+    "2350310": {
+      "gog_id": "1703294373",
+      "url": "https://www.gog.com/en/game/monicas_newlywed_life"
     },
     "2351860": {
       "gog_id": "1186556064",
@@ -1249,6 +1905,10 @@
     "2361750": {
       "gog_id": "1772690073",
       "url": "https://www.gog.com/en/game/destiny_star_girlfriend_3"
+    },
+    "2361760": {
+      "gog_id": "1161315595",
+      "url": "https://www.gog.com/en/game/real_anime_situation_2"
     },
     "2362580": {
       "gog_id": "1807832389",
@@ -1270,21 +1930,49 @@
       "gog_id": "1950493652",
       "url": "https://www.gog.com/en/game/my_demonic_romance"
     },
+    "2372870": {
+      "gog_id": "1254210921",
+      "url": "https://www.gog.com/en/game/the_black_within"
+    },
     "2374190": {
       "gog_id": "1269175109",
       "url": "https://www.gog.com/en/game/nikoderiko"
+    },
+    "2374320": {
+      "gog_id": "1655880403",
+      "url": "https://www.gog.com/en/game/heroes_of_loot_gauntlet_of_power"
     },
     "2375260": {
       "gog_id": "1120345369",
       "url": "https://www.gog.com/en/game/tattoo_tycoon"
     },
+    "2377110": {
+      "gog_id": "1617491924",
+      "url": "https://www.gog.com/en/game/pocket_waifu_rekindled"
+    },
     "2377280": {
       "gog_id": "1833208141",
       "url": "https://www.gog.com/en/game/eriksholm_the_stolen_dream"
     },
+    "2377410": {
+      "gog_id": "1482884382",
+      "url": "https://www.gog.com/en/game/forsaken_quartet"
+    },
+    "2379910": {
+      "gog_id": "1174160330",
+      "url": "https://www.gog.com/en/game/dystopika"
+    },
+    "2380050": {
+      "gog_id": "1607462097",
+      "url": "https://www.gog.com/en/game/star_trucker_deluxe_bundle"
+    },
     "2384730": {
       "gog_id": "2117299582",
       "url": "https://www.gog.com/en/game/beyond_the_ice_palace_2"
+    },
+    "2390520": {
+      "gog_id": "1544488101",
+      "url": "https://www.gog.com/en/game/trans_neuronica"
     },
     "2393160": {
       "gog_id": "1538573490",
@@ -1298,6 +1986,18 @@
       "gog_id": "1431563819",
       "url": "https://www.gog.com/en/game/angeline_era"
     },
+    "2394300": {
+      "gog_id": "1503029556",
+      "url": "https://www.gog.com/en/game/monster_run_downfall_of_the_empire"
+    },
+    "2394650": {
+      "gog_id": "1705561922",
+      "url": "https://www.gog.com/en/game/crypt_custodian"
+    },
+    "2396240": {
+      "gog_id": "1965670180",
+      "url": "https://www.gog.com/en/game/steamworld_heist_ii"
+    },
     "2397510": {
       "gog_id": "1249931446",
       "url": "https://www.gog.com/en/game/corsairs_battle_of_the_caribbean"
@@ -1305,6 +2005,10 @@
     "2398140": {
       "gog_id": "1298458533",
       "url": "https://www.gog.com/en/game/bail_force_cyberpunk_bounty_hunters"
+    },
+    "2400770": {
+      "gog_id": "1290826834",
+      "url": "https://www.gog.com/en/game/dungeon_tycoon"
     },
     "2401410": {
       "gog_id": "1333742671",
@@ -1333,6 +2037,22 @@
     "2416450": {
       "gog_id": "1567378928",
       "url": "https://www.gog.com/en/game/mouse_pi_for_hire"
+    },
+    "2419090": {
+      "gog_id": "1158717618",
+      "url": "https://www.gog.com/en/game/star_wars_bounty_hunter"
+    },
+    "2420630": {
+      "gog_id": "1518162670",
+      "url": "https://www.gog.com/en/game/pixel_town_akanemachi_sideshow"
+    },
+    "2420640": {
+      "gog_id": "1264664865",
+      "url": "https://www.gog.com/en/game/angel_tear_goddess_betrayed"
+    },
+    "2420660": {
+      "gog_id": "1980594794",
+      "url": "https://www.gog.com/en/game/neva"
     },
     "2423760": {
       "gog_id": "1390906801",
@@ -1398,6 +2118,10 @@
       "gog_id": "1356429543",
       "url": "https://www.gog.com/en/game/disney_villains_cursed_cafe"
     },
+    "2442380": {
+      "gog_id": "1769068461",
+      "url": "https://www.gog.com/en/game/snk_vs_capcom_svc_chaos"
+    },
     "2442460": {
       "gog_id": "1300644817",
       "url": "https://www.gog.com/en/game/citizen_sleeper_2_starward_vector"
@@ -1413,6 +2137,10 @@
     "2453160": {
       "gog_id": "1798252985",
       "url": "https://www.gog.com/en/game/sword_of_the_sea"
+    },
+    "2453610": {
+      "gog_id": "1890393987",
+      "url": "https://www.gog.com/en/game/towerful_defense_a_rogue_td"
     },
     "2457030": {
       "gog_id": "1401244717",
@@ -1430,13 +2158,33 @@
       "gog_id": "1308963382",
       "url": "https://www.gog.com/en/game/dimhaven_the_lost_source"
     },
+    "2459350": {
+      "gog_id": "1989366113",
+      "url": "https://www.gog.com/en/game/taboo_university_book_one"
+    },
+    "2461460": {
+      "gog_id": "1196498927",
+      "url": "https://www.gog.com/en/game/womanizer"
+    },
+    "2463980": {
+      "gog_id": "1235178901",
+      "url": "https://www.gog.com/en/game/werewolf_the_apocalypse_purgatory"
+    },
     "2464280": {
       "gog_id": "1154651073",
       "url": "https://www.gog.com/en/game/tormented_souls_2"
     },
+    "2466240": {
+      "gog_id": "1888093902",
+      "url": "https://www.gog.com/en/game/cosmopirates"
+    },
     "2471090": {
       "gog_id": "2078238597",
       "url": "https://www.gog.com/en/game/gah"
+    },
+    "2473640": {
+      "gog_id": "1955235159",
+      "url": "https://www.gog.com/en/game/ecognomix"
     },
     "2477270": {
       "gog_id": "2118673150",
@@ -1451,8 +2199,12 @@
       "url": "https://www.gog.com/en/game/troublemaker_2_beyond_dream"
     },
     "2481020": {
-      "gog_id": "1504401809",
-      "url": "https://www.gog.com/en/game/vampire_therapist_complete_edition"
+      "gog_id": "1789761171",
+      "url": "https://www.gog.com/en/game/vampire_therapist"
+    },
+    "2484130": {
+      "gog_id": "1969775197",
+      "url": "https://www.gog.com/en/game/fruitbus"
     },
     "2484170": {
       "gog_id": "1241172676",
@@ -1466,9 +2218,25 @@
       "gog_id": "1924240273",
       "url": "https://www.gog.com/en/game/whiskerwood"
     },
+    "2493180": {
+      "gog_id": "1213371691",
+      "url": "https://www.gog.com/en/game/the_lullaby_of_life"
+    },
     "2494780": {
       "gog_id": "1511212118",
       "url": "https://www.gog.com/en/game/drive_rally"
+    },
+    "2496640": {
+      "gog_id": "2114324200",
+      "url": "https://www.gog.com/en/game/futanari_di_funghi"
+    },
+    "2500130": {
+      "gog_id": "1929080983",
+      "url": "https://www.gog.com/en/game/guilty_force_wish_of_the_colony"
+    },
+    "2500710": {
+      "gog_id": "1282078853",
+      "url": "https://www.gog.com/en/game/voidbound"
     },
     "2501920": {
       "gog_id": "1608003450",
@@ -1482,6 +2250,10 @@
       "gog_id": "2032038582",
       "url": "https://www.gog.com/en/game/soulquest"
     },
+    "2517190": {
+      "gog_id": "1479865387",
+      "url": "https://www.gog.com/en/game/champion_of_venus_taylas_big_adventure"
+    },
     "2518490": {
       "gog_id": "2033884652",
       "url": "https://www.gog.com/en/game/dataminers"
@@ -1489,6 +2261,10 @@
     "2521380": {
       "gog_id": "1214553287",
       "url": "https://www.gog.com/en/game/legacy_of_kain_soul_reaver_12_remastered"
+    },
+    "2521630": {
+      "gog_id": "1829649885",
+      "url": "https://www.gog.com/en/game/mini_settlers"
     },
     "2523890": {
       "gog_id": "1321101492",
@@ -1538,6 +2314,14 @@
       "gog_id": "1611835959",
       "url": "https://www.gog.com/en/game/ninja_gaiden_ragebound"
     },
+    "2544110": {
+      "gog_id": "1612971969",
+      "url": "https://www.gog.com/en/game/broken_sword_shadow_of_the_templars_reforged"
+    },
+    "2545740": {
+      "gog_id": "1577460220",
+      "url": "https://www.gog.com/en/game/hive_jump_2_survivors"
+    },
     "2553040": {
       "gog_id": "2037880809",
       "url": "https://www.gog.com/en/game/nested_lands"
@@ -1550,13 +2334,25 @@
       "gog_id": "1792486781",
       "url": "https://www.gog.com/en/game/lost_in_random_the_eternal_die"
     },
+    "2565310": {
+      "gog_id": "1159563578",
+      "url": "https://www.gog.com/en/game/hello_cruel_world"
+    },
     "2569670": {
       "gog_id": "1474126546",
       "url": "https://www.gog.com/en/game/farmers_dynasty_2"
     },
+    "2571500": {
+      "gog_id": "1214631634",
+      "url": "https://www.gog.com/en/game/speedollama"
+    },
     "2572040": {
       "gog_id": "2074235023",
       "url": "https://www.gog.com/en/game/woodo"
+    },
+    "2573670": {
+      "gog_id": "1978634549",
+      "url": "https://www.gog.com/en/game/fragment_a_story_in_growing"
     },
     "2579730": {
       "gog_id": "1564444477",
@@ -1566,6 +2362,10 @@
       "gog_id": "1777704954",
       "url": "https://www.gog.com/en/game/stygian_outer_gods"
     },
+    "2582650": {
+      "gog_id": "2043317592",
+      "url": "https://www.gog.com/en/game/enishia_and_the_binding_brand"
+    },
     "2584510": {
       "gog_id": "2024073729",
       "url": "https://www.gog.com/en/game/telegraphist_1920_beats_of_war_demo"
@@ -1574,13 +2374,37 @@
       "gog_id": "1220865490",
       "url": "https://www.gog.com/en/game/the_hungry_lamb_traveling_in_the_late_ming_dynasty"
     },
+    "2593970": {
+      "gog_id": "1855748232",
+      "url": "https://www.gog.com/en/game/blocky_farm"
+    },
+    "2601940": {
+      "gog_id": "2121320116",
+      "url": "https://www.gog.com/en/game/pinball_spire"
+    },
+    "2602020": {
+      "gog_id": "1882505557",
+      "url": "https://www.gog.com/en/game/the_smurfs_dreams"
+    },
     "2603020": {
-      "gog_id": "1798213545",
-      "url": "https://www.gog.com/en/game/citadelum_original_soundtrack_pack"
+      "gog_id": "2068599938",
+      "url": "https://www.gog.com/en/game/citadelum"
     },
     "2604490": {
       "gog_id": "1552308959",
       "url": "https://www.gog.com/en/game/i_hate_this_place"
+    },
+    "2604600": {
+      "gog_id": "2139375598",
+      "url": "https://www.gog.com/en/game/loi_the_lover"
+    },
+    "2608270": {
+      "gog_id": "1309335765",
+      "url": "https://www.gog.com/en/game/intravenous_2"
+    },
+    "2610090": {
+      "gog_id": "1839461316",
+      "url": "https://www.gog.com/en/game/a_park_full_of_cats_complete_edition"
     },
     "2610880": {
       "gog_id": "1614276688",
@@ -1594,9 +2418,17 @@
       "gog_id": "1561374909",
       "url": "https://www.gog.com/en/game/inspector_waffles_early_days"
     },
+    "2616090": {
+      "gog_id": "1131683879",
+      "url": "https://www.gog.com/en/game/whacking_hell"
+    },
     "2619240": {
       "gog_id": "1989078231",
       "url": "https://www.gog.com/en/game/daymare_town"
+    },
+    "2619900": {
+      "gog_id": "1528431143",
+      "url": "https://www.gog.com/en/game/tiny_breakers_camp"
     },
     "2631880": {
       "gog_id": "2092314479",
@@ -1610,6 +2442,10 @@
       "gog_id": "1129924702",
       "url": "https://www.gog.com/en/game/brotherhood"
     },
+    "2637990": {
+      "gog_id": "1280900495",
+      "url": "https://www.gog.com/en/game/duck_detective_the_secret_salami"
+    },
     "2644100": {
       "gog_id": "1321117140",
       "url": "https://www.gog.com/en/game/allogloom"
@@ -1622,6 +2458,22 @@
       "gog_id": "1791623846",
       "url": "https://www.gog.com/en/game/mutants_ate_my_carrots"
     },
+    "2655960": {
+      "gog_id": "1590136910",
+      "url": "https://www.gog.com/en/game/lust_academy_season_3"
+    },
+    "2658450": {
+      "gog_id": "1235084453",
+      "url": "https://www.gog.com/en/game/lollipop_chainsaw_repop"
+    },
+    "2658720": {
+      "gog_id": "2064063072",
+      "url": "https://www.gog.com/en/game/vampire_the_masquerade_reckoning_of_new_york"
+    },
+    "2659200": {
+      "gog_id": "1946729862",
+      "url": "https://www.gog.com/en/game/flambeau_deluxxx"
+    },
     "2660250": {
       "gog_id": "1980149719",
       "url": "https://www.gog.com/en/game/49_keys"
@@ -1629,6 +2481,10 @@
     "2666220": {
       "gog_id": "1401091050",
       "url": "https://www.gog.com/en/game/marble_maid_2_the_negative_levels"
+    },
+    "2666550": {
+      "gog_id": "1835842464",
+      "url": "https://www.gog.com/en/game/dead_season"
     },
     "2667950": {
       "gog_id": "1854583896",
@@ -1658,6 +2514,18 @@
       "gog_id": "1384360709",
       "url": "https://www.gog.com/en/game/hollywood_animal"
     },
+    "2680840": {
+      "gog_id": "1491212012",
+      "url": "https://www.gog.com/en/game/monster_girl_conquest_records_battle_orc"
+    },
+    "2684660": {
+      "gog_id": "1441199941",
+      "url": "https://www.gog.com/en/game/the_witcher_3_redkit"
+    },
+    "2685380": {
+      "gog_id": "1442008023",
+      "url": "https://www.gog.com/en/game/chairs"
+    },
     "2688780": {
       "gog_id": "1983259736",
       "url": "https://www.gog.com/en/game/odd_town"
@@ -1674,6 +2542,10 @@
       "gog_id": "1896921830",
       "url": "https://www.gog.com/en/game/starlight_legacy"
     },
+    "2697470": {
+      "gog_id": "1623175753",
+      "url": "https://www.gog.com/en/game/poed_definitive_edition"
+    },
     "2699280": {
       "gog_id": "2002885258",
       "url": "https://www.gog.com/en/game/valor_of_man"
@@ -1687,8 +2559,12 @@
       "url": "https://www.gog.com/en/game/usual_june"
     },
     "2703100": {
-      "gog_id": "1152697384",
-      "url": "https://www.gog.com/en/game/kubikon_3d_complete_edition"
+      "gog_id": "1649134120",
+      "url": "https://www.gog.com/en/game/kubikon_3d"
+    },
+    "2706450": {
+      "gog_id": "1402793832",
+      "url": "https://www.gog.com/en/game/hands_of_necromancy_ii"
     },
     "2706980": {
       "gog_id": "1783203305",
@@ -1718,9 +2594,17 @@
       "gog_id": "1819032083",
       "url": "https://www.gog.com/en/game/the_prisoning_fletchers_quest"
     },
+    "2728190": {
+      "gog_id": "1876835821",
+      "url": "https://www.gog.com/en/game/rocket_knight_adventures_resparked"
+    },
     "2728200": {
       "gog_id": "1911433238",
       "url": "https://www.gog.com/en/game/ninja_fiveo"
+    },
+    "2731870": {
+      "gog_id": "1443135085",
+      "url": "https://www.gog.com/en/game/ys_x_nordics"
     },
     "2732480": {
       "gog_id": "1406702709",
@@ -1738,6 +2622,14 @@
       "gog_id": "1993442013",
       "url": "https://www.gog.com/en/game/dungeons_dragons_neverwinter_nights_2_enhanced_edition"
     },
+    "2739930": {
+      "gog_id": "1302942296",
+      "url": "https://www.gog.com/en/game/rise_eterna_war"
+    },
+    "2740080": {
+      "gog_id": "2018399941",
+      "url": "https://www.gog.com/en/game/strategic_command_world_war_ii_war_in_the_pacific"
+    },
     "2743760": {
       "gog_id": "1792645009",
       "url": "https://www.gog.com/en/game/real_anime_situation_dt"
@@ -1749,6 +2641,10 @@
     "2743790": {
       "gog_id": "2065284880",
       "url": "https://www.gog.com/en/game/lovejuiced_hi_neighbor_meet_gamer"
+    },
+    "2744390": {
+      "gog_id": "1433527110",
+      "url": "https://www.gog.com/en/game/the_dawning_clocks_of_time_remake"
     },
     "2747550": {
       "gog_id": "1525025499",
@@ -1778,9 +2674,17 @@
       "gog_id": "1249851269",
       "url": "https://www.gog.com/en/game/voidsayer"
     },
+    "2754530": {
+      "gog_id": "1510860534",
+      "url": "https://www.gog.com/en/game/devils_hideout"
+    },
     "2756920": {
       "gog_id": "1270437113",
       "url": "https://www.gog.com/en/game/keep_driving"
+    },
+    "2758350": {
+      "gog_id": "1993231833",
+      "url": "https://www.gog.com/en/game/the_dark_cave"
     },
     "2759280": {
       "gog_id": "1799082941",
@@ -1789,6 +2693,10 @@
     "2760560": {
       "gog_id": "2077051779",
       "url": "https://www.gog.com/en/game/cthulhu_the_cosmic_abyss"
+    },
+    "2760650": {
+      "gog_id": "1893469865",
+      "url": "https://www.gog.com/en/game/jims_nightmare_chapter_1"
     },
     "2760790": {
       "gog_id": "1338190814",
@@ -1801,6 +2709,10 @@
     "2764460": {
       "gog_id": "1529745071",
       "url": "https://www.gog.com/en/game/sandustry"
+    },
+    "2769080": {
+      "gog_id": "1143262470",
+      "url": "https://www.gog.com/en/game/kong_survivor_instinct"
     },
     "2778220": {
       "gog_id": "1881287046",
@@ -1818,9 +2730,17 @@
       "gog_id": "2081337550",
       "url": "https://www.gog.com/en/game/sin_slayers_reign_of_the_8th"
     },
+    "2794610": {
+      "gog_id": "1550322059",
+      "url": "https://www.gog.com/en/game/massacre_at_the_mirage"
+    },
     "2794770": {
       "gog_id": "1104123739",
       "url": "https://www.gog.com/en/game/clock_tower_rewind"
+    },
+    "2795750": {
+      "gog_id": "1698218753",
+      "url": "https://www.gog.com/en/game/night_slashers_remake"
     },
     "2803590": {
       "gog_id": "1461256024",
@@ -1862,6 +2782,14 @@
       "gog_id": "1889700436",
       "url": "https://www.gog.com/en/game/he_is_coming"
     },
+    "2825110": {
+      "gog_id": "1721569739",
+      "url": "https://www.gog.com/en/game/technotopia"
+    },
+    "2825300": {
+      "gog_id": "1609873222",
+      "url": "https://www.gog.com/en/game/amanatsu_perfect_edition"
+    },
     "2825530": {
       "gog_id": "1406544699",
       "url": "https://www.gog.com/en/game/beholder_conductor"
@@ -1886,6 +2814,14 @@
       "gog_id": "1547815003",
       "url": "https://www.gog.com/en/game/motorslice"
     },
+    "2832180": {
+      "gog_id": "1177232664",
+      "url": "https://www.gog.com/en/game/cyber_tile_demo"
+    },
+    "2832400": {
+      "gog_id": "1514393465",
+      "url": "https://www.gog.com/en/game/the_lust_city_2"
+    },
     "2833640": {
       "gog_id": "1872608764",
       "url": "https://www.gog.com/en/game/pyramids_and_aliens_escape_room"
@@ -1897,6 +2833,10 @@
     "2836740": {
       "gog_id": "2089143689",
       "url": "https://www.gog.com/en/game/olga_episode_1"
+    },
+    "2836820": {
+      "gog_id": "1185125677",
+      "url": "https://www.gog.com/en/game/baby_blues_nightmares"
     },
     "2840000": {
       "gog_id": "1374090799",
@@ -1914,6 +2854,22 @@
       "gog_id": "2015047607",
       "url": "https://www.gog.com/en/game/outward_2"
     },
+    "2852980": {
+      "gog_id": "1547541023",
+      "url": "https://www.gog.com/en/game/necroking"
+    },
+    "2854710": {
+      "gog_id": "1959659218",
+      "url": "https://www.gog.com/en/game/chocolate_factory"
+    },
+    "2856370": {
+      "gog_id": "1689278527",
+      "url": "https://www.gog.com/en/game/into_the_emberlands"
+    },
+    "2862710": {
+      "gog_id": "2056576643",
+      "url": "https://www.gog.com/en/game/pure_pure_pero_pero_princess"
+    },
     "2863640": {
       "gog_id": "1081173744",
       "url": "https://www.gog.com/en/game/the_midnight_walk"
@@ -1922,13 +2878,33 @@
       "gog_id": "1726016440",
       "url": "https://www.gog.com/en/game/zero_parades"
     },
+    "2864830": {
+      "gog_id": "1249643751",
+      "url": "https://www.gog.com/en/game/legend_of_the_master_baiter"
+    },
+    "2864860": {
+      "gog_id": "1423277598",
+      "url": "https://www.gog.com/en/game/fallen_saint_yhoundeh"
+    },
     "2865380": {
       "gog_id": "1821725950",
       "url": "https://www.gog.com/en/game/scott_whiskers_the_search_for_the_golden_cat_demo"
     },
+    "2865440": {
+      "gog_id": "1386967074",
+      "url": "https://www.gog.com/en/game/front_mission_2_remake"
+    },
     "2869860": {
       "gog_id": "1543192927",
       "url": "https://www.gog.com/en/game/monster_prom_4_monster_con"
+    },
+    "2870110": {
+      "gog_id": "1117224002",
+      "url": "https://www.gog.com/en/game/tennis_manager_2024"
+    },
+    "2879090": {
+      "gog_id": "1944811685",
+      "url": "https://www.gog.com/en/game/nyoninjima_my_new_life_in_charge_of_a_tropical_island"
     },
     "2880010": {
       "gog_id": "1877813418",
@@ -1954,6 +2930,10 @@
       "gog_id": "1247156727",
       "url": "https://www.gog.com/en/game/strange_antiquities"
     },
+    "2889440": {
+      "gog_id": "1294540785",
+      "url": "https://www.gog.com/en/game/chicken_strike_cluck_ops"
+    },
     "2890150": {
       "gog_id": "1635585808",
       "url": "https://www.gog.com/en/game/u4ia_season_1"
@@ -1974,13 +2954,33 @@
       "gog_id": "1222633094",
       "url": "https://www.gog.com/en/game/the_spell_brigade"
     },
+    "2914390": {
+      "gog_id": "1960537462",
+      "url": "https://www.gog.com/en/game/house_of_golf_2"
+    },
+    "2914470": {
+      "gog_id": "1093761992",
+      "url": "https://www.gog.com/en/game/armored_suit_solgante"
+    },
     "2914480": {
       "gog_id": "2067315362",
       "url": "https://www.gog.com/en/game/welcome_to_maison_chichigami"
     },
+    "2917350": {
+      "gog_id": "1615964291",
+      "url": "https://www.gog.com/en/game/spin_hero"
+    },
     "2920220": {
       "gog_id": "1828331726",
       "url": "https://www.gog.com/en/game/terrible_lizards"
+    },
+    "2922980": {
+      "gog_id": "1212412353",
+      "url": "https://www.gog.com/en/game/arsene_lupin_once_a_thief"
+    },
+    "2923560": {
+      "gog_id": "1987254938",
+      "url": "https://www.gog.com/en/game/my_special_summer_vacation_2"
     },
     "2924310": {
       "gog_id": "1251389112",
@@ -1989,6 +2989,10 @@
     "2924580": {
       "gog_id": "2045498296",
       "url": "https://www.gog.com/en/game/inkborn"
+    },
+    "2929540": {
+      "gog_id": "1647655328",
+      "url": "https://www.gog.com/en/game/dragon_ruins"
     },
     "2933200": {
       "gog_id": "1948991730",
@@ -2006,6 +3010,10 @@
       "gog_id": "1178383187",
       "url": "https://www.gog.com/en/game/beastkin_training_the_trials_of_a_beastkin_noblewoman"
     },
+    "2942700": {
+      "gog_id": "1550623551",
+      "url": "https://www.gog.com/en/game/seed_of_heroes"
+    },
     "2945150": {
       "gog_id": "1221332228",
       "url": "https://www.gog.com/en/game/feline_forensics_and_the_meowseum_mystery"
@@ -2021,6 +3029,10 @@
     "2950790": {
       "gog_id": "1162687982",
       "url": "https://www.gog.com/en/game/iron_nest_heavy_turret_simulator"
+    },
+    "2951630": {
+      "gog_id": "2091181625",
+      "url": "https://www.gog.com/en/game/total_war_pharaoh_dynasties"
     },
     "2952690": {
       "gog_id": "1165555973",
@@ -2038,6 +3050,10 @@
       "gog_id": "1440487149",
       "url": "https://www.gog.com/en/game/lovish"
     },
+    "2963280": {
+      "gog_id": "1662750560",
+      "url": "https://www.gog.com/en/game/sapo_3d"
+    },
     "2964400": {
       "gog_id": "2115932284",
       "url": "https://www.gog.com/en/game/grid_ranger"
@@ -2054,9 +3070,17 @@
       "gog_id": "1666155516",
       "url": "https://www.gog.com/en/game/haunted_lands"
     },
+    "2981650": {
+      "gog_id": "1245507805",
+      "url": "https://www.gog.com/en/game/shift_87"
+    },
     "2991390": {
       "gog_id": "1514402603",
       "url": "https://www.gog.com/en/game/kozues_strange_journey_2"
+    },
+    "2991400": {
+      "gog_id": "1874482497",
+      "url": "https://www.gog.com/en/game/himegashima_island"
     },
     "2994010": {
       "gog_id": "1165973803",
@@ -2066,9 +3090,17 @@
       "gog_id": "1486363776",
       "url": "https://www.gog.com/en/game/planet_of_lana_ii"
     },
+    "2999510": {
+      "gog_id": "1510817234",
+      "url": "https://www.gog.com/en/game/care_bears_to_the_rescue"
+    },
     "3002510": {
       "gog_id": "1538632704",
       "url": "https://www.gog.com/en/game/repose"
+    },
+    "3002570": {
+      "gog_id": "1456444623",
+      "url": "https://www.gog.com/en/game/nymphomaniac_sex_addict"
     },
     "3006080": {
       "gog_id": "1665461923",
@@ -2081,6 +3113,10 @@
     "3010610": {
       "gog_id": "1435588393",
       "url": "https://www.gog.com/en/game/love_eternal"
+    },
+    "3011440": {
+      "gog_id": "1189793557",
+      "url": "https://www.gog.com/en/game/clickolding"
     },
     "3014460": {
       "gog_id": "1207228180",
@@ -2174,6 +3210,10 @@
       "gog_id": "1789467639",
       "url": "https://www.gog.com/en/game/final_outpost_definitive_edition"
     },
+    "3069900": {
+      "gog_id": "1523179798",
+      "url": "https://www.gog.com/en/game/forbidden_ward_raunchy_recovery_plan"
+    },
     "3071440": {
       "gog_id": "1522324376",
       "url": "https://www.gog.com/en/game/a_week_in_the_life_of_asocial_giraffe_demo"
@@ -2181,6 +3221,10 @@
     "3073580": {
       "gog_id": "1723882569",
       "url": "https://www.gog.com/en/game/aquatic_store_simulator"
+    },
+    "3079500": {
+      "gog_id": "1560581961",
+      "url": "https://www.gog.com/en/game/elven_trip"
     },
     "3079600": {
       "gog_id": "1462537112",
@@ -2193,6 +3237,10 @@
     "3086580": {
       "gog_id": "1418289015",
       "url": "https://www.gog.com/en/game/lost_ember_rekindled_edition"
+    },
+    "3086990": {
+      "gog_id": "1261956285",
+      "url": "https://www.gog.com/en/game/teppo_and_the_secret_ancient_city"
     },
     "3087650": {
       "gog_id": "1871986926",
@@ -2229,6 +3277,10 @@
     "3119540": {
       "gog_id": "1170882543",
       "url": "https://www.gog.com/en/game/scriptorium_master_of_manuscripts"
+    },
+    "3120250": {
+      "gog_id": "1268656753",
+      "url": "https://www.gog.com/en/game/lost_diskettes_vol1"
     },
     "3121810": {
       "gog_id": "1767250935",
@@ -2290,6 +3342,10 @@
       "gog_id": "1541904293",
       "url": "https://www.gog.com/en/game/sportal"
     },
+    "3147220": {
+      "gog_id": "1431533390",
+      "url": "https://www.gog.com/en/game/sister_lumina_and_the_hypnosis_cult"
+    },
     "3149980": {
       "gog_id": "2077593627",
       "url": "https://www.gog.com/en/game/love_n_life_happy_student"
@@ -2335,8 +3391,8 @@
       "url": "https://www.gog.com/en/game/the_golden_caravan"
     },
     "3172700": {
-      "gog_id": "2016524175",
-      "url": "https://www.gog.com/en/game/banquet_for_fools_soundtrack_bundle"
+      "gog_id": "2068696421",
+      "url": "https://www.gog.com/en/game/banquet_for_fools"
     },
     "3173560": {
       "gog_id": "1617215257",
@@ -2358,6 +3414,10 @@
       "gog_id": "2046584334",
       "url": "https://www.gog.com/en/game/breath_of_death_vii_the_beginning_reanimated"
     },
+    "3189010": {
+      "gog_id": "1182952101",
+      "url": "https://www.gog.com/en/game/the_mansion_of_the_macabre"
+    },
     "3191050": {
       "gog_id": "1298669607",
       "url": "https://www.gog.com/en/game/brazilian_drug_dealer_3_i_opened_a_portal_to_hell_in_the_favela_trying_to_revive_mit_aia_i_need_to_close_it_goty_edition"
@@ -2367,8 +3427,8 @@
       "url": "https://www.gog.com/en/game/formula_legends"
     },
     "3198540": {
-      "gog_id": "1633484204",
-      "url": "https://www.gog.com/en/game/dungeon_antiqua_12"
+      "gog_id": "1107869994",
+      "url": "https://www.gog.com/en/game/dungeon_antiqua"
     },
     "3198890": {
       "gog_id": "1285127237",
@@ -3002,6 +4062,10 @@
       "gog_id": "1404082331",
       "url": "https://www.gog.com/en/game/fetish_locator_sm_studio"
     },
+    "3768660": {
+      "gog_id": "1795196666",
+      "url": "https://www.gog.com/en/game/about_a_boy"
+    },
     "3777930": {
       "gog_id": "1316952658",
       "url": "https://www.gog.com/en/game/uncle_lees_cookbook_five_recipes_for_disaster"
@@ -3085,6 +4149,10 @@
     "3906660": {
       "gog_id": "1597499520",
       "url": "https://www.gog.com/en/game/sacred_2_remaster"
+    },
+    "3917180": {
+      "gog_id": "1546359137",
+      "url": "https://www.gog.com/en/game/fill_fill"
     },
     "3946810": {
       "gog_id": "2042584692",
