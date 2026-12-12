@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -114,19 +115,31 @@ function encodePngRgba(size) {
   ]);
 }
 
-export async function generateIcons(outputDir) {
+export async function generateIcons(outputDir, options = {}) {
+  const force = Boolean(options.force);
   await mkdir(outputDir, { recursive: true });
+  let generated = 0;
   for (const size of SIZES) {
-    const png = encodePngRgba(size);
     const outPath = resolve(outputDir, `icon-${size}.png`);
+    if (!force && existsSync(outPath)) {
+      continue;
+    }
+    const png = encodePngRgba(size);
     await writeFile(outPath, png);
+    generated += 1;
   }
+  return generated;
 }
 
 const currentFile = fileURLToPath(import.meta.url);
 if (process.argv[1] && resolve(process.argv[1]) === currentFile) {
   const extensionRoot = resolve(dirname(currentFile), '..');
   const iconsDir = resolve(extensionRoot, 'assets', 'icons');
-  await generateIcons(iconsDir);
-  console.log(`Generated PNG icons (${SIZES.join(', ')}) in ${iconsDir}`);
+  const force = process.argv.includes('--force');
+  const generated = await generateIcons(iconsDir, { force });
+  if (generated > 0) {
+    console.log(`Generated ${generated} PNG icon(s) in ${iconsDir}`);
+  } else {
+    console.log(`Preserved existing custom PNG icons in ${iconsDir} (pass --force to overwrite)`);
+  }
 }
