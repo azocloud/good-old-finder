@@ -3,7 +3,7 @@ import { getStatus, lookupApp, refreshDataset, reseedFromBundle, setSettings } f
 import type { ExtensionSettings, RuntimeRequest, RuntimeResponse, ThemePreference } from './types.ts';
 
 function isThemePreference(value: unknown): value is ThemePreference {
-  return value === 'system' || value === 'light' || value === 'dark';
+  return value === 'system' || value === 'light' || value === 'dark' || value === 'high-contrast';
 }
 
 function isRuntimeRequest(value: unknown): value is RuntimeRequest {

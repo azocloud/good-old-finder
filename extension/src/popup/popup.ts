@@ -1,4 +1,4 @@
-import { sendRuntimeMessage } from '../browser-api.ts';
+import { openExtensionTab, sendRuntimeMessage } from '../browser-api.ts';
 import type {
   ExtensionSettings,
   ExtensionStatus,
@@ -10,9 +10,16 @@ import { loadLegalNotices, renderLicensesBundle } from './legal-view.ts';
 export { loadLegalNotices, renderLicensesBundle };
 
 const THEME_CACHE_KEY = 'gof_theme_preference';
+const FULL_TAB_PATH = 'popup/popup.html?view=tab';
+
+const TAB_TITLES: Record<string, string> = {
+  'tab-status': 'Status | Good Old Finder',
+  'tab-settings': 'Settings | Good Old Finder',
+  'tab-legal': 'Legal & Licenses | Good Old Finder',
+};
 
 function isThemePreference(value: unknown): value is ThemePreference {
-  return value === 'system' || value === 'light' || value === 'dark';
+  return value === 'system' || value === 'light' || value === 'dark' || value === 'high-contrast';
 }
 
 function readCachedTheme(): ThemePreference {
@@ -44,8 +51,28 @@ function getSystemSchemeLabel(doc: Document): 'Dark' | 'Light' {
   return 'Light';
 }
 
+export function initViewMode(doc: Document = document): boolean {
+  const search = doc.defaultView?.location?.search ?? '';
+  const isFullTab = new URLSearchParams(search).get('view') === 'tab';
+  const openTabBtn = doc.getElementById('open-tab-btn');
+
+  if (isFullTab) {
+    doc.documentElement.dataset.view = 'tab';
+    if (openTabBtn) {
+      openTabBtn.hidden = true;
+    }
+  } else {
+    delete doc.documentElement.dataset.view;
+    if (openTabBtn) {
+      openTabBtn.hidden = false;
+    }
+  }
+  return isFullTab;
+}
+
 export function applyThemePreference(theme: ThemePreference, doc: Document = document): void {
-  const metaContent = theme === 'system' ? 'light dark' : theme;
+  const metaContent =
+    theme === 'system' ? 'light dark' : theme === 'high-contrast' ? 'dark' : theme;
   let meta = doc.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
   if (!meta && doc.head) {
     meta = doc.createElement('meta');
@@ -71,6 +98,8 @@ export function applyThemePreference(theme: ThemePreference, doc: Document = doc
   if (hintEl) {
     if (theme === 'system') {
       hintEl.textContent = `Follows OS preference (currently ${getSystemSchemeLabel(doc)}).`;
+    } else if (theme === 'high-contrast') {
+      hintEl.textContent = 'Pinned to High Contrast theme (WCAG AAA contrast).';
     } else if (theme === 'dark') {
       hintEl.textContent = 'Pinned to Dark theme regardless of OS setting.';
     } else {
@@ -85,6 +114,13 @@ export function initTooltips(doc: Document = document): void {
     return;
   }
 
+  const setExpanded = (wrap: HTMLElement, expanded: boolean): void => {
+    const trigger = wrap.querySelector<HTMLButtonElement>('.gof-hint-trigger');
+    if (trigger) {
+      trigger.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    }
+  };
+
   for (const wrap of wraps) {
     const trigger = wrap.querySelector<HTMLButtonElement>('.gof-hint-trigger');
     if (trigger) {
@@ -93,8 +129,10 @@ export function initTooltips(doc: Document = document): void {
         const nextOpen = !wrap.classList.contains('is-open');
         for (const other of wraps) {
           other.classList.remove('is-open');
+          setExpanded(other, false);
         }
         wrap.classList.toggle('is-open', nextOpen);
+        setExpanded(wrap, nextOpen);
       });
     }
 
@@ -106,6 +144,7 @@ export function initTooltips(doc: Document = document): void {
       const nextTarget = event.relatedTarget as Node | null;
       if (!nextTarget || !wrap.contains(nextTarget)) {
         wrap.classList.remove('is-dismissed', 'is-open');
+        setExpanded(wrap, false);
       }
     });
   }
@@ -116,6 +155,7 @@ export function initTooltips(doc: Document = document): void {
     }
     for (const wrap of wraps) {
       wrap.classList.remove('is-open');
+      setExpanded(wrap, false);
       if (wrap.matches(':hover') || wrap.contains(doc.activeElement)) {
         wrap.classList.add('is-dismissed');
       }
@@ -154,6 +194,11 @@ export function initPopupTabs(
           panel.hidden = !selected;
         }
       }
+    }
+
+    const nextTitle = TAB_TITLES[targetTab.id];
+    if (nextTitle) {
+      doc.title = nextTitle;
     }
 
     if (moveFocus) {
@@ -316,6 +361,7 @@ async function loadInitialStatus(): Promise<void> {
 
 async function handleRefresh(button: HTMLButtonElement): Promise<void> {
   button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
   button.textContent = 'Refreshing...';
   setMessage('status-message', 'Rebuilding local index from remote dataset...');
 
@@ -336,6 +382,7 @@ async function handleRefresh(button: HTMLButtonElement): Promise<void> {
     setMessage('status-message', text, true);
   } finally {
     button.disabled = false;
+    button.setAttribute('aria-busy', 'false');
     button.textContent = 'Refresh Data';
   }
 }
@@ -378,8 +425,21 @@ if (typeof document !== 'undefined') {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  initViewMode(document);
   applyThemePreference(currentTheme);
   initTooltips(document);
+
+  const openTabBtn = document.getElementById('open-tab-btn');
+  if (openTabBtn instanceof HTMLButtonElement) {
+    openTabBtn.addEventListener('click', () => {
+      void (async () => {
+        const opened = await openExtensionTab(FULL_TAB_PATH);
+        if (opened) {
+          window.close();
+        }
+      })();
+    });
+  }
 
   const darkMedia =
     typeof window.matchMedia === 'function'
@@ -434,12 +494,14 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const prevTheme = currentTheme;
       const nextTheme = themeSelect.value;
+      const label =
+        nextTheme === 'high-contrast' ? 'High Contrast' : nextTheme;
       currentTheme = nextTheme;
       writeCachedTheme(nextTheme);
       applyThemePreference(nextTheme);
       void updatePreference(
         { theme: nextTheme },
-        `Theme set to ${nextTheme}.`,
+        `Theme set to ${label}.`,
         themeSelect,
         () => {
           currentTheme = prevTheme;

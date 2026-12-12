@@ -152,6 +152,7 @@ describe('built extension manifests and assets', () => {
       expect(existsSync(resolve(distDir, 'content.js'))).toBe(true);
       expect(existsSync(resolve(distDir, 'content.css'))).toBe(true);
       expect(existsSync(resolve(distDir, 'popup', 'popup.js'))).toBe(true);
+      expect(existsSync(resolve(distDir, 'popup', 'themes.css'))).toBe(true);
       expect(existsSync(resolve(distDir, 'popup', 'popup.css'))).toBe(true);
 
       const popupHtmlPath = resolve(distDir, 'popup', 'popup.html');

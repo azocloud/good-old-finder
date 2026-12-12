@@ -243,13 +243,13 @@ describe('data-store (IndexedDB)', () => {
   it('merges partial settings patches without clobbering other preferences', async () => {
     const { deps } = createTestDeps();
     await setSettings({ autoUpdateCatalog: true, enableReferralLinks: true }, deps);
-    await setSettings({ theme: 'dark' }, deps);
+    await setSettings({ theme: 'high-contrast' }, deps);
 
     expect(await getSettings(deps)).toEqual({
       includePotentialMatches: false,
       autoUpdateCatalog: true,
       enableReferralLinks: true,
-      theme: 'dark',
+      theme: 'high-contrast',
     });
   });
 

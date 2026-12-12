@@ -63,8 +63,10 @@ export function injectGogButton(doc: Document, match: GogMatch | null | undefine
   link.setAttribute(BUTTON_MARKER_ATTR, 'true');
   link.setAttribute('data-gof-match-tier', isPotential ? 'potential' : 'primary');
   if (isPotential) {
-    link.title = 'Lower-confidence AI-verified GOG match — verify edition on GOG';
+    const cautionNote = 'Lower-confidence AI-verified GOG match — verify edition on GOG';
+    link.title = cautionNote;
     link.setAttribute('aria-label', 'Possibly on GOG (potential match, opens in a new tab)');
+    link.setAttribute('aria-description', cautionNote);
   }
 
   const label = doc.createElement('span');

@@ -7,6 +7,7 @@ import {
   applyThemePreference,
   initPopupTabs,
   initTooltips,
+  initViewMode,
   loadLegalNotices,
   renderLicensesBundle,
   renderStatus,
@@ -136,12 +137,14 @@ describe('popup accessible tabs and legal notices view', () => {
     expect(statusPanel.hidden).toBe(true);
     expect(settingsPanel.hidden).toBe(false);
     expect(legalPanel.hidden).toBe(true);
+    expect(document.title).toBe('Settings | Good Old Finder');
     expect(activated).toEqual(['tab-settings']);
 
     // ArrowRight from Settings -> Legal
     settingsTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     expect(legalTab.getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(legalTab);
+    expect(document.title).toBe('Legal & Licenses | Good Old Finder');
     expect(statusPanel.hidden).toBe(true);
     expect(settingsPanel.hidden).toBe(true);
     expect(legalPanel.hidden).toBe(false);
@@ -190,12 +193,56 @@ describe('popup accessible tabs and legal notices view', () => {
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(themeSelect.value).toBe('light');
 
+    applyThemePreference('high-contrast', document);
+    expect(document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')?.content).toBe(
+      'dark',
+    );
+    expect(document.documentElement.dataset.theme).toBe('high-contrast');
+    expect(themeSelect.value).toBe('high-contrast');
+
     applyThemePreference('system', document);
     expect(document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')?.content).toBe(
       'light dark',
     );
     expect(document.documentElement.dataset.theme).toBeUndefined();
     expect(themeSelect.value).toBe('system');
+  });
+
+  it('supports full-tab view mode (?view=tab), skip link, and aria-describedby on settings controls', () => {
+    const openTabBtn = document.getElementById('open-tab-btn') as HTMLButtonElement;
+    expect(openTabBtn).not.toBeNull();
+    expect(openTabBtn.getAttribute('aria-label')).toBe('Open in full browser tab');
+
+    // Popup mode (default)
+    window.history.replaceState({}, '', '/popup/popup.html');
+    expect(initViewMode(document)).toBe(false);
+    expect(document.documentElement.dataset.view).toBeUndefined();
+    expect(openTabBtn.hidden).toBe(false);
+
+    // Full browser tab mode
+    window.history.replaceState({}, '', '/popup/popup.html?view=tab');
+    expect(initViewMode(document)).toBe(true);
+    expect(document.documentElement.dataset.view).toBe('tab');
+    expect(openTabBtn.hidden).toBe(true);
+    window.history.replaceState({}, '', '/');
+
+    // Skip link targets main landmark
+    const skipLink = document.querySelector<HTMLAnchorElement>('a.gof-skip-link');
+    expect(skipLink?.getAttribute('href')).toBe('#main-content');
+    expect(document.getElementById('main-content')?.getAttribute('tabindex')).toBe('-1');
+
+    // Every settings control programmatically references its visible hint
+    for (const [controlId, hintId] of [
+      ['theme-select', 'theme-system-hint'],
+      ['auto-update-toggle', 'auto-update-hint'],
+      ['include-potential-toggle', 'include-potential-hint'],
+      ['referral-links-toggle', 'referral-links-hint'],
+    ] as const) {
+      const control = document.getElementById(controlId);
+      const hint = document.getElementById(hintId);
+      expect(control?.getAttribute('aria-describedby')).toBe(hintId);
+      expect(hint).not.toBeNull();
+    }
   });
 
   it('shows warning icon when auto-updates are off and info icon when potential matches are off', () => {
@@ -235,14 +282,17 @@ describe('popup accessible tabs and legal notices view', () => {
       'Potential matches are disabled',
     );
 
-    // Click toggle + Escape dismissal
+    // Click toggle + Escape dismissal + aria-expanded sync
     const warnTrigger = autoUpdateWarning.querySelector('button') as HTMLButtonElement;
+    expect(warnTrigger.getAttribute('aria-expanded')).toBe('false');
     warnTrigger.click();
     expect(autoUpdateWarning.classList.contains('is-open')).toBe(true);
+    expect(warnTrigger.getAttribute('aria-expanded')).toBe('true');
     warnTrigger.focus();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(autoUpdateWarning.classList.contains('is-open')).toBe(false);
     expect(autoUpdateWarning.classList.contains('is-dismissed')).toBe(true);
+    expect(warnTrigger.getAttribute('aria-expanded')).toBe('false');
 
     // Enabling both hides both icons and shows numeric potential count
     renderStatus(

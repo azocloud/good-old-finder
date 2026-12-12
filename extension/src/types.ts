@@ -12,7 +12,7 @@ export interface SteamToGogData {
   matches: Record<string, GogMatch>;
 }
 
-export type ThemePreference = 'system' | 'light' | 'dark';
+export type ThemePreference = 'system' | 'light' | 'dark' | 'high-contrast';
 
 export interface ExtensionSettings {
   includePotentialMatches: boolean;

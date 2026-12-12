@@ -94,11 +94,37 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .gof-gog-btn {
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .gof-gog-btn {
+    background-color: #9e3a09;
+    border: 2px solid #ffffff;
+  }
+
+  .gof-gog-btn:hover {
+    background-color: #7c2d07;
+  }
+
+  .gof-gog-btn--potential {
+    background-color: #5c250c;
+    border: 2px dashed #ffd2a6;
+  }
+}
+
 @media (forced-colors: active) {
   .gof-gog-btn {
     background-color: ButtonFace;
     color: ButtonText !important;
     border: 2px solid ButtonText;
+  }
+
+  .gof-gog-btn--potential {
+    border: 2px dashed ButtonText;
   }
 
   .gof-gog-btn:focus-visible {

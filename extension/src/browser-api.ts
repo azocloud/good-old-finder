@@ -39,11 +39,16 @@ export interface BrowserRuntime {
   lastError?: { message?: string };
 }
 
+export interface BrowserTabs {
+  create(createProperties: { url: string }): Promise<unknown> | void;
+}
+
 export interface BrowserApi {
   runtime: BrowserRuntime;
   storage: {
     local: StorageLocalArea;
   };
+  tabs?: BrowserTabs;
 }
 
 declare global {
@@ -72,6 +77,24 @@ export async function storageSet(items: Record<string, unknown>): Promise<void> 
 export function getExtensionUrl(path: string): string {
   const api = getBrowserApi();
   return api.runtime.getURL(path);
+}
+
+export async function openExtensionTab(path: string): Promise<boolean> {
+  try {
+    const api = getBrowserApi();
+    const url = api.runtime.getURL(path);
+    if (api.tabs && typeof api.tabs.create === 'function') {
+      await api.tabs.create({ url });
+      return true;
+    }
+    if (typeof globalThis.open === 'function') {
+      globalThis.open(url, '_blank', 'noopener,noreferrer');
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 export function getExtensionVersion(): string {

@@ -139,6 +139,7 @@ describe('injectGogButton', () => {
     expect(wrapper?.nextElementSibling?.classList.contains('game_purchase_action_bg')).toBe(true);
     expect(btn?.classList.contains('gof-gog-btn--potential')).toBe(true);
     expect(btn?.getAttribute('data-gof-match-tier')).toBe('potential');
+    expect(btn?.getAttribute('aria-description')).toContain('Lower-confidence');
     expect(btn?.textContent).toContain('Possibly on GOG');
     expect(btn?.rel).toBe('noopener noreferrer');
   });

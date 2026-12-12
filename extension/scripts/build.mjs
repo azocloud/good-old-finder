@@ -58,6 +58,10 @@ async function buildTarget(target) {
     resolve(outDir, 'popup', 'popup.html'),
   );
   await cp(
+    resolve(extensionRoot, 'src', 'popup', 'themes.css'),
+    resolve(outDir, 'popup', 'themes.css'),
+  );
+  await cp(
     resolve(extensionRoot, 'src', 'popup', 'popup.css'),
     resolve(outDir, 'popup', 'popup.css'),
   );

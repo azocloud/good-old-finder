@@ -67,7 +67,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 function isThemePreference(value: unknown): value is ThemePreference {
-  return value === 'system' || value === 'light' || value === 'dark';
+  return value === 'system' || value === 'light' || value === 'dark' || value === 'high-contrast';
 }
 
 function normalizeSettings(raw: unknown): ExtensionSettings {
