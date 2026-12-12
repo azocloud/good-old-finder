@@ -118,16 +118,14 @@ jobs:
             data/steam_to_gog_potential.json \
             LICENSE \
             NOTICE \
-            licenses \
-            pipeline/pyproject.toml \
-            pipeline/uv.lock
+            licenses
           unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'extension/README.md'
           unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'extension/src/background.ts'
           unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'extension/src/content.ts'
           unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'extension/package.json'
           unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'data/steam_to_gog.json'
           unzip -Z1 /tmp/good-old-finder-source.zip | grep -qx 'data/steam_to_gog_potential.json'
-          if unzip -Z1 /tmp/good-old-finder-source.zip | grep -Eq '^(Makefile|README\.md|CHROMEWEBSTORE\.md|AGENTS\.md|\.github/|docs/|pipeline/src/|pipeline/tests/)|(node_modules/|extension/dist/)'; then
+          if unzip -Z1 /tmp/good-old-finder-source.zip | grep -Eq '^(Makefile|README\.md|CHROMEWEBSTORE\.md|AGENTS\.md|\.github/|docs/|pipeline/)|(node_modules/|extension/dist/)'; then
             echo "Error: Unexpected non-extension file found in AMO source archive."
             exit 1
           fi

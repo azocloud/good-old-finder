@@ -22,7 +22,7 @@ npm run build:firefox
 ### How the Build Works
 1. `scripts/build.mjs` compiles `src/background.ts`, `src/content.ts`, and `src/popup/popup.ts` using `esbuild` (`bundle: true`, `format: 'iife'`, `minify: false` — unminified readable output).
 2. `scripts/build.mjs` copies the committed `16×16`, `48×48`, and `128×128` PNG icons from `assets/icons/`, copies `../data/steam_to_gog.json` and `../data/steam_to_gog_potential.json` into `dist/firefox/data/`, and merges `manifests/base.json` + `manifests/firefox.json` into `dist/firefox/manifest.json`.
-3. `scripts/generate-licenses.mjs` generates `dist/firefox/data/licenses.json` completely offline using root `LICENSE`, `NOTICE`, `licenses/*.txt`, `extension/package.json` (`node_modules/`), and `../pipeline/pyproject.toml` + `../pipeline/uv.lock`. Those static metadata files are included alongside `extension/` in the AMO source archive solely so the build reproduces `dist/firefox/` offline with zero network calls.
+3. `scripts/generate-licenses.mjs` generates `dist/firefox/data/licenses.json` completely offline using root `LICENSE`, `NOTICE`, `licenses/*.txt`, and `extension/package.json` (`node_modules/`). Those static license files are included alongside `extension/` and `data/steam_to_gog*.json` in the AMO source archive so the build reproduces `dist/firefox/` offline with zero network calls.
 
 ---
 

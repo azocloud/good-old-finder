@@ -20,26 +20,115 @@ const THIRD_PARTY_SERVICES = [
 ];
 
 const PIPELINE_FALLBACKS = {
-  httpx: { license: 'BSD-3-Clause', repository: 'https://github.com/encode/httpx' },
-  polars: { license: 'MIT', repository: 'https://github.com/pola-rs/polars' },
-  rapidfuzz: { license: 'MIT', repository: 'https://github.com/rapidfuzz/RapidFuzz' },
-  pillow: { license: 'MIT-CMU', repository: 'https://github.com/python-pillow/Pillow' },
-  imagehash: { license: 'BSD-2-Clause', repository: 'https://github.com/JohannesBuchner/imagehash' },
-  beautifulsoup4: { license: 'MIT', repository: 'https://www.crummy.com/software/BeautifulSoup/bs4/' },
-  pydantic: { license: 'MIT', repository: 'https://github.com/pydantic/pydantic' },
-  typer: { license: 'MIT', repository: 'https://github.com/fastapi/typer' },
-  transformers: { license: 'Apache-2.0', repository: 'https://github.com/huggingface/transformers' },
-  torch: { license: 'BSD-3-Clause', repository: 'https://github.com/pytorch/pytorch' },
-  torchvision: { license: 'BSD-3-Clause', repository: 'https://github.com/pytorch/vision' },
-  'triton-rocm': { license: 'MIT', repository: 'https://github.com/triton-lang/triton' },
+  httpx: {
+    version: '0.29.0',
+    scope: 'pipeline-runtime',
+    license: 'BSD-3-Clause',
+    repository: 'https://github.com/encode/httpx',
+  },
+  polars: {
+    version: '2.2.0',
+    scope: 'pipeline-runtime',
+    license: 'MIT',
+    repository: 'https://github.com/pola-rs/polars',
+  },
+  rapidfuzz: {
+    version: '3.14.7',
+    scope: 'pipeline-runtime',
+    license: 'MIT',
+    repository: 'https://github.com/rapidfuzz/RapidFuzz',
+  },
+  pillow: {
+    displayName: 'Pillow',
+    version: '13.0.0',
+    scope: 'pipeline-runtime',
+    license: 'MIT-CMU',
+    repository: 'https://github.com/python-pillow/Pillow',
+  },
+  imagehash: {
+    version: '4.3.2',
+    scope: 'pipeline-runtime',
+    license: 'BSD-2-Clause',
+    repository: 'https://github.com/JohannesBuchner/imagehash',
+  },
+  beautifulsoup4: {
+    version: '4.15.0',
+    scope: 'pipeline-runtime',
+    license: 'MIT',
+    repository: 'https://www.crummy.com/software/BeautifulSoup/bs4/',
+  },
+  pydantic: {
+    version: '2.14.4',
+    scope: 'pipeline-runtime',
+    license: 'MIT',
+    repository: 'https://github.com/pydantic/pydantic',
+  },
+  rich: {
+    version: '15.0.0',
+    scope: 'pipeline-runtime',
+    license: 'MIT',
+    repository: 'https://github.com/Textualize/rich',
+  },
+  typer: {
+    version: '0.29.3',
+    scope: 'pipeline-runtime',
+    license: 'MIT',
+    repository: 'https://github.com/fastapi/typer',
+  },
+  transformers: {
+    version: '5.17.0',
+    scope: 'pipeline-optional',
+    license: 'Apache-2.0',
+    repository: 'https://github.com/huggingface/transformers',
+  },
+  torch: {
+    version: '2.14.1+rocm7.2',
+    scope: 'pipeline-optional',
+    license: 'BSD-3-Clause',
+    repository: 'https://github.com/pytorch/pytorch',
+  },
+  torchvision: {
+    version: '0.29.1+rocm7.2',
+    scope: 'pipeline-optional',
+    license: 'BSD-3-Clause',
+    repository: 'https://github.com/pytorch/vision',
+  },
+  'triton-rocm': {
+    version: '3.8.0',
+    scope: 'pipeline-optional',
+    license: 'MIT',
+    repository: 'https://github.com/triton-lang/triton',
+  },
   'flash-linear-attention': {
+    version: '0.6.1',
+    scope: 'pipeline-optional',
     license: 'MIT',
     repository: 'https://github.com/fla-org/flash-linear-attention',
   },
-  'opencv-python-headless': { license: 'MIT', repository: 'https://github.com/opencv/opencv-python' },
-  safetensors: { license: 'Apache-2.0', repository: 'https://github.com/huggingface/safetensors' },
-  accelerate: { license: 'Apache-2.0', repository: 'https://github.com/huggingface/accelerate' },
-  'huggingface-hub': { license: 'Apache-2.0', repository: 'https://github.com/huggingface/huggingface_hub' },
+  'opencv-python-headless': {
+    version: '5.1.0.95',
+    scope: 'pipeline-optional',
+    license: 'MIT',
+    repository: 'https://github.com/opencv/opencv-python',
+  },
+  safetensors: {
+    version: '0.8.0',
+    scope: 'pipeline-optional',
+    license: 'Apache-2.0',
+    repository: 'https://github.com/huggingface/safetensors',
+  },
+  accelerate: {
+    version: '1.16.0',
+    scope: 'pipeline-optional',
+    license: 'Apache-2.0',
+    repository: 'https://github.com/huggingface/accelerate',
+  },
+  'huggingface-hub': {
+    version: '1.33.0',
+    scope: 'pipeline-optional',
+    license: 'Apache-2.0',
+    repository: 'https://github.com/huggingface/huggingface_hub',
+  },
 };
 
 const normalizePyName = (name) => name.trim().toLowerCase().replace(/[-_.]+/g, '-');
@@ -221,7 +310,21 @@ async function findDistInfoMap(pipelineRoot) {
 }
 
 async function collectPipelineLibraries(pipelineRoot) {
-  const pyprojectText = await readFile(resolve(pipelineRoot, 'pyproject.toml'), 'utf8');
+  const pyprojectPath = resolve(pipelineRoot, 'pyproject.toml');
+  if (!existsSync(pyprojectPath)) {
+    return Object.entries(PIPELINE_FALLBACKS).map(([key, info]) => {
+      const displayName = info.displayName ?? key;
+      return {
+        name: displayName,
+        version: info.version,
+        scope: info.scope,
+        license: info.license,
+        repository: info.repository,
+        license_text: `SPDX-License-Identifier: ${info.license} (${displayName}@${info.version})`,
+      };
+    });
+  }
+  const pyprojectText = await readFile(pyprojectPath, 'utf8');
   const lockPath = resolve(pipelineRoot, 'uv.lock');
   const lockVersions = existsSync(lockPath)
     ? parseUvLockVersions(await readFile(lockPath, 'utf8'))
