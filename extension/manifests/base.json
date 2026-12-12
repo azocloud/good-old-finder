@@ -7,7 +7,7 @@
     "storage"
   ],
   "host_permissions": [
-    "https://raw.githubusercontent.com/azocloud/good-old-finder/*"
+    "https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/*"
   ],
   "icons": {
     "16": "assets/icons/icon-16.png",

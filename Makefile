@@ -2,7 +2,7 @@
 
 .PHONY: help setup setup-pipeline setup-decision-model setup-decision-model-rocm setup-extension \
 	test test-pipeline test-extension \
-	lint lint-pipeline lint-extension \
+	lint lint-pipeline lint-extension lint-firefox \
 	build-extension build-chrome build-firefox \
 	pipeline-demo pipeline-seed pipeline-seed-decision-gpu pipeline-update pipeline-update-decision \
 	pipeline-update-decision-gpu pipeline-verify-pending pipeline-verify-pending-gpu \
@@ -53,6 +53,9 @@ lint-pipeline: ## Run ruff and mypy on the pipeline
 
 lint-extension: ## Run eslint and TypeScript typecheck on the extension
 	cd $(EXTENSION_DIR) && npm run lint && npm run typecheck
+
+lint-firefox: build-firefox ## Build and validate the final Firefox bundle with Mozilla web-ext lint
+	cd $(EXTENSION_DIR) && npm run lint:firefox
 
 build-extension: ## Build both Chrome and Firefox MV3 extension bundles
 	cd $(EXTENSION_DIR) && npm run build

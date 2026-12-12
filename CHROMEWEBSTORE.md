@@ -62,7 +62,7 @@ English
 | Permission | Type | Justification |
 |------------|------|---------------|
 | `storage` | permissions | Stores the Steam-to-GOG game mapping table, optional potential-matches preference, and last sync timestamp locally in `storage.local` so lookups work instantly and offline without re-downloading the catalog on every page load. |
-| `https://raw.githubusercontent.com/azocloud/good-old-finder/*` | host_permissions | Allows the extension to download updated versions of the static `data/steam_to_gog.json` (and optional `data/steam_to_gog_potential.json` if enabled) catalog files on a 24-hour refresh cycle or when the user clicks "Refresh" in the popup. |
+| `https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/*` | host_permissions | Allows the extension to download updated versions of the static `data/steam_to_gog.json` (and optional `data/steam_to_gog_potential.json` if enabled) catalog files on a 24-hour refresh cycle or when the user clicks "Refresh" in the popup. |
 
 ## Privacy & Data Use
 

@@ -39,13 +39,13 @@
       +-------------------------------------------------------------------+
                                            |
          bundled at build + optional 24h   v
-         raw GitHub refresh
+         jsDelivr CDN refresh
       +-------------------------------------------------------------------+
       |                    Browser Extension (Chrome & Firefox MV3)       |
       |                                                                   |
       |  Background Service Worker / Script                               |
       |   - Loads data/steam_to_gog.json from storage.local or bundle     |
-      |   - Optional refresh from raw.githubusercontent.com               |
+      |   - Optional refresh from cdn.jsdelivr.net (@main)                |
       |                                                                   |
       |  Content Script (store.steampowered.com/app/*)                    |
       |   - Extracts Steam App ID                                         |

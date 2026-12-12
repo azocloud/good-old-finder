@@ -8,6 +8,26 @@ When you visit a matching `store.steampowered.com/app/<id>` page, the extension 
 
 ---
 
+## Install
+
+[![Install for Firefox](https://img.shields.io/badge/Firefox-Install_Extension-FF7139?style=for-the-badge&logo=firefox-browser&logoColor=white)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-firefox.xpi)
+[![Download for Chrome](https://img.shields.io/badge/Chrome-Download_ZIP-4285F4?style=for-the-badge&logo=google-chrome&logoColor=white)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-chrome.zip)
+
+Direct links: [Firefox `.xpi` (latest)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-firefox.xpi) · [Chrome `.zip` (latest)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-chrome.zip) · [All Releases](https://github.com/azocloud/good-old-finder/releases)
+
+### Firefox (`>= 140.0`) — Direct Install & Auto-Updates
+1. Click **Install for Firefox** above (or download `good-old-finder-firefox.xpi`, open `about:addons`, click the gear icon, and choose **Install Add-on From File…**).
+2. Confirm the prompt to add **Good Old Finder**.
+3. The Mozilla-signed extension stays installed permanently across browser restarts and **updates automatically** via GitHub Releases.
+
+### Chrome / Chromium — Permanent Developer Mode Install (Manual Updates)
+1. Click **Download for Chrome** above (`good-old-finder-chrome.zip`) and extract it to a **permanent folder** on your computer (do not delete or move this folder after loading).
+2. Open `chrome://extensions/` and enable **Developer mode** (top right).
+3. Click **Load unpacked** and select the extracted folder (containing `manifest.json`).
+4. The extension stays installed permanently across browser restarts. When a new release is published, download the latest ZIP, extract it over the same folder, and click **Reload** on `chrome://extensions/` (your game catalog still updates automatically every 24 hours).
+
+---
+
 ## Quickstart
 
 ### Prerequisites
@@ -140,12 +160,12 @@ make build-extension
 2. Enable **Developer mode** (top right)
 3. Click **Load unpacked** and select `extension/dist/chrome/`
 
-### Firefox (`>= 121.0`)
+### Firefox (`>= 140.0`)
 1. Open `about:debugging#/runtime/this-firefox`
 2. Click **Load Temporary Add-on…**
 3. Select `extension/dist/firefox/manifest.json`
 
-See [docs/extension.md](docs/extension.md) and [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md) for extension architecture and store listing details.
+See [docs/extension.md](docs/extension.md), [docs/PUBLISHING.md](docs/PUBLISHING.md), and [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md) for extension architecture, automated release signing, and store listing details.
 
 ---
 

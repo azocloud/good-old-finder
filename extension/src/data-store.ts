@@ -9,9 +9,9 @@ import type {
 } from './types.ts';
 
 export const REMOTE_DATA_URL =
-  'https://raw.githubusercontent.com/azocloud/good-old-finder/main/data/steam_to_gog.json';
+  'https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/data/steam_to_gog.json';
 export const REMOTE_POTENTIAL_DATA_URL =
-  'https://raw.githubusercontent.com/azocloud/good-old-finder/main/data/steam_to_gog_potential.json';
+  'https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/data/steam_to_gog_potential.json';
 export const BUNDLED_DATA_PATH = 'data/steam_to_gog.json';
 export const BUNDLED_POTENTIAL_DATA_PATH = 'data/steam_to_gog_potential.json';
 export const STORAGE_KEY = 'gof_dataset_cache';

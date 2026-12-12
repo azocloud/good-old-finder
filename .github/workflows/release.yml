@@ -1,0 +1,254 @@
+name: Release Browser Extension
+
+on:
+  push:
+    tags:
+      - '*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: extension-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version-gate:
+    name: Version Gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      should_release: ${{ steps.check.outputs.should_release }}
+      version: ${{ steps.check.outputs.version }}
+      tag: ${{ steps.check.outputs.tag }}
+      package_in_sync: ${{ steps.check.outputs.package_in_sync }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Compare pushed tag against extension version
+        id: check
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: node extension/scripts/check-release-version.mjs
+
+  build-and-release:
+    name: Build, Sign & Create GitHub Release
+    needs: version-gate
+    if: needs.version-gate.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      addon_id: ${{ steps.firefox_meta.outputs.addon_id }}
+      strict_min_version: ${{ steps.firefox_meta.outputs.strict_min_version }}
+      update_url: ${{ steps.firefox_meta.outputs.update_url }}
+      firefox_xpi_sha256: ${{ steps.firefox_meta.outputs.firefox_xpi_sha256 }}
+      firefox_download_url: ${{ steps.firefox_meta.outputs.firefox_download_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: extension/package-lock.json
+
+      - name: Verify version sync and AMO signing credentials
+        env:
+          PACKAGE_IN_SYNC: ${{ needs.version-gate.outputs.package_in_sync }}
+          EXT_VERSION: ${{ needs.version-gate.outputs.version }}
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          if [ "$PACKAGE_IN_SYNC" != "true" ]; then
+            echo "Error: extension/package.json version does not match extension/manifests/base.json ($EXT_VERSION)."
+            echo "CI never mutates repository versions. Please keep both files in sync before tagging."
+            exit 1
+          fi
+          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+            echo "Error: AMO_JWT_ISSUER and AMO_JWT_SECRET repository secrets must be configured."
+            echo "See docs/PUBLISHING.md for step-by-step setup instructions."
+            exit 1
+          fi
+
+      - name: Install extension dependencies
+        working-directory: extension
+        run: npm ci
+
+      - name: Lint extension source
+        working-directory: extension
+        run: npm run lint
+
+      - name: Typecheck extension source
+        working-directory: extension
+        run: npm run typecheck
+
+      - name: Build Chrome and Firefox bundles
+        working-directory: extension
+        run: npm run build
+
+      - name: Run extension tests
+        working-directory: extension
+        run: npm test
+
+      - name: Validate Firefox bundle with Mozilla addons-linter
+        working-directory: extension
+        run: npm run lint:firefox
+
+      - name: Package Chrome ZIP artifact
+        run: |
+          mkdir -p /tmp/release-artifacts
+          (cd extension/dist/chrome && zip -r -9 /tmp/release-artifacts/good-old-finder-chrome.zip .)
+          unzip -Z1 /tmp/release-artifacts/good-old-finder-chrome.zip | grep -qx 'manifest.json'
+
+      - name: Archive clean source code for Mozilla AMO review
+        run: |
+          git archive --format=zip --output /tmp/good-old-finder-source.zip HEAD -- \
+            LICENSE \
+            NOTICE \
+            README.md \
+            docs/PUBLISHING.md \
+            licenses \
+            extension \
+            data/steam_to_gog.json \
+            data/steam_to_gog_potential.json \
+            pipeline/pyproject.toml \
+            pipeline/uv.lock
+
+      - name: Sign Firefox extension via Mozilla AMO (unlisted)
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          mkdir -p /tmp/signed-firefox
+          extension/node_modules/.bin/web-ext sign \
+            --channel=unlisted \
+            --source-dir extension/dist/firefox \
+            --artifacts-dir /tmp/signed-firefox \
+            --upload-source-code /tmp/good-old-finder-source.zip \
+            --api-key "$AMO_JWT_ISSUER" \
+            --api-secret "$AMO_JWT_SECRET"
+          shopt -s nullglob
+          xpis=(/tmp/signed-firefox/*.xpi)
+          if [ "${#xpis[@]}" -ne 1 ]; then
+            echo "Error: Expected exactly 1 signed .xpi in /tmp/signed-firefox, found ${#xpis[@]}."
+            ls -la /tmp/signed-firefox
+            exit 1
+          fi
+          cp "${xpis[0]}" /tmp/release-artifacts/good-old-finder-firefox.xpi
+
+      - name: Extract Firefox metadata and artifact SHA-256
+        id: firefox_meta
+        env:
+          RELEASE_TAG: ${{ needs.version-gate.outputs.tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const manifest = JSON.parse(fs.readFileSync("extension/dist/firefox/manifest.json", "utf8"));
+            const gecko = manifest.browser_specific_settings?.gecko ?? {};
+            if (!gecko.id || !gecko.strict_min_version || !gecko.update_url) {
+              throw new Error("Missing required browser_specific_settings.gecko fields in Firefox manifest.");
+            }
+            const out = process.env.GITHUB_OUTPUT;
+            fs.appendFileSync(out, `addon_id=${gecko.id}\n`);
+            fs.appendFileSync(out, `strict_min_version=${gecko.strict_min_version}\n`);
+            fs.appendFileSync(out, `update_url=${gecko.update_url}\n`);
+          '
+          SHA256=$(sha256sum /tmp/release-artifacts/good-old-finder-firefox.xpi | awk '{print $1}')
+          DOWNLOAD_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/good-old-finder-firefox.xpi"
+          echo "firefox_xpi_sha256=${SHA256}" >> "$GITHUB_OUTPUT"
+          echo "firefox_download_url=${DOWNLOAD_URL}" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.version-gate.outputs.tag }}
+          RELEASE_VERSION: ${{ needs.version-gate.outputs.version }}
+        run: |
+          NOTES=$(cat <<'EOF'
+          ### Install
+          - **Firefox (`>= 140.0`):** Download `good-old-finder-firefox.xpi` (Mozilla-signed for permanent installation and automatic updates).
+          - **Chrome / Chromium:** Download and extract `good-old-finder-chrome.zip` to a permanent folder, open `chrome://extensions/`, enable **Developer mode**, and click **Load unpacked**.
+          EOF
+          )
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" \
+              /tmp/release-artifacts/good-old-finder-firefox.xpi \
+              /tmp/release-artifacts/good-old-finder-chrome.zip \
+              --clobber
+          else
+            gh release create "$RELEASE_TAG" \
+              /tmp/release-artifacts/good-old-finder-firefox.xpi \
+              /tmp/release-artifacts/good-old-finder-chrome.zip \
+              --title "Good Old Finder v${RELEASE_VERSION}" \
+              --notes "$NOTES" \
+              --generate-notes
+          fi
+
+  publish-updates:
+    name: Update Firefox updates.json on main
+    needs: [version-gate, build-and-release]
+    if: needs.version-gate.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Update extension/updates.json manifest
+        env:
+          ADDON_ID: ${{ needs.build-and-release.outputs.addon_id }}
+          RELEASE_VERSION: ${{ needs.version-gate.outputs.version }}
+          FIREFOX_DOWNLOAD_URL: ${{ needs.build-and-release.outputs.firefox_download_url }}
+          FIREFOX_XPI_SHA256: ${{ needs.build-and-release.outputs.firefox_xpi_sha256 }}
+          STRICT_MIN_VERSION: ${{ needs.build-and-release.outputs.strict_min_version }}
+        run: |
+          node extension/scripts/update-firefox-updates.mjs \
+            --addon-id "$ADDON_ID" \
+            --version "$RELEASE_VERSION" \
+            --update-link "$FIREFOX_DOWNLOAD_URL" \
+            --sha256 "$FIREFOX_XPI_SHA256" \
+            --strict-min-version "$STRICT_MIN_VERSION" \
+            --existing extension/updates.json \
+            --out extension/updates.json
+          cat extension/updates.json
+
+      - name: Commit and push extension/updates.json to main
+        env:
+          RELEASE_VERSION: ${{ needs.version-gate.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add extension/updates.json
+          if git diff --cached --quiet; then
+            echo "extension/updates.json is already up to date; nothing to commit."
+            exit 0
+          fi
+          git commit -m "chore(extension): update Firefox updates.json for v${RELEASE_VERSION} [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Purge jsDelivr CDN cache for extension/updates.json (best effort)
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/extension/updates.json" \
+            || echo "jsDelivr purge request skipped/failed; CDN will refresh automatically."

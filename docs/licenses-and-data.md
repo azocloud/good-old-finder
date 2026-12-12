@@ -70,5 +70,5 @@ All committed JSON files under `data/` (`steam_to_gog.json`, `gog_catalog_cache.
 
 The browser extension:
 - Ships with a static snapshot of `data/steam_to_gog.json` (and optional `data/steam_to_gog_potential.json`) plus the build-time `data/licenses.json` bundle inside the extension package.
-- Optionally refreshes the Steam-to-GOG mapping JSON from `https://raw.githubusercontent.com/azocloud/good-old-finder/main/data/steam_to_gog.json` and caches it locally in `storage.local`.
+- Optionally refreshes the Steam-to-GOG mapping JSON from `https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/data/steam_to_gog.json` and caches it locally in `storage.local`.
 - Performs all Steam App ID lookups and **Legal & Licenses** rendering locally inside the browser and never sends visited Steam URLs, user browsing history, or personal data to any external server.

@@ -11,6 +11,7 @@
     "generate:licenses": "node scripts/generate-licenses.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests scripts",
+    "lint:firefox": "web-ext lint --self-hosted --warnings-as-errors --source-dir dist/firefox",
     "test": "vitest run"
   },
   "devDependencies": {
@@ -21,6 +22,7 @@
     "jsdom": "^26.1.0",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.32.1",
-    "vitest": "^3.1.3"
+    "vitest": "^3.1.3",
+    "web-ext": "^10.10.0"
   }
 }

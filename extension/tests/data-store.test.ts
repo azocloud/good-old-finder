@@ -227,4 +227,13 @@ describe('data-store', () => {
     expect(result.status.indexedCount).toBe(1);
     expect(result.warning).toBeDefined();
   });
+
+  it('points remote catalog URLs to jsDelivr @main CDN endpoints', () => {
+    expect(REMOTE_DATA_URL).toBe(
+      'https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/data/steam_to_gog.json',
+    );
+    expect(REMOTE_POTENTIAL_DATA_URL).toBe(
+      'https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/data/steam_to_gog_potential.json',
+    );
+  });
 });

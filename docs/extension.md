@@ -1,6 +1,6 @@
 # Browser Extension (`extension/`)
 
-The **Good Old Finder** browser extension is a cross-browser **Manifest V3** TypeScript extension targeting **Chrome** and **Firefox (`>= 121.0`)**.
+The **Good Old Finder** browser extension is a cross-browser **Manifest V3** TypeScript extension targeting **Chrome** and **Firefox (`>= 140.0`)**.
 
 ---
 
@@ -13,7 +13,7 @@ All source files live under `extension/src/`:
 - `steam-parser.ts` — Pure URL helpers:
   - `extractSteamAppId(url)` extracts numeric Steam App IDs from `https://store.steampowered.com/app/<id>/...`.
   - `isSafeGogUrl(url)` strictly validates `https:` URLs on `gog.com` or `www.gog.com`.
-- `data-store.ts` — Loads the primary `steam_to_gog.json` lookup map from `storage.local`, falling back to the bundled `data/steam_to_gog.json` via `runtime.getURL`. Supports 24-hour TTL background checks and manual refresh from `https://raw.githubusercontent.com/azocloud/good-old-finder/main/data/steam_to_gog.json` with strict schema validation and graceful fallback. When the user opts into `includePotentialMatches` in the popup, also checks `data/steam_to_gog_potential.json` as a fallback.
+- `data-store.ts` — Loads the primary `steam_to_gog.json` lookup map from `storage.local`, falling back to the bundled `data/steam_to_gog.json` via `runtime.getURL`. Supports 24-hour TTL background checks and manual refresh from `https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/data/steam_to_gog.json` with strict schema validation and graceful fallback. When the user opts into `includePotentialMatches` in the popup, also fetches/checks `data/steam_to_gog_potential.json` from `https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/data/steam_to_gog_potential.json` (falling back to the bundled snapshot).
 - `background.ts` — Ephemeral-safe MV3 background script/service worker handling `LOOKUP_APP`, `GET_STATUS`, `REFRESH_DATA`, and `SET_PREFERENCES`.
 - `button-injector.ts` — Pure DOM helper targeting the primary Steam purchase block (`.game_area_purchase_game:not(.demo_above_purchase) .game_purchase_action` with fallbacks `.game_purchase_action`, `.game_area_purchase_game`).
   - Idempotent via `[data-gof-gog-button]`.
@@ -32,9 +32,9 @@ All source files live under `extension/src/`:
 ## 2. Manifests & Permissions
 
 Base and browser-specific manifests live in `extension/manifests/`:
-- `base.json` — Shared MV3 metadata, `permissions: ["storage"]`, `host_permissions: ["https://raw.githubusercontent.com/azocloud/good-old-finder/*"]`, content script on `https://store.steampowered.com/app/*`.
+- `base.json` — Shared MV3 metadata, `permissions: ["storage"]`, `host_permissions: ["https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/*"]`, content script on `https://store.steampowered.com/app/*`.
 - `chrome.json` — Chrome MV3 `background.service_worker` configuration.
-- `firefox.json` — Firefox MV3 `background.scripts` configuration + `browser_specific_settings.gecko` (`id`: `good-old-finder@azocloud.github.io`, `strict_min_version`: `"121.0"`).
+- `firefox.json` — Firefox MV3 `background.scripts` configuration + `browser_specific_settings.gecko` (`id`: `good-old-finder@azocloud.github.io`, `strict_min_version`: `"140.0"`, `update_url`: `"https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/extension/updates.json"`, `data_collection_permissions`: `{ "required": ["none"] }`) and `browser_specific_settings.gecko_android` (`strict_min_version`: `"142.0"`).
 
 ---
 
@@ -59,5 +59,8 @@ npm run lint
 npm run build        # builds both Chrome and Firefox into extension/dist/
 npm run build:chrome
 npm run build:firefox
+npm run lint:firefox # validates dist/firefox with Mozilla web-ext lint (or `make lint-firefox` from repo root)
 npm test             # runs Vitest + jsdom suite
 ```
+
+See [PUBLISHING.md](PUBLISHING.md) for automated release packaging, Mozilla AMO unlisted signing, and Firefox `updates.json` deployment.

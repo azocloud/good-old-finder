@@ -105,10 +105,20 @@ describe('built extension manifests and assets', () => {
       expect(existsSync(manifestPath)).toBe(true);
 
       const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, unknown>;
+      const baseManifest = JSON.parse(
+        readFileSync(resolve(extensionRoot, 'manifests', 'base.json'), 'utf8'),
+      ) as { version?: unknown };
+      const packageJson = JSON.parse(
+        readFileSync(resolve(extensionRoot, 'package.json'), 'utf8'),
+      ) as { version?: unknown };
+      expect(typeof baseManifest.version).toBe('string');
+      expect(manifest.version).toBe(baseManifest.version);
+      expect(packageJson.version).toBe(baseManifest.version);
+
       expect(manifest.manifest_version).toBe(3);
       expect(manifest.permissions).toEqual(['storage']);
       expect(manifest.host_permissions).toEqual([
-        'https://raw.githubusercontent.com/azocloud/good-old-finder/*',
+        'https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/*',
       ]);
 
       if (target === 'chrome') {
@@ -118,7 +128,15 @@ describe('built extension manifests and assets', () => {
         expect(manifest.browser_specific_settings).toEqual({
           gecko: {
             id: 'good-old-finder@azocloud.github.io',
-            strict_min_version: '121.0',
+            strict_min_version: '140.0',
+            update_url:
+              'https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/extension/updates.json',
+            data_collection_permissions: {
+              required: ['none'],
+            },
+          },
+          gecko_android: {
+            strict_min_version: '142.0',
           },
         });
       }
