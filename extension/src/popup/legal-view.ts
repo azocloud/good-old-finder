@@ -319,6 +319,14 @@ function renderLibrariesSection(doc: Document, libraries: LibraryLicenseEntry[])
   section.className = 'gof-legal-section';
   section.appendChild(createSectionHeading(doc, 'Used Libraries'));
 
+  const details = doc.createElement('details');
+  details.className = 'gof-libraries-details';
+
+  const summary = doc.createElement('summary');
+  summary.className = 'gof-libraries-summary';
+  summary.textContent = `Show used libraries (${libraries.length})`;
+  details.appendChild(summary);
+
   const list = doc.createElement('ul');
   list.className = 'gof-legal-list';
 
@@ -364,7 +372,8 @@ function renderLibrariesSection(doc: Document, libraries: LibraryLicenseEntry[])
     list.appendChild(item);
   }
 
-  section.appendChild(list);
+  details.appendChild(list);
+  section.appendChild(details);
   return section;
 }
 

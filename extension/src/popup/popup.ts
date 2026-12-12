@@ -230,7 +230,7 @@ function formatSource(status: ExtensionStatus): string {
     case 'cache':
       return status.stale ? 'IndexedDB (stale)' : 'IndexedDB cache';
     case 'bundled':
-      return 'Bundled snapshot';
+      return 'bundled';
     case 'uninitialized':
       return 'Not loaded';
   }
@@ -241,6 +241,7 @@ export function renderStatus(status: ExtensionStatus, doc: Document = document):
   const autoUpdateWarning = doc.getElementById('auto-update-warning');
   const potentialCountEl = doc.getElementById('potential-count');
   const potentialDisabledInfo = doc.getElementById('potential-disabled-info');
+  const generatedEl = doc.getElementById('data-generated');
   const syncEl = doc.getElementById('last-sync');
   const sourceEl = doc.getElementById('data-source');
   const potentialToggle = doc.getElementById('include-potential-toggle');
@@ -274,8 +275,11 @@ export function renderStatus(status: ExtensionStatus, doc: Document = document):
   if (referralToggle instanceof HTMLInputElement) {
     referralToggle.checked = status.enableReferralLinks;
   }
+  if (generatedEl) {
+    generatedEl.textContent = formatTimestamp(status.generatedAt);
+  }
   if (syncEl) {
-    syncEl.textContent = formatTimestamp(status.lastSyncAt ?? status.generatedAt);
+    syncEl.textContent = formatTimestamp(status.lastSyncAt);
   }
   if (sourceEl) {
     sourceEl.textContent = formatSource(status);

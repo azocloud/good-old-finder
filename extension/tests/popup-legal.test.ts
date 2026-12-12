@@ -169,7 +169,7 @@ describe('popup accessible tabs and legal notices view', () => {
     expect(document.body.textContent ?? '').not.toContain('Steam to GOG store link index');
 
     const footerText = (document.querySelector('.gof-popup-footer')?.textContent ?? '').trim();
-    expect(footerText).toBe('Independent project, not affiliated with Valve (Steam) or GOG.');
+    expect(footerText).toBe('not affiliated with Valve (Steam) or GOG.');
 
     const themeSelect = document.getElementById('theme-select') as HTMLSelectElement;
     expect(themeSelect).not.toBeNull();
@@ -219,10 +219,15 @@ describe('popup accessible tabs and legal notices view', () => {
     const autoUpdateWarning = document.getElementById('auto-update-warning') as HTMLElement;
     const potentialInfo = document.getElementById('potential-disabled-info') as HTMLElement;
     const potentialCount = document.getElementById('potential-count') as HTMLElement;
+    const dataGenerated = document.getElementById('data-generated') as HTMLElement;
+    const dataSource = document.getElementById('data-source') as HTMLElement;
 
     expect(autoUpdateWarning.hidden).toBe(false);
     expect(potentialInfo.hidden).toBe(false);
     expect(potentialCount.textContent).toBe('Disabled');
+    expect(dataGenerated.textContent).not.toBe('—');
+    expect(dataGenerated.textContent).not.toBe('Never');
+    expect(dataSource.textContent).toBe('bundled');
     expect(document.getElementById('tip-auto-update')?.textContent).toContain(
       'Automatic catalog updates are disabled',
     );
@@ -275,6 +280,15 @@ describe('popup accessible tabs and legal notices view', () => {
       (a) => a.getAttribute('href') === 'https://github.com/azocloud/good-old-finder',
     );
     expect(repoLinks.length).toBeGreaterThanOrEqual(2);
+
+    const librariesDetails = container.querySelector<HTMLDetailsElement>(
+      'details.gof-libraries-details',
+    );
+    expect(librariesDetails).not.toBeNull();
+    expect(librariesDetails?.open).toBe(false);
+    expect(librariesDetails?.querySelector('summary')?.textContent).toBe(
+      `Show used libraries (${bundle.libraries.length})`,
+    );
 
     const text = container.textContent ?? '';
     expect(text).toContain('Valve Corporation (Steam)');
