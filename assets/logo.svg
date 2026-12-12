@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>good-old-finder-logo</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path id="floppy-body" d="M230 212 L285 212 L285 226 L365 226 L365 212 L730 212 L818 300 L818 787 C818 800.25 807.25 811 794 811 L230 811 C216.75 811 206 800.25 206 787 L206 236 C206 222.75 216.75 212 230 212 Z" fill="#5b20b8" stroke="#1f1c4b" stroke-width="14.5" stroke-linejoin="round"/>
+    <path id="shutter-recess" d="M285 226 L365 226 L365 212 L676 212 L676 389 C676 401.15 666.15 411 654 411 L307 411 C294.85 411 285 401.15 285 389 Z" fill="#5b20b8" stroke="#1f1c4b" stroke-width="14.5" stroke-linejoin="round"/>
+    <path id="metal-shutter" d="M365 212 L676 212 L676 389 C676 401.15 666.15 411 654 411 L387 411 C374.85 411 365 401.15 365 389 Z" fill="#e0e8ef" stroke="#1f1c4b" stroke-width="14.5" stroke-linejoin="round"/>
+    <path id="shutter-slot" d="M559 253 L617 253 C619.21 253 621 254.79 621 257 L621 376 C621 378.21 619.21 380 617 380 L559 380 C556.79 380 555 378.21 555 376 L555 257 C555 254.79 556.79 253 559 253 Z" fill="#5b20b8" stroke="#1f1c4b" stroke-width="13.5" stroke-linejoin="round"/>
+    <path id="notch-top" d="M236 274 L254 274 C255.1 274 256 274.9 256 276 L256 305 C256 306.1 255.1 307 254 307 L236 307 C234.9 307 234 306.1 234 305 L234 276 C234 274.9 234.9 274 236 274 Z" fill="#1f1c4b"/>
+    <path id="notch-bottom" d="M233 735 L258 735 C259.1 735 260 735.9 260 737 L260 762 C260 763.1 259.1 764 258 764 L233 764 C231.9 764 231 763.1 231 762 L231 737 C231 735.9 231.9 735 233 735 Z" fill="#1f1c4b"/>
+    <path id="label-bg" d="M309 476 L714 476 C727.25 476 738 486.75 738 500 L738 811 L285 811 L285 500 C285 486.75 295.75 476 309 476 Z" fill="#fcbd24" stroke="#1f1c4b" stroke-width="14.5" stroke-linejoin="round"/>
+    <line id="label-line-1" x1="338" y1="587" x2="520" y2="587" fill="none" stroke="#1f1c4b" stroke-width="13" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="label-line-2" x1="338" y1="636" x2="520" y2="636" fill="none" stroke="#1f1c4b" stroke-width="13" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="label-line-3" x1="338" y1="685" x2="520" y2="685" fill="none" stroke="#1f1c4b" stroke-width="13" stroke-linecap="round" stroke-miterlimit="10"/>
+    <polygon id="magnifier-neck" points="738.36,679.05 780.79,721.48 754.98,747.29 712.55,704.86" fill="#e0e8ef" stroke="#1f1c4b" stroke-width="14.5" stroke-linejoin="round"/>
+    <path id="magnifier-handle" d="M788.75 709.28 L876.07 796.61 C888.77 809.3 888.77 829.88 876.07 842.57 C863.38 855.27 842.8 855.27 830.11 842.57 L742.78 755.25 C738.88 751.34 738.88 745.01 742.78 741.1 L774.6 709.28 C778.51 705.38 784.84 705.38 788.75 709.28 Z" fill="#c325d3" stroke="#1f1c4b" stroke-width="14.5" stroke-linejoin="round"/>
+    <circle id="magnifier-rim" cx="630" cy="596.5" r="142" fill="#e0e8ef" stroke="#1f1c4b" stroke-width="14.5" stroke-miterlimit="10"/>
+    <circle id="magnifier-lens" cx="630" cy="596.5" r="105.25" fill="#39bbf5" stroke="#1f1c4b" stroke-width="14.5" stroke-miterlimit="10"/>
+    <path id="lens-highlight" d="M559 596.5 C559 557.29 590.79 525.5 630 525.5" fill="none" stroke="#ffffff" stroke-width="15" stroke-linecap="round" stroke-miterlimit="10"/>
+  </g>
+</svg>
