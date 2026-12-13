@@ -1,15 +1,19 @@
 # Good Old Finder
 
+![Banner](./assets/logo_with_product-name.png)
+
+[![Install for Firefox](https://img.shields.io/badge/Firefox-Install_Extension-FF7139?style=for-the-badge&logo=firefox-browser&logoColor=white)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-firefox.xpi)
+[![Download for Chrome](https://img.shields.io/badge/Chrome-Download_ZIP-4285F4?style=for-the-badge&logo=google-chrome&logoColor=white)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-chrome.zip)
+
+Direct links: [Firefox `.xpi` (latest)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-firefox.xpi) · [Chrome `.zip` (latest)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-chrome.zip) · [All Releases](https://github.com/azocloud/good-old-finder/releases)
+
 **Good Old Finder** is an open-source browser extension and automated matching pipeline that lets you know when a game on the Steam Store is also available DRM-free on **GOG.com**.
 
 When you visit a matching `store.steampowered.com/app/<id>` page, the extension displays a clean **"Available on GOG"** button right next to Steam's purchase block. When a game is not on GOG, your Steam page is left completely untouched.
 
 ---
 
-## Install
-
-[![Install for Firefox](https://img.shields.io/badge/Firefox-Install_Extension-FF7139?style=for-the-badge&logo=firefox-browser&logoColor=white)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-firefox.xpi)
-[![Download for Chrome](https://img.shields.io/badge/Chrome-Download_ZIP-4285F4?style=for-the-badge&logo=google-chrome&logoColor=white)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-chrome.zip)
+## Install information
 
 Direct links: [Firefox `.xpi` (latest)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-firefox.xpi) · [Chrome `.zip` (latest)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-chrome.zip) · [All Releases](https://github.com/azocloud/good-old-finder/releases)
 
