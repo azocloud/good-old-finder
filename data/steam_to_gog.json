@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-13T09:31:12Z",
+  "generated_at": "2026-12-13T19:53:11Z",
   "matches": {
     "1930": {
       "gog_id": "1552311065",
@@ -134,6 +134,10 @@
       "gog_id": "1193046833",
       "url": "https://www.gog.com/en/game/kenshi"
     },
+    "234140": {
+      "gog_id": "1296467424",
+      "url": "https://www.gog.com/en/game/mad_max"
+    },
     "234270": {
       "gog_id": "1081614865",
       "url": "https://www.gog.com/en/game/ken_folletts_the_pillars_of_the_earth_season_pass"
@@ -173,6 +177,10 @@
     "251590": {
       "gog_id": "1792376179",
       "url": "https://www.gog.com/en/game/soul_saga"
+    },
+    "252110": {
+      "gog_id": "1441290254",
+      "url": "https://www.gog.com/en/game/lovers_in_a_dangerous_spacetime"
     },
     "252190": {
       "gog_id": "1988808085",
@@ -246,6 +254,10 @@
       "gog_id": "1167891218",
       "url": "https://www.gog.com/en/game/treasure_adventure_world"
     },
+    "268870": {
+      "gog_id": "1428054996",
+      "url": "https://www.gog.com/en/game/satellite_reign"
+    },
     "268910": {
       "gog_id": "1963513391",
       "url": "https://www.gog.com/en/game/cuphead"
@@ -293,6 +305,10 @@
     "274190": {
       "gog_id": "1470490225",
       "url": "https://www.gog.com/en/game/broforce"
+    },
+    "274350": {
+      "gog_id": "1441869560",
+      "url": "https://www.gog.com/en/game/dropsy"
     },
     "274500": {
       "gog_id": "1356485086",
@@ -413,6 +429,10 @@
     "294100": {
       "gog_id": "1094900565",
       "url": "https://www.gog.com/en/game/rimworld"
+    },
+    "296970": {
+      "gog_id": "1435329098",
+      "url": "https://www.gog.com/en/game/renowned_explorers"
     },
     "298050": {
       "gog_id": "1441029515",
@@ -710,6 +730,14 @@
       "gog_id": "1938069609",
       "url": "https://www.gog.com/en/game/cryptark"
     },
+    "344770": {
+      "gog_id": "1135331377",
+      "url": "https://www.gog.com/en/game/fault_milestone_two_sideabove"
+    },
+    "344850": {
+      "gog_id": "1440407371",
+      "url": "https://www.gog.com/en/game/big_pharma"
+    },
     "345480": {
       "gog_id": "1457427157",
       "url": "https://www.gog.com/en/game/lumo"
@@ -986,6 +1014,10 @@
       "gog_id": "1390579243",
       "url": "https://www.gog.com/en/game/doom_2016"
     },
+    "380150": {
+      "gog_id": "1439548178",
+      "url": "https://www.gog.com/en/game/stasis"
+    },
     "380750": {
       "gog_id": "1183022406",
       "url": "https://www.gog.com/en/game/anima_gate_of_memories"
@@ -1081,6 +1113,14 @@
     "391220": {
       "gog_id": "1926077727",
       "url": "https://www.gog.com/en/game/rise_of_the_tomb_raider_20_year_celebration"
+    },
+    "391490": {
+      "gog_id": "1446636874",
+      "url": "https://www.gog.com/en/game/braveland_pirate"
+    },
+    "391540": {
+      "gog_id": "1456487183",
+      "url": "https://www.gog.com/en/game/undertale"
     },
     "391720": {
       "gog_id": "1455107123",
