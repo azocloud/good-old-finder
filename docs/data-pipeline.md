@@ -8,7 +8,7 @@ The Python `>=3.12` data pipeline (`good_old_finder`, managed with `uv`) builds 
 
 ### Stage 1: Candidate Retrieval
 - **Initial Seeding (`seed`)**: Uses a local-only copy of `kolioaris/steam-games` (`all.parquet` via Polars or `all_appid_name.csv`). The `local_index` builds a minimal inverted token/trigram index and reranks with `rapidfuzz` using **only `appid` and `name`** to return the top-K (default 5) Steam candidates.
-- **Weekly Incremental Update (`update`)**: Queries the live Steam public search API (`storesearch`, top 5) only for **newly seen GOG IDs** and **due entries** in `data/unmatched_gog.json`.
+- **Weekly Incremental Update (`update`)**: Queries the live Steam public search API (`storesearch`, top 5) only for **newly seen GOG IDs** and the **most urgent retry batch** (`--retry-batch-size`, default `100`) in `data/unmatched_gog.json`.
 
 ### Stage 2: Transient Detail Fetching
 For the GOG game and its top-K Steam candidates, full details are fetched **transiently in memory** from official public APIs:
@@ -59,13 +59,13 @@ When `--with-decision-model` is enabled, `decision_router.py` routes the top-5 s
 To avoid wasteful re-crawling and ensure long runs survive interruptions without redoing completed work:
 1. `data/gog_catalog_cache.json` tracks every seen GOG ID with its `status` (`"matched"`, `"potential_match"`, `"unmatched"`, `"excluded"`), `steam_appid`, `match_score`, `first_seen_at`, `last_seen_at`, and `decision_verified` (`bool`).
 2. Entries already marked `decision_verified: true` are **never re-run** through `d3-mini` on future `--with-decision-model` runs. Entries previously added without `--with-decision-model` (`decision_verified: false`) are automatically backfilled on the next `update --with-decision-model` or `verify-pending` run.
-3. Unmatched GOG games are recorded in `data/unmatched_gog.json` with `check_count` and `next_check_at`.
-4. Retry intervals follow `RETRY_BACKOFF_DAYS = (7, 7, 21, 42, 60)`:
-   - Check #1 fails → retry in **7 days**
-   - Check #2 fails → retry in **7 days**
-   - Check #3 fails → retry in **21 days**
-   - Check #4 fails → retry in **42 days**
-   - Check #5+ fails → retry every **60 days** (cap)
+3. Unmatched GOG games are recorded in `data/unmatched_gog.json` with `check_count`, `last_checked_at`, and `next_check_at`.
+4. **Probabilistic Retry Scheduling (Write-Time):** Whenever a game finishes unmatched (during `seed`, `update`, `verify-pending`, or `demo`), `next_check_at` is sampled from a shifted exponential distribution capped at 50 weeks:
+   - $\Delta t = \min\big(50,\; 1 + \text{Exp}(\text{mean} = 2^{\text{check\_count} - 1})\big)$ weeks (`RETRY_MIN_WEEKS = 1.0`, `RETRY_MAX_WEEKS = 50.0`, `RETRY_GROWTH_BASE = 2.0`).
+   - Spreads retries organically across the year while guaranteeing every unmatched entry is re-checked within 50 weeks and progressively less often as `check_count` grows.
+5. **Priority-Queue Weekly Batch Selection (Read-Time):** During `update`, instead of strictly retrying only `next_check_at <= now` (which causes uneven batch sizes), `select_unmatched_retry_batch()` selects up to `--retry-batch-size` (default `100`; `0` skips retries) eligible entries ordered by `next_check_at ASC`:
+   - Entries must satisfy `last_checked_at <= now - 6 days` (protecting against same-week double-checks) or be explicitly already due (`next_check_at <= now`, such as entries queued by `sync-missing`).
+   - Overdue entries sort to the top automatically; free slots up to `--retry-batch-size` are smoothly filled with the next soonest entries.
 
 ### Weekly `update` Watermark Early-Stop
 `update` scans the GOG catalog ordered newest-first (`desc:releaseDate`) and never re-downloads the entire catalog once caught up:
@@ -114,7 +114,7 @@ Run from `pipeline/` via `uv run gof-pipeline <subcommand>` (note: `--data-dir` 
 
 - `demo [--limit 3] [--output-dir /tmp/gof-demo] [--offline] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Bounded live or offline smoke check (defaults match audit log to `<output_dir>/match_log.sqlite3`).
 - `seed --dataset PATH [--data-dir data] [--max-pages INT] [--limit INT] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE] [--checkpoint-every INT] [--resume|--fresh] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Initial bulk match against a local `kolioaris/steam-games` dataset. Checkpoints every `N` games (`--checkpoint-every`, default `1`) and resumes from `sync_state.in_progress_run` by default (`--resume`; pass `--fresh` to restart from page `1`). *(Never run automatically without explicit intent.)*
-- `update [--data-dir data] [--max-pages INT] [--limit INT] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE] [--checkpoint-every INT] [--resume|--fresh] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Weekly incremental update for new GOG catalog entries (stopping early at `known_streak_stop=3` prior-known games), due unmatched retries, and (with `--with-decision-model`) unverified cache backfill. Resumes from `sync_state.in_progress_run` by default (`--resume`; pass `--fresh` to restart).
+- `update [--data-dir data] [--max-pages INT] [--limit INT] [--retry-batch-size INT] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE] [--checkpoint-every INT] [--resume|--fresh] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Weekly incremental update for new GOG catalog entries (stopping early at `known_streak_stop=3` prior-known games), priority-queue unmatched retries (up to `--retry-batch-size`, default `100`), and (with `--with-decision-model`) unverified cache backfill. Resumes from `sync_state.in_progress_run` by default (`--resume`; pass `--fresh` to restart).
 - `verify-pending [--data-dir data] [--limit INT] [--no-images] [--decision-model-id ID] [--use-gpu|--no-use-gpu] [--decision-device DEVICE] [--checkpoint-every INT] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Run the Decision 3.0 verifier on cached games that have `decision_verified=false`, checkpointing every `N` games (default `1`).
 - `sync-missing [--data-dir data] [--max-pages INT] [-v|--verbose] [-q|--quiet]` — Audit GOG catalog index pages (`catalog.gog.com` only) and queue any GOG IDs absent from `gog_catalog_cache.json`, `unmatched_gog.json`, and `manual_overrides.json` into `unmatched_gog.json` (`check_count=1`, immediately due) for the next `update` run, leaving `gog_catalog_cache.json` and `sync_state.in_progress_run` untouched. Also available via `make pipeline-sync-missing`.
 - `apply-overrides [--data-dir data] [-v|--verbose] [-q|--quiet]` — Deterministically regenerate `steam_to_gog.json` and `steam_to_gog_potential.json` from `gog_catalog_cache.json` + `manual_overrides.json`.

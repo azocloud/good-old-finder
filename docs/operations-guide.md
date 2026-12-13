@@ -189,7 +189,7 @@ cd pipeline && uv run gof-pipeline seed \
 
 Weekly `update` does **not** use `data/all.parquet` (which becomes stale over time). Instead it:
 1. Scans the GOG catalog newest-first (`desc:releaseDate`) and **stops automatically once it sees `3` consecutive prior-known GOG games** from earlier runs (`known_streak_stop=3`, or a zero-new page) — never re-downloading the full GOG catalog.
-2. Uses the live Steam Store Search API (`storesearch`) + App Details API (`appdetails`) for newly added GOG games and due retries in `data/unmatched_gog.json` (`7d -> 7d -> 21d -> 42d -> 60d` backoff).
+2. Uses the live Steam Store Search API (`storesearch`) + App Details API (`appdetails`) for newly added GOG games and the most urgent priority-queue batch in `data/unmatched_gog.json` (probabilistic `min(50, 1 + Exp(mean = 2^(c-1)))` weeks schedule, 6-day cooldown guard, configurable via `--retry-batch-size`, default `100`).
 3. When `--with-decision-model` is passed, also backfills any cached entries with `decision_verified: false`, while skipping entries already verified in prior weeks.
 
 ### Step 3.1: Run the Weekly Update
@@ -199,21 +199,23 @@ Pick **one** of the two modes below:
 #### Option A — Weekly Update WITHOUT Decision Model
 
 ```bash
-# Via Makefile:
+# Via Makefile (override RETRY_BATCH_SIZE=100 as needed, e.g. 500):
 make pipeline-update
+make pipeline-update RETRY_BATCH_SIZE=500
 
 # Or direct CLI:
-cd pipeline && uv run gof-pipeline update --data-dir ../data
+cd pipeline && uv run gof-pipeline update --data-dir ../data --retry-batch-size 100
 ```
 
 #### Option B — Weekly Update WITH Decision Model on GPU (`vllm-sr/d3-mini`)
 
 ```bash
-# Via Makefile (uses --with-decision-model --use-gpu):
+# Via Makefile (uses --with-decision-model --use-gpu; override RETRY_BATCH_SIZE as needed):
 make pipeline-update-decision-gpu
+make pipeline-update-decision-gpu RETRY_BATCH_SIZE=500
 
 # Or direct CLI:
-cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model --use-gpu
+cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model --use-gpu --retry-batch-size 100
 ```
 
 With an explicit device (e.g., AMD ROCm GPU index `0`):

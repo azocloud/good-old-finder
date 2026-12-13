@@ -34,7 +34,7 @@
       |  - steam_to_gog.json           (Primary lookup: appid -> url)     |
       |  - steam_to_gog_potential.json (Opt-in AI-rescued low-score map)  |
       |  - gog_catalog_cache.json      (Processed GOG IDs & verified flag)|
-      |  - unmatched_gog.json          (Retry queue: 7d, 7d, 21d, 42d,60d)|
+      |  - unmatched_gog.json          (Probabilistic retry queue: 1-50w) |
       |  - manual_overrides.json       (Human force_match / force_exclude)|
       +-------------------------------------------------------------------+
                                            |
@@ -70,8 +70,8 @@
    - Full third-party game details (descriptions, screenshots, pricing, reviews, tags, developers, platforms, features, supported languages) are fetched transiently in memory for verification and immediately discarded.
    - Committed JSON files under `data/` contain only IDs, titles/URLs where specified by contract, timestamps, match status/scores, and retry schedules. See [data-contracts.md](./data-contracts.md) and [licenses-and-data.md](./licenses-and-data.md).
 
-3. **Weekly Incremental Updates with Descending Retry Backoff**
-   - Rather than re-crawling all Steam/GOG titles every week, `gog_catalog_cache.json` tracks already-processed GOG IDs and `unmatched_gog.json` schedules retries with descending frequency (`7, 7, 21, 42, 60` days).
+3. **Weekly Incremental Updates with Probabilistic Retry Queue**
+   - Rather than re-crawling all Steam/GOG titles every week, `gog_catalog_cache.json` tracks already-processed GOG IDs and `unmatched_gog.json` schedules dynamic retries (`min(50, 1 + Exp(mean = 2^(c-1)))` weeks) drained by a weekly priority queue (`--retry-batch-size`, default `100`, with a 6-day cooldown guard).
 
 4. **Human-in-the-Loop Determinism**
    - Edge cases (editions, bundles, false positives, regional variants) are resolved deterministically via `data/manual_overrides.json` without modifying matcher heuristics or re-running API scrapes.
