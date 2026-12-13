@@ -1,30 +1,82 @@
 {
   "version": 1,
-  "generated_at": "2026-12-12T12:44:37Z",
+  "generated_at": "2026-12-13T09:31:12Z",
   "matches": {
-    "281990": {
-      "gog_id": "1468493317",
-      "url": "https://www.gog.com/en/game/stellaris_upgrade_bundle"
+    "40350": {
+      "gog_id": "1971946411",
+      "url": "https://www.gog.com/en/game/lost_horizon_double_pack"
+    },
+    "214490": {
+      "gog_id": "1563339319",
+      "url": "https://www.gog.com/en/game/alien_isolation_collection"
+    },
+    "219740": {
+      "gog_id": "1679184152",
+      "url": "https://www.gog.com/en/game/dont_starve_alone_pack_plus"
+    },
+    "247000": {
+      "gog_id": "1260434342",
+      "url": "https://www.gog.com/en/game/talisman_digital_edition_adventurer_starter_pack"
+    },
+    "282070": {
+      "gog_id": "1689362899",
+      "url": "https://www.gog.com/en/game/this_war_of_mine_complete_edition"
+    },
+    "289890": {
+      "gog_id": "1246074878",
+      "url": "https://www.gog.com/en/game/762_high_calibre_762_hard_life"
+    },
+    "323320": {
+      "gog_id": "1890174246",
+      "url": "https://www.gog.com/en/game/grow_home_grow_up"
     },
     "333980": {
       "gog_id": "1118925565",
       "url": "https://www.gog.com/en/game/akibas_trip_undead_undressed_complete_outfit_set"
     },
-    "356190": {
-      "gog_id": "1275526091",
-      "url": "https://www.gog.com/en/game/middleearth_the_shadow_bundle"
+    "409710": {
+      "gog_id": "1269268081",
+      "url": "https://www.gog.com/en/game/bioshock_remastered"
     },
-    "724470": {
-      "gog_id": "2022547845",
-      "url": "https://www.gog.com/en/game/lazy_galaxy_bundle"
+    "409720": {
+      "gog_id": "1111208428",
+      "url": "https://www.gog.com/en/game/bioshock_2_remastered"
+    },
+    "529520": {
+      "gog_id": "1594591834",
+      "url": "https://www.gog.com/en/game/mutant_football_league_dynasty_edition"
+    },
+    "541570": {
+      "gog_id": "1158284393",
+      "url": "https://www.gog.com/en/game/sally_face"
+    },
+    "678760": {
+      "gog_id": "1893480337",
+      "url": "https://www.gog.com/en/game/simon_the_sorcerer_2"
+    },
+    "692100": {
+      "gog_id": "1368061512",
+      "url": "https://www.gog.com/en/game/infliction_extended_cut"
     },
     "832360": {
       "gog_id": "1684889868",
       "url": "https://www.gog.com/en/game/hotel_magnate"
     },
+    "1092700": {
+      "gog_id": "1863535689",
+      "url": "https://www.gog.com/en/game/hello_neighbor_demo"
+    },
+    "1502260": {
+      "gog_id": "1435812428",
+      "url": "https://www.gog.com/en/game/figment_2_creed_valley_demo"
+    },
     "1639390": {
       "gog_id": "1425481106",
       "url": "https://www.gog.com/en/game/thermonuclear"
+    },
+    "1822620": {
+      "gog_id": "1458214327",
+      "url": "https://www.gog.com/en/game/trash_sailors_demo"
     },
     "2377970": {
       "gog_id": "1374142013",
