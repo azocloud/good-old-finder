@@ -1,8 +1,10 @@
-"""Unit tests for atomic storage, 7->7->21->42->60 backoff, overrides, and forbidden keys."""
+"""Unit tests for atomic storage, dynamic retry scheduling, overrides, and forbidden keys."""
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+import math
+import random
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -15,31 +17,175 @@ from good_old_finder.models import (
     ManualOverridesData,
     SteamToGogData,
     SteamToGogEntry,
+    UnmatchedGogData,
+    UnmatchedGogEntry,
+    utc_now_iso,
 )
 from good_old_finder.storage.store import (
-    RETRY_BACKOFF_DAYS,
+    DEFAULT_RETRY_BATCH_SIZE,
+    RETRY_GROWTH_BASE,
+    RETRY_MAX_WEEKS,
+    RETRY_MIN_COOLDOWN_DAYS,
+    RETRY_MIN_WEEKS,
     ForbiddenMetadataError,
     apply_overrides_and_build_output,
     apply_overrides_and_build_outputs,
     assert_no_forbidden_keys,
-    backoff_days_for_check,
     compute_next_check_at,
     load_json_model,
+    parse_iso_utc,
+    sample_retry_wait_weeks,
     save_json_atomic,
+    select_unmatched_retry_batch,
 )
 
 
-def test_retry_backoff_schedule() -> None:
-    assert RETRY_BACKOFF_DAYS == (7, 7, 21, 42, 60)
-    assert [backoff_days_for_check(i) for i in range(1, 8)] == [7, 7, 21, 42, 60, 60, 60]
+class _ConstantRng(random.Random):
+    def __init__(self, value: float) -> None:
+        super().__init__()
+        self._value = value
 
+    def random(self) -> float:
+        return self._value
+
+
+def test_probabilistic_retry_schedule_formula_and_bounds() -> None:
+    assert RETRY_MIN_WEEKS == 1.0
+    assert RETRY_MAX_WEEKS == 50.0
+    assert RETRY_GROWTH_BASE == 2.0
+    assert RETRY_MIN_COOLDOWN_DAYS == 6.0
+    assert DEFAULT_RETRY_BATCH_SIZE == 100
+
+    # Exact formula check: wait = min(50, 1 + -ln(1 - r) * 2^(c - 1))
+    r = 0.5
+    for check_count in range(1, 9):
+        expected = min(50.0, 1.0 + (-math.log(1.0 - r)) * (2.0 ** (check_count - 1)))
+        actual = sample_retry_wait_weeks(check_count, rng=_ConstantRng(r))
+        assert actual == pytest.approx(expected)
+
+    # Boundary r=0.0 -> u=1.0 -> min_weeks (1.0), even for huge check_count (no 0 * inf NaN)
+    assert sample_retry_wait_weeks(1, rng=_ConstantRng(0.0)) == 1.0
+    assert sample_retry_wait_weeks(5000, rng=_ConstantRng(0.0)) == 1.0
+
+    # Huge check_count with r > 0 hits max_weeks cap cleanly without OverflowError
+    assert sample_retry_wait_weeks(5000, rng=_ConstantRng(0.25)) == 50.0
+
+    # Non-positive check_count clamps safely to check_count=1
+    assert sample_retry_wait_weeks(0, rng=_ConstantRng(0.5)) == pytest.approx(
+        sample_retry_wait_weeks(1, rng=_ConstantRng(0.5))
+    )
+
+    # All samples stay strictly within [1 week, 50 weeks]
     base = datetime(2026, 12, 11, 12, 0, 0, tzinfo=UTC)
-    assert compute_next_check_at(1, base) == "2026-12-18T12:00:00Z"
-    assert compute_next_check_at(2, base) == "2026-12-18T12:00:00Z"
-    assert compute_next_check_at(3, base) == "2027-01-01T12:00:00Z"
-    assert compute_next_check_at(4, base) == "2027-01-22T12:00:00Z"
-    assert compute_next_check_at(5, base) == "2027-02-09T12:00:00Z"
-    assert compute_next_check_at(9, base) == "2027-02-09T12:00:00Z"
+    rng = random.Random(12345)
+    for check_count in (1, 2, 3, 5, 8, 12):
+        for _ in range(50):
+            next_iso = compute_next_check_at(check_count, base, rng=rng)
+            delta = parse_iso_utc(next_iso) - base
+            assert timedelta(weeks=1) <= delta <= timedelta(weeks=50)
+
+    with pytest.raises(ValueError):
+        sample_retry_wait_weeks(1, min_weeks=-1.0)
+    with pytest.raises(ValueError):
+        sample_retry_wait_weeks(1, min_weeks=10.0, max_weeks=5.0)
+    with pytest.raises(ValueError):
+        sample_retry_wait_weeks(1, growth_base=0.0)
+
+
+def test_probabilistic_retry_distribution_profile() -> None:
+    rng = random.Random(2026)
+    samples = 4000
+    means: dict[int, float] = {}
+    cap_rates: dict[int, float] = {}
+    for count in (1, 2, 3, 4, 5, 6, 10):
+        draws = [sample_retry_wait_weeks(count, rng=rng) for _ in range(samples)]
+        means[count] = sum(draws) / samples
+        cap_rates[count] = sum(1 for d in draws if d >= 50.0) / samples
+
+    # Means grow monotonically and stay within expected neighborhoods
+    assert 1.8 <= means[1] <= 2.2
+    assert 2.7 <= means[2] <= 3.3
+    assert 4.5 <= means[3] <= 5.5
+    assert 8.2 <= means[4] <= 9.8
+    assert 15.0 <= means[5] <= 19.0
+    assert 23.0 <= means[6] <= 29.0
+    assert means[1] < means[2] < means[3] < means[4] < means[5] < means[6] < means[10]
+    assert cap_rates[10] > 0.85
+
+
+def test_select_unmatched_retry_batch_priority_queue_and_cooldown() -> None:
+    now = datetime(2026, 12, 20, 12, 0, 0, tzinfo=UTC)
+
+    def _entry(
+        gog_id: str,
+        *,
+        last_checked_days_ago: float,
+        next_check_days_from_now: float,
+        check_count: int = 1,
+    ) -> UnmatchedGogEntry:
+        last_dt = now - timedelta(days=last_checked_days_ago)
+        next_dt = now + timedelta(days=next_check_days_from_now)
+        return UnmatchedGogEntry(
+            gog_id=gog_id,
+            title=f"Game {gog_id}",
+            url=f"https://www.gog.com/en/game/game_{gog_id}",
+            first_checked_at=utc_now_iso(last_dt),
+            last_checked_at=utc_now_iso(last_dt),
+            check_count=check_count,
+            next_check_at=utc_now_iso(next_dt),
+            last_best_score=0.3,
+        )
+
+    unmatched = UnmatchedGogData(
+        entries={
+            # Overdue by 5 days (checked 12 days ago) -> highest priority
+            "overdue_oldest": _entry(
+                "overdue_oldest", last_checked_days_ago=12, next_check_days_from_now=-5
+            ),
+            # Immediately due from sync-missing (checked 0.01 days ago, next_check <= now)
+            "sync_missing_due": _entry(
+                "sync_missing_due", last_checked_days_ago=0.01, next_check_days_from_now=-0.01
+            ),
+            # Not yet due (+3d), checked 7 days ago -> eligible to fill remaining batch slots
+            "upcoming_soon": _entry(
+                "upcoming_soon", last_checked_days_ago=7, next_check_days_from_now=3
+            ),
+            # Not yet due (+20d), checked 10 days ago -> lower priority than upcoming_soon
+            "upcoming_later": _entry(
+                "upcoming_later", last_checked_days_ago=10, next_check_days_from_now=20
+            ),
+            # Checked 3 days ago, next_check in future -> BLOCKED by 6-day cooldown guard
+            "recent_blocked": _entry(
+                "recent_blocked", last_checked_days_ago=3, next_check_days_from_now=4
+            ),
+            # Excluded via exclude_ids (already processed in same run)
+            "already_processed": _entry(
+                "already_processed", last_checked_days_ago=15, next_check_days_from_now=-10
+            ),
+        }
+    )
+
+    assert select_unmatched_retry_batch(unmatched, now, batch_size=0) == []
+
+    # Top 3: overdue_oldest -> sync_missing_due -> upcoming_soon (recent_blocked excluded)
+    top3 = select_unmatched_retry_batch(
+        unmatched, now, batch_size=3, exclude_ids={"already_processed"}
+    )
+    assert top3 == ["overdue_oldest", "sync_missing_due", "upcoming_soon"]
+
+    # Larger batch pulls upcoming_later too, but STILL never pulls recent_blocked
+    all_eligible = select_unmatched_retry_batch(
+        unmatched, now, batch_size=100, exclude_ids={"already_processed"}
+    )
+    assert all_eligible == [
+        "overdue_oldest",
+        "sync_missing_due",
+        "upcoming_soon",
+        "upcoming_later",
+    ]
+
+    with pytest.raises(ValueError):
+        select_unmatched_retry_batch(unmatched, now, batch_size=-1)
 
 
 def test_apply_overrides_and_numeric_sorting() -> None:

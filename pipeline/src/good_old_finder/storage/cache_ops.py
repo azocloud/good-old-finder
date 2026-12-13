@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 from datetime import datetime
 
 from good_old_finder.models import (
@@ -23,6 +24,8 @@ def record_match_decision(
     cache: GogCatalogCacheData,
     unmatched: UnmatchedGogData,
     now: datetime,
+    *,
+    rng: random.Random | None = None,
 ) -> None:
     """Record primary, potential, or unmatched decision into cache and unmatched_gog."""
     now_iso = utc_now_iso(now)
@@ -90,7 +93,7 @@ def record_match_decision(
         first_checked_at=first_checked,
         last_checked_at=now_iso,
         check_count=check_count,
-        next_check_at=compute_next_check_at(check_count, now),
+        next_check_at=compute_next_check_at(check_count, now, rng=rng),
         last_best_score=decision.combined_score,
     )
 

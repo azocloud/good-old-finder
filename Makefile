@@ -13,6 +13,7 @@ PIPELINE_DIR := pipeline
 EXTENSION_DIR := extension
 DATA_DIR := $(abspath data)
 DATASET ?= data/all.parquet
+RETRY_BATCH_SIZE ?= 100
 ROCM_INDEX_URL ?= https://download.pytorch.org/whl/rocm7.2
 MAX_LINES := 1000
 
@@ -75,14 +76,14 @@ pipeline-seed: ## Run initial catalog seed (override DATASET=path/to/all.parquet
 pipeline-seed-decision-gpu: ## Run initial catalog seed with Decision 3.0 verifier on GPU
 	cd $(PIPELINE_DIR) && uv run gof-pipeline seed --dataset "$(abspath $(DATASET))" --data-dir "$(DATA_DIR)" --with-decision-model --use-gpu
 
-pipeline-update: ## Run weekly incremental GOG-to-Steam update
-	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)"
+pipeline-update: ## Run weekly incremental GOG-to-Steam update (override RETRY_BATCH_SIZE=100)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --retry-batch-size "$(RETRY_BATCH_SIZE)"
 
 pipeline-update-decision: ## Run weekly update with Decision 3.0 (vllm-sr/d3-mini) verifier & backfill (CPU default)
-	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model
+	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model --retry-batch-size "$(RETRY_BATCH_SIZE)"
 
 pipeline-update-decision-gpu: ## Run weekly update with Decision 3.0 verifier on opt-in ROCm/CUDA GPU
-	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model --use-gpu
+	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model --use-gpu --retry-batch-size "$(RETRY_BATCH_SIZE)"
 
 pipeline-verify-pending: ## Backfill unverified cached games using Decision 3.0 (vllm-sr/d3-mini)
 	cd $(PIPELINE_DIR) && uv run gof-pipeline verify-pending --data-dir "$(DATA_DIR)"

@@ -32,6 +32,7 @@ from good_old_finder.storage.match_log import (
     MatchAuditLog,
     format_audit_entry,
 )
+from good_old_finder.storage.retry_schedule import DEFAULT_RETRY_BATCH_SIZE
 from good_old_finder.storage.store import DataStore, load_json_model
 
 app = typer.Typer(
@@ -61,6 +62,12 @@ def _sigterm_as_keyboard_interrupt() -> Iterator[None]:
 def _validate_checkpoint_every(value: int) -> int:
     if value < 1:
         raise typer.BadParameter("must be >= 1")
+    return value
+
+
+def _validate_non_negative(value: int) -> int:
+    if value < 0:
+        raise typer.BadParameter("must be >= 0")
     return value
 
 
@@ -285,6 +292,17 @@ def update(
     limit: Annotated[
         int | None, typer.Option("--limit", help="Maximum number of games to process.")
     ] = None,
+    retry_batch_size: Annotated[
+        int,
+        typer.Option(
+            "--retry-batch-size",
+            callback=_validate_non_negative,
+            help=(
+                "Max unmatched GOG games to retry per update run via priority queue "
+                "(default: 100; 0 skips retries)."
+            ),
+        ),
+    ] = DEFAULT_RETRY_BATCH_SIZE,
     no_images: Annotated[
         bool, typer.Option("--no-images", help="Disable image perceptual hash verifier.")
     ] = False,
@@ -355,7 +373,7 @@ def update(
         bool, typer.Option("--no-log-file", help="Disable local SQLite match audit logging.")
     ] = False,
 ) -> None:
-    """Weekly incremental update: match new GOG IDs, due retries, and unverified entries."""
+    """Weekly incremental update: match new GOG IDs, retry unmatched batch, and backfill."""
     reporter = _make_reporter(verbose=verbose, quiet=quiet)
     resolved_log = _resolve_log_path(log_file, no_log_file, data_dir)
     try:
@@ -383,6 +401,7 @@ def update(
                 limit=limit,
                 resume=resume,
                 checkpoint_every=checkpoint_every,
+                retry_batch_size=retry_batch_size,
             )
     except KeyboardInterrupt:
         _exit_on_interrupt("update", data_dir)

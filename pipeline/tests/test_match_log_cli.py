@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import random
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -26,7 +27,12 @@ from good_old_finder.models import (
 from good_old_finder.orchestrator import PipelineOrchestrator
 from good_old_finder.rate_limiter import PerHostRateLimiter, PoliteHttpClient
 from good_old_finder.storage.match_log import DEFAULT_MATCH_LOG_FILENAME, MatchAuditLog
-from good_old_finder.storage.store import DataStore, assert_no_forbidden_keys, save_json_atomic
+from good_old_finder.storage.store import (
+    DataStore,
+    assert_no_forbidden_keys,
+    compute_next_check_at,
+    save_json_atomic,
+)
 
 
 def _make_fast_http() -> PoliteHttpClient:
@@ -366,6 +372,7 @@ def test_orchestrator_seed_update_overrides_and_decision_verdict_audit_log(
     http = _make_fast_http()
     try:
         with MatchAuditLog(log_path) as log:
+            seed_rng_val = 99
             orch = PipelineOrchestrator(
                 data_dir=data_dir,
                 gog_client=GogClient(http),
@@ -373,9 +380,12 @@ def test_orchestrator_seed_update_overrides_and_decision_verdict_audit_log(
                 scorer=MatchScorer(enable_images=False),
                 decision_verifier=_StubDecisionVerifier(verdicts),
                 match_log=log,
+                rng=random.Random(seed_rng_val),
             )
+            expected_rng = random.Random(seed_rng_val)
 
             t0 = datetime(2026, 12, 1, 10, 0, 0, tzinfo=UTC)
+            expected_seed_next = compute_next_check_at(1, t0, rng=expected_rng)
             seed_summary = orch.seed(dataset_path=dataset_path, now=t0)
             assert seed_summary.processed == 4
 
@@ -395,10 +405,11 @@ def test_orchestrator_seed_update_overrides_and_decision_verdict_audit_log(
 
             assert seed_entries["2002"]["placement"] == "unmatched_gog"
             assert seed_entries["2002"]["search_mode"] == "local Steam index"
-            assert seed_entries["2002"]["next_check_at"] == "2026-12-08T10:00:00Z"
+            assert seed_entries["2002"]["next_check_at"] == expected_seed_next
 
-            # Advance 7 days so 2002 is retried during update alongside new game 5005
+            # Advance 7 days (>= 6-day cooldown) so 2002 is retried alongside new game 5005
             t1 = t0 + timedelta(days=7)
+            expected_retry_next = compute_next_check_at(2, t1, rng=expected_rng)
             update_summary = orch.update(now=t1)
             assert update_summary.retried == 1
 
@@ -423,7 +434,7 @@ def test_orchestrator_seed_update_overrides_and_decision_verdict_audit_log(
             }
 
             e2002_retry = update_entries["2002"]
-            assert e2002_retry["next_check_at"] == "2026-12-15T10:00:00Z"
+            assert e2002_retry["next_check_at"] == expected_retry_next
             assert e2002_retry["payload"]["decision_verdict"]["choice_key"] == "none"
 
             # match_one (without local_index) records run_type="match-one" via Steam storesearch

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -35,6 +36,10 @@ from good_old_finder.storage.cache_ops import (
     record_match_decision,
 )
 from good_old_finder.storage.match_log import MatchAuditLog
+from good_old_finder.storage.retry_schedule import (
+    DEFAULT_RETRY_BATCH_SIZE,
+    select_unmatched_retry_batch,
+)
 from good_old_finder.storage.store import (
     DataStore,
     apply_overrides_and_build_outputs,
@@ -76,6 +81,7 @@ class PipelineOrchestrator:
         checkpoint_every: int = 1,
         reporter: ProgressReporter | None = None,
         match_log: MatchAuditLog | None = None,
+        rng: random.Random | None = None,
     ) -> None:
         if checkpoint_every < 1:
             raise ValueError("checkpoint_every must be >= 1")
@@ -90,6 +96,7 @@ class PipelineOrchestrator:
         self.checkpoint_every = checkpoint_every
         self.reporter: ProgressReporter = reporter or NullProgressReporter()
         self.match_log = match_log
+        self.rng = rng
 
     def _find_candidates(
         self, title: str, use_live_search: bool, top_k: int = 5
@@ -251,7 +258,7 @@ class PipelineOrchestrator:
                 details, excluded_steam=excluded_steam, use_live_search=use_live_search
             )
         )
-        record_match_decision(item, decision, cache, unmatched, ref_now)
+        record_match_decision(item, decision, cache, unmatched, ref_now, rng=self.rng)
         summary.processed += 1
         if decision.match_tier == "primary" or decision.matched:
             summary.matched += 1
@@ -541,11 +548,14 @@ class PipelineOrchestrator:
         resume: bool = True,
         checkpoint_every: int | None = None,
         known_streak_stop: int = 3,
+        retry_batch_size: int = DEFAULT_RETRY_BATCH_SIZE,
     ) -> RunSummary:
-        """Weekly incremental update for new GOG IDs, due retries, and unverified entries."""
+        """Weekly incremental update for new GOG IDs, unmatched retries, and unverified entries."""
         effective_checkpoint_every = self._resolve_checkpoint_every(checkpoint_every)
         if known_streak_stop < 1:
             raise ValueError("known_streak_stop must be >= 1")
+        if retry_batch_size < 0:
+            raise ValueError("retry_batch_size must be >= 0")
         ref_now = (now or datetime.now(UTC)).astimezone(UTC)
         now_iso = utc_now_iso(ref_now)
         cache, unmatched, overrides = self.store.load_all()
@@ -680,22 +690,29 @@ class PipelineOrchestrator:
                     "skipping to retries/backfill."
                 )
 
-            due_ids = [
-                gid
-                for gid, entry in unmatched.entries.items()
-                if gid not in processed_ids and parse_iso_utc(entry.next_check_at) <= ref_now
-            ]
-            if due_ids and not hit_limit:
+            retry_ids = select_unmatched_retry_batch(
+                unmatched,
+                ref_now,
+                batch_size=retry_batch_size,
+                exclude_ids=processed_ids,
+            )
+            if retry_ids and not hit_limit:
                 remaining_budget = (
-                    max(0, limit - summary.processed) if limit is not None else len(due_ids)
+                    max(0, limit - summary.processed) if limit is not None else len(retry_ids)
+                )
+                overdue_count = sum(
+                    1
+                    for gid in retry_ids
+                    if parse_iso_utc(unmatched.entries[gid].next_check_at) <= ref_now
                 )
                 self.reporter.info(
-                    f"Retrying {len(due_ids)} due unmatched GOG game(s)..."
+                    f"Retrying {len(retry_ids)} unmatched GOG game(s) "
+                    f"(batch_size={retry_batch_size}, overdue={overdue_count})..."
                 )
                 with self.reporter.phase(
-                    "Retrying due unmatched", total=min(len(due_ids), remaining_budget)
+                    "Retrying unmatched batch", total=min(len(retry_ids), remaining_budget)
                 ) as retry_bar:
-                    for gog_id in due_ids:
+                    for gog_id in retry_ids:
                         if limit is not None and summary.processed >= limit:
                             hit_limit = True
                             break
@@ -907,7 +924,7 @@ class PipelineOrchestrator:
                 item = GogCatalogItem(
                     gog_id=gog_details.gog_id, title=gog_details.title, url=gog_details.url
                 )
-                record_match_decision(item, best, cache, unmatched, ref_now)
+                record_match_decision(item, best, cache, unmatched, ref_now, rng=self.rng)
                 summary.processed += 1
                 if best.match_tier == "primary" or best.matched:
                     summary.matched += 1

@@ -15,6 +15,15 @@ def utc_now_iso(now: datetime | None = None) -> str:
     return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def parse_iso_utc(value: str) -> datetime:
+    """Parse an ISO-8601 timestamp string into a UTC-aware datetime."""
+    normalized = value.replace("Z", "+00:00")
+    dt = datetime.fromisoformat(normalized)
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
+
+
 def is_valid_gog_url(url: str) -> bool:
     """Validate that a URL uses HTTPS on gog.com or www.gog.com."""
     parsed = urlparse(url)

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
-from datetime import UTC, datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -17,10 +17,19 @@ from good_old_finder.models import (
     SteamToGogData,
     SteamToGogEntry,
     UnmatchedGogData,
+    parse_iso_utc,
     utc_now_iso,
 )
-
-RETRY_BACKOFF_DAYS: tuple[int, ...] = (7, 7, 21, 42, 60)
+from good_old_finder.storage.retry_schedule import (
+    DEFAULT_RETRY_BATCH_SIZE,
+    RETRY_GROWTH_BASE,
+    RETRY_MAX_WEEKS,
+    RETRY_MIN_COOLDOWN_DAYS,
+    RETRY_MIN_WEEKS,
+    compute_next_check_at,
+    sample_retry_wait_weeks,
+    select_unmatched_retry_batch,
+)
 
 FORBIDDEN_PERSISTENCE_KEYS: frozenset[str] = frozenset(
     {
@@ -72,28 +81,25 @@ def assert_no_forbidden_keys(payload: Any, path: str = "$") -> None:
             assert_no_forbidden_keys(item, f"{path}[{idx}]")
 
 
-def backoff_days_for_check(check_count: int) -> int:
-    """Return retry interval in days for 1-indexed check_count (7, 7, 21, 42, 60)."""
-    if check_count <= 1:
-        return RETRY_BACKOFF_DAYS[0]
-    index = min(check_count - 1, len(RETRY_BACKOFF_DAYS) - 1)
-    return RETRY_BACKOFF_DAYS[index]
-
-
-def compute_next_check_at(check_count: int, checked_at: datetime | None = None) -> str:
-    """Compute UTC ISO-8601 next_check_at timestamp from 1-indexed check_count."""
-    base = (checked_at or datetime.now(UTC)).astimezone(UTC)
-    days = backoff_days_for_check(check_count)
-    return utc_now_iso(base + timedelta(days=days))
-
-
-def parse_iso_utc(value: str) -> datetime:
-    """Parse an ISO-8601 timestamp string into a UTC-aware datetime."""
-    normalized = value.replace("Z", "+00:00")
-    dt = datetime.fromisoformat(normalized)
-    if dt.tzinfo is None:
-        return dt.replace(tzinfo=UTC)
-    return dt.astimezone(UTC)
+__all__ = [
+    "DEFAULT_RETRY_BATCH_SIZE",
+    "DataStore",
+    "FORBIDDEN_PERSISTENCE_KEYS",
+    "ForbiddenMetadataError",
+    "RETRY_GROWTH_BASE",
+    "RETRY_MAX_WEEKS",
+    "RETRY_MIN_COOLDOWN_DAYS",
+    "RETRY_MIN_WEEKS",
+    "apply_overrides_and_build_output",
+    "apply_overrides_and_build_outputs",
+    "assert_no_forbidden_keys",
+    "compute_next_check_at",
+    "load_json_model",
+    "parse_iso_utc",
+    "sample_retry_wait_weeks",
+    "save_json_atomic",
+    "select_unmatched_retry_batch",
+]
 
 
 def load_json_model[TModel: BaseModel](path: Path, model_cls: type[TModel]) -> TModel:
