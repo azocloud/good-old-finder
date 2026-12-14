@@ -1,38 +1,46 @@
 {
   "version": 1,
-  "generated_at": "2026-12-13T19:53:11Z",
+  "generated_at": "2026-12-14T09:34:51Z",
   "matches": {
-    "40350": {
-      "gog_id": "1971946411",
-      "url": "https://www.gog.com/en/game/lost_horizon_double_pack"
+    "13520": {
+      "gog_id": "1207658750",
+      "url": "https://www.gog.com/en/game/far_cry"
     },
-    "214490": {
-      "gog_id": "1563339319",
-      "url": "https://www.gog.com/en/game/alien_isolation_collection"
+    "25850": {
+      "gog_id": "1455891732",
+      "url": "https://www.gog.com/en/game/elven_legacy_collection"
     },
-    "219740": {
-      "gog_id": "1679184152",
-      "url": "https://www.gog.com/en/game/dont_starve_alone_pack_plus"
+    "46550": {
+      "gog_id": "1207659113",
+      "url": "https://www.gog.com/en/game/post_mortem"
     },
-    "247000": {
-      "gog_id": "1260434342",
-      "url": "https://www.gog.com/en/game/talisman_digital_edition_adventurer_starter_pack"
+    "61500": {
+      "gog_id": "1207658883",
+      "url": "https://www.gog.com/en/game/age_of_wonders"
     },
-    "282070": {
-      "gog_id": "1689362899",
-      "url": "https://www.gog.com/en/game/this_war_of_mine_complete_edition"
+    "227380": {
+      "gog_id": "2083200433",
+      "url": "https://www.gog.com/en/game/dragons_lair_trilogy"
+    },
+    "233700": {
+      "gog_id": "1207660183",
+      "url": "https://www.gog.com/en/game/sword_of_the_stars_the_pit_osmium_edition"
+    },
+    "238070": {
+      "gog_id": "1207659142",
+      "url": "https://www.gog.com/en/game/shadow_warrior_complete"
+    },
+    "254920": {
+      "gog_id": "1207658780",
+      "url": "https://www.gog.com/en/game/lords_of_the_realm_royal_edition"
     },
     "289890": {
       "gog_id": "1246074878",
       "url": "https://www.gog.com/en/game/762_high_calibre_762_hard_life"
     },
-    "323320": {
-      "gog_id": "1890174246",
-      "url": "https://www.gog.com/en/game/grow_home_grow_up"
-    },
-    "333980": {
-      "gog_id": "1118925565",
-      "url": "https://www.gog.com/en/game/akibas_trip_undead_undressed_complete_outfit_set"
+    "317020": {
+      "gog_id": "1434542135",
+      "url": "https://www.gog.com/en/game/pajama_sam_vol_1"
     },
     "409710": {
       "gog_id": "1269268081",
@@ -50,6 +58,10 @@
       "gog_id": "1158284393",
       "url": "https://www.gog.com/en/game/sally_face"
     },
+    "622830": {
+      "gog_id": "1207663033",
+      "url": "https://www.gog.com/en/game/battle_chess"
+    },
     "678760": {
       "gog_id": "1893480337",
       "url": "https://www.gog.com/en/game/simon_the_sorcerer_2"
@@ -57,6 +69,10 @@
     "692100": {
       "gog_id": "1368061512",
       "url": "https://www.gog.com/en/game/infliction_extended_cut"
+    },
+    "745870": {
+      "gog_id": "1430913339",
+      "url": "https://www.gog.com/en/game/prehistorik_12"
     },
     "832360": {
       "gog_id": "1684889868",
@@ -78,9 +94,17 @@
       "gog_id": "1458214327",
       "url": "https://www.gog.com/en/game/trash_sailors_demo"
     },
+    "2006860": {
+      "gog_id": "1988662036",
+      "url": "https://www.gog.com/en/game/craftomation_101_demo"
+    },
     "2377970": {
       "gog_id": "1374142013",
       "url": "https://www.gog.com/en/game/cats_hidden_around_the_world"
+    },
+    "3843570": {
+      "gog_id": "1196739945",
+      "url": "https://www.gog.com/en/game/combat_mission_afrika_korps"
     }
   }
 }
