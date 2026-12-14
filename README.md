@@ -4,6 +4,8 @@
 
 [![Install for Firefox](https://img.shields.io/badge/Firefox-Install_Extension-FF7139?style=for-the-badge&logo=firefox-browser&logoColor=white)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-firefox.xpi)
 [![Download for Chrome](https://img.shields.io/badge/Chrome-Download_ZIP-4285F4?style=for-the-badge&logo=google-chrome&logoColor=white)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-chrome.zip)
+![Version](https://img.shields.io/github/downloads/azocloud/good-old-finder/total?style=for-the-badge)
+![Version](https://img.shields.io/github/package-json/v/azocloud/good-old-finder?filename=extension%2Fpackage.json&style=for-the-badge)
 
 Direct links: [Firefox `.xpi` (latest)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-firefox.xpi) · [Chrome `.zip` (latest)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-chrome.zip) · [All Releases](https://github.com/azocloud/good-old-finder/releases)
 
@@ -15,7 +17,7 @@ When you visit a matching `store.steampowered.com/app/<id>` page, the extension 
 
 ## Install information
 
-Direct links: [Firefox `.xpi` (latest)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-firefox.xpi) · [Chrome `.zip` (latest)](https://github.com/azocloud/good-old-finder/releases/latest/download/good-old-finder-chrome.zip) · [All Releases](https://github.com/azocloud/good-old-finder/releases)
+Use the buttons above to download the correct version for your browser.
 
 ### Firefox (`>= 140.0`) — Direct Install & Auto-Updates
 1. Click **Install for Firefox** above (or download `good-old-finder-firefox.xpi`, open `about:addons`, click the gear icon, and choose **Install Add-on From File…**).
