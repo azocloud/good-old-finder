@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-15T14:04:31Z",
+  "updated_at": "2026-12-15T14:14:37Z",
   "entries": {
     "1897263287": {
       "gog_id": "1897263287",
@@ -14542,54 +14542,14 @@
       "next_check_at": "2026-12-25T18:08:11Z",
       "last_best_score": 0.3168
     },
-    "2083551243": {
-      "gog_id": "2083551243",
-      "title": "Alphadia F",
-      "url": "https://www.gog.com/en/game/alphadia_f",
-      "first_checked_at": "2026-12-15T14:04:31Z",
-      "last_checked_at": "2026-12-15T14:04:31Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-15T14:04:31Z",
-      "last_best_score": 0.0
-    },
-    "2089271583": {
-      "gog_id": "2089271583",
-      "title": "Shelterra the Skyworld",
-      "url": "https://www.gog.com/en/game/shelterra_the_skyworld",
-      "first_checked_at": "2026-12-15T14:04:31Z",
-      "last_checked_at": "2026-12-15T14:04:31Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-15T14:04:31Z",
-      "last_best_score": 0.0
-    },
-    "2038755735": {
-      "gog_id": "2038755735",
-      "title": "Mayday: The Survival Island",
-      "url": "https://www.gog.com/en/game/mayday_the_survival_island",
-      "first_checked_at": "2026-12-15T14:04:31Z",
-      "last_checked_at": "2026-12-15T14:04:31Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-15T14:04:31Z",
-      "last_best_score": 0.0
-    },
     "1504235037": {
       "gog_id": "1504235037",
       "title": "Mayday: The Survival Island Deluxe",
       "url": "https://www.gog.com/en/game/mayday_the_survival_island_deluxe",
       "first_checked_at": "2026-12-15T14:04:31Z",
-      "last_checked_at": "2026-12-15T14:04:31Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-15T14:04:31Z",
-      "last_best_score": 0.0
-    },
-    "1934141354": {
-      "gog_id": "1934141354",
-      "title": "Crown of Hispania",
-      "url": "https://www.gog.com/en/game/crown_of_hispania_1",
-      "first_checked_at": "2026-12-15T14:04:31Z",
-      "last_checked_at": "2026-12-15T14:04:31Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-15T14:04:31Z",
+      "last_checked_at": "2026-12-15T14:14:37Z",
+      "check_count": 2,
+      "next_check_at": "2026-12-26T17:23:14Z",
       "last_best_score": 0.0
     },
     "1517376942": {
@@ -14597,19 +14557,9 @@
       "title": "Crown of Hispania Supporter Pack",
       "url": "https://www.gog.com/en/game/crown_of_hispania_supporter_pack",
       "first_checked_at": "2026-12-15T14:04:31Z",
-      "last_checked_at": "2026-12-15T14:04:31Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-15T14:04:31Z",
-      "last_best_score": 0.0
-    },
-    "1097605061": {
-      "gog_id": "1097605061",
-      "title": "Cat Chess",
-      "url": "https://www.gog.com/en/game/cat_chess",
-      "first_checked_at": "2026-12-15T14:04:31Z",
-      "last_checked_at": "2026-12-15T14:04:31Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-15T14:04:31Z",
+      "last_checked_at": "2026-12-15T14:14:37Z",
+      "check_count": 2,
+      "next_check_at": "2026-12-31T09:04:40Z",
       "last_best_score": 0.0
     },
     "1725748789": {
@@ -14617,19 +14567,9 @@
       "title": "Cat Chess - Purrfect Adoption (Deluxe Digital Edition)",
       "url": "https://www.gog.com/en/game/cat_chess_purrfect_adoption_deluxe_digital_edition",
       "first_checked_at": "2026-12-15T14:04:31Z",
-      "last_checked_at": "2026-12-15T14:04:31Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-15T14:04:31Z",
-      "last_best_score": 0.0
-    },
-    "1598625800": {
-      "gog_id": "1598625800",
-      "title": "Cat Chess - supporter Cat Edition",
-      "url": "https://www.gog.com/en/game/cat_chess_supporter_cat_edition",
-      "first_checked_at": "2026-12-15T14:04:31Z",
-      "last_checked_at": "2026-12-15T14:04:31Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-15T14:04:31Z",
+      "last_checked_at": "2026-12-15T14:14:37Z",
+      "check_count": 2,
+      "next_check_at": "2026-12-28T18:46:07Z",
       "last_best_score": 0.0
     },
     "1786111374": {
@@ -14637,19 +14577,9 @@
       "title": "Log Away - The Seasons Bundle",
       "url": "https://www.gog.com/en/game/log_away_the_seasons_bundle",
       "first_checked_at": "2026-12-15T14:04:31Z",
-      "last_checked_at": "2026-12-15T14:04:31Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-15T14:04:31Z",
-      "last_best_score": 0.0
-    },
-    "1908486934": {
-      "gog_id": "1908486934",
-      "title": "Batman™: Arkham Origins",
-      "url": "https://www.gog.com/en/game/batman_arkham_origins",
-      "first_checked_at": "2026-12-15T14:04:31Z",
-      "last_checked_at": "2026-12-15T14:04:31Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-15T14:04:31Z",
+      "last_checked_at": "2026-12-15T14:14:37Z",
+      "check_count": 2,
+      "next_check_at": "2027-01-01T13:37:31Z",
       "last_best_score": 0.0
     }
   }

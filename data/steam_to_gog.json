@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-14T09:34:51Z",
+  "generated_at": "2026-12-15T14:14:37Z",
   "matches": {
     "1313": {
       "gog_id": "1207660343",
@@ -1573,6 +1573,10 @@
     "208750": {
       "gog_id": "1422870624",
       "url": "https://www.gog.com/en/game/apotheon"
+    },
+    "209000": {
+      "gog_id": "1908486934",
+      "url": "https://www.gog.com/en/game/batman_arkham_origins"
     },
     "209190": {
       "gog_id": "1430239690",
@@ -16838,6 +16842,10 @@
       "gog_id": "1381052621",
       "url": "https://www.gog.com/en/game/nearmage"
     },
+    "1686230": {
+      "gog_id": "2038755735",
+      "url": "https://www.gog.com/en/game/mayday_the_survival_island"
+    },
     "1687590": {
       "gog_id": "1446159370",
       "url": "https://www.gog.com/en/game/mars_base"
@@ -22802,6 +22810,10 @@
       "gog_id": "2008721818",
       "url": "https://www.gog.com/en/game/causal_loop"
     },
+    "3374640": {
+      "gog_id": "1934141354",
+      "url": "https://www.gog.com/en/game/crown_of_hispania_1"
+    },
     "3376690": {
       "gog_id": "1372785870",
       "url": "https://www.gog.com/en/game/the_house_of_the_dead_2_remake"
@@ -23433,6 +23445,22 @@
     "3967230": {
       "gog_id": "1901045068",
       "url": "https://www.gog.com/en/game/alchemortis"
+    },
+    "4163030": {
+      "gog_id": "1097605061",
+      "url": "https://www.gog.com/en/game/cat_chess"
+    },
+    "4770220": {
+      "gog_id": "2089271583",
+      "url": "https://www.gog.com/en/game/shelterra_the_skyworld"
+    },
+    "4887870": {
+      "gog_id": "1598625800",
+      "url": "https://www.gog.com/en/game/cat_chess_supporter_cat_edition"
+    },
+    "4961100": {
+      "gog_id": "2083551243",
+      "url": "https://www.gog.com/en/game/alphadia_f"
     }
   }
 }
