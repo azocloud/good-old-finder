@@ -266,7 +266,7 @@ def test_orchestrator_emits_progress_and_http_retry_warnings(tmp_path: Path) -> 
     orch.decision_verifier = _DummyVerifier()
     orch.verify_pending()
     # 1207664643 was matched without decision model -> decision_verified=False -> backfilled
-    assert any(label == "Decision 3.0 backfill" for label, _ in reporter.phases)
+    assert any(label == "Decision backfill (vllm-sr/d3-mini)" for label, _ in reporter.phases)
     http.close()
 
 
