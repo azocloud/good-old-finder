@@ -12,6 +12,7 @@ from good_old_finder.clients.gog import GogClient
 from good_old_finder.clients.steam import SteamClient
 from good_old_finder.demo_fixtures import offline_demo_samples
 from good_old_finder.matchers.decision_model import DecisionVerifier
+from good_old_finder.matchers.decision_rate_limiter import DecisionQuotaExhaustedError
 from good_old_finder.matchers.decision_router import resolve_match_decision
 from good_old_finder.matchers.scorer import MatchScorer
 from good_old_finder.matchers.title import normalize_title
@@ -62,6 +63,7 @@ class RunSummary:
     potential_output_matches: int = 0
     resumed: bool = False
     interrupted: bool = False
+    quota_exhausted: bool = False
     catalog_pages_fetched: int = 0
 
 
@@ -433,28 +435,16 @@ class PipelineOrchestrator:
                         in_progress.catalog_page = page + 1
                         truncated_by_max_pages = True
                         games_since_save = self._maybe_checkpoint(
-                            games_since_save,
-                            effective_checkpoint_every,
-                            cache,
-                            unmatched,
-                            overrides,
-                            ref_now,
-                            summary,
-                            force=True,
+                            games_since_save, effective_checkpoint_every,
+                            cache, unmatched, overrides, ref_now, summary, force=True,
                         )
                         self.reporter.info(f"Reached --max-pages={max_pages}; checkpoint saved.")
                         break
 
                     in_progress.catalog_page = page + 1
                     games_since_save = self._maybe_checkpoint(
-                        games_since_save,
-                        effective_checkpoint_every,
-                        cache,
-                        unmatched,
-                        overrides,
-                        ref_now,
-                        summary,
-                        force=True,
+                        games_since_save, effective_checkpoint_every,
+                        cache, unmatched, overrides, ref_now, summary, force=True,
                     )
                     page += 1
 
@@ -462,6 +452,9 @@ class PipelineOrchestrator:
                 cache.sync_state.in_progress_run = None
                 cache.sync_state.last_completed_seed_at = utc_now_iso(ref_now)
                 self.reporter.info("Completed full seed catalog scan; cleared in_progress_run.")
+        except DecisionQuotaExhaustedError as exc:
+            summary.quota_exhausted = True
+            self.reporter.warning(str(exc))
         except KeyboardInterrupt:
             summary.interrupted = True
             self.reporter.warning("Seed interrupted; flushing final checkpoint...")
@@ -496,18 +489,19 @@ class PipelineOrchestrator:
             and entry.status in {"matched", "unmatched"}
         ]
         if not pending_ids:
-            self.reporter.detail("No unverified cache entries pending Decision 3.0 backfill.")
+            self.reporter.detail("No unverified cache entries pending decision model backfill.")
             return games_since_save, False
 
         remaining_budget = (
             max(0, limit - summary.processed) if limit is not None else len(pending_ids)
         )
         bar_total = min(len(pending_ids), remaining_budget)
+        model_label = self.decision_verifier.model_name
         self.reporter.info(
-            f"Backfilling {len(pending_ids)} unverified game(s) with Decision 3.0..."
+            f"Backfilling {len(pending_ids)} unverified game(s) with {model_label}..."
         )
         hit_limit = False
-        with self.reporter.phase("Decision 3.0 backfill", total=bar_total) as bar:
+        with self.reporter.phase(f"Decision backfill ({model_label})", total=bar_total) as bar:
             for gog_id in pending_ids:
                 if limit is not None and summary.processed >= limit:
                     hit_limit = True
@@ -661,27 +655,15 @@ class PipelineOrchestrator:
                         ):
                             in_progress.catalog_done = True
                             games_since_save = self._maybe_checkpoint(
-                                games_since_save,
-                                effective_checkpoint_every,
-                                cache,
-                                unmatched,
-                                overrides,
-                                ref_now,
-                                summary,
-                                force=True,
+                                games_since_save, effective_checkpoint_every,
+                                cache, unmatched, overrides, ref_now, summary, force=True,
                             )
                             break
 
                         in_progress.catalog_page = page + 1
                         games_since_save = self._maybe_checkpoint(
-                            games_since_save,
-                            effective_checkpoint_every,
-                            cache,
-                            unmatched,
-                            overrides,
-                            ref_now,
-                            summary,
-                            force=True,
+                            games_since_save, effective_checkpoint_every,
+                            cache, unmatched, overrides, ref_now, summary, force=True,
                         )
                         page += 1
             else:
@@ -761,6 +743,9 @@ class PipelineOrchestrator:
                 cache.sync_state.in_progress_run = None
                 cache.sync_state.last_completed_update_at = utc_now_iso(ref_now)
                 self.reporter.info("Weekly update finished cleanly; cleared in_progress_run.")
+        except DecisionQuotaExhaustedError as exc:
+            summary.quota_exhausted = True
+            self.reporter.warning(str(exc))
         except KeyboardInterrupt:
             summary.interrupted = True
             self.reporter.warning("Update interrupted; flushing final checkpoint...")
@@ -799,6 +784,9 @@ class PipelineOrchestrator:
                 checkpoint_every=effective_checkpoint_every,
                 run_type="verify-pending",
             )
+        except DecisionQuotaExhaustedError as exc:
+            summary.quota_exhausted = True
+            self.reporter.warning(str(exc))
         except KeyboardInterrupt:
             summary.interrupted = True
             self.reporter.warning("Verification interrupted; flushing final checkpoint...")
@@ -906,42 +894,46 @@ class PipelineOrchestrator:
                     (missing_cands.append(c.appid) if sd is None else steam_list.append(sd))
                 demo_rows.append((details, steam_list, missing_cands))
 
-        with self.reporter.phase("Demo matching", total=len(demo_rows)) as bar:
-            for gog_details, steam_list, missing_cands in demo_rows:
-                t_item = time.monotonic()
-                bar.set_status(self._status_line(summary, gog_details.title))
-                scored = [
-                    ScoredCandidate(steam=sd, decision=self.scorer.score(gog_details, sd))
-                    for sd in steam_list
-                ]
-                best = resolve_match_decision(
-                    gog_details,
-                    scored,
-                    decision_verifier=self.decision_verifier,
-                    include_images=self.include_decision_images,
-                    verify_low_score=self.verify_low_score,
-                )
-                item = GogCatalogItem(
-                    gog_id=gog_details.gog_id, title=gog_details.title, url=gog_details.url
-                )
-                record_match_decision(item, best, cache, unmatched, ref_now, rng=self.rng)
-                summary.processed += 1
-                if best.match_tier == "primary" or best.matched:
-                    summary.matched += 1
-                elif best.match_tier == "potential":
-                    summary.potential_matched += 1
-                else:
-                    summary.unmatched += 1
-                unmatched_entry = unmatched.entries.get(item.gog_id)
-                next_check_at = unmatched_entry.next_check_at if unmatched_entry else None
-                self.reporter.log_decision(item, best, next_check_at=next_check_at)
-                self._log_outcome(
-                    "demo", item, best, t_item,
-                    search_mode="offline fixtures" if offline else "Steam storesearch",
-                    scored_candidates=scored, missing_details=missing_cands,
-                    next_check_at=next_check_at,
-                )
-                bar.advance(1, status=self._status_line(summary, gog_details.title))
+        try:
+            with self.reporter.phase("Demo matching", total=len(demo_rows)) as bar:
+                for gog_details, steam_list, missing_cands in demo_rows:
+                    t_item = time.monotonic()
+                    bar.set_status(self._status_line(summary, gog_details.title))
+                    scored = [
+                        ScoredCandidate(steam=sd, decision=self.scorer.score(gog_details, sd))
+                        for sd in steam_list
+                    ]
+                    best = resolve_match_decision(
+                        gog_details,
+                        scored,
+                        decision_verifier=self.decision_verifier,
+                        include_images=self.include_decision_images,
+                        verify_low_score=self.verify_low_score,
+                    )
+                    item = GogCatalogItem(
+                        gog_id=gog_details.gog_id, title=gog_details.title, url=gog_details.url
+                    )
+                    record_match_decision(item, best, cache, unmatched, ref_now, rng=self.rng)
+                    summary.processed += 1
+                    if best.match_tier == "primary" or best.matched:
+                        summary.matched += 1
+                    elif best.match_tier == "potential":
+                        summary.potential_matched += 1
+                    else:
+                        summary.unmatched += 1
+                    unmatched_entry = unmatched.entries.get(item.gog_id)
+                    next_check_at = unmatched_entry.next_check_at if unmatched_entry else None
+                    self.reporter.log_decision(item, best, next_check_at=next_check_at)
+                    self._log_outcome(
+                        "demo", item, best, t_item,
+                        search_mode="offline fixtures" if offline else "Steam storesearch",
+                        scored_candidates=scored, missing_details=missing_cands,
+                        next_check_at=next_check_at,
+                    )
+                    bar.advance(1, status=self._status_line(summary, gog_details.title))
+        except DecisionQuotaExhaustedError as exc:
+            summary.quota_exhausted = True
+            self.reporter.warning(str(exc))
 
         primary, potential = apply_overrides_and_build_outputs(cache, overrides, now=ref_now)
         target_store.save_all(

@@ -14,14 +14,40 @@ from typing import Annotated, NoReturn
 import typer
 
 from good_old_finder.catalog_audit import sync_missing_catalog_games
+from good_old_finder.cli_options import (
+    DEFAULT_DECISION_MODEL_SPEC,
+    DEFAULT_MIN_NOUL_PROBABILITY,
+    CheckpointEveryOpt,
+    DecisionApiKeyOpt,
+    DecisionDeviceOpt,
+    DecisionModelOpt,
+    DecisionRpdOpt,
+    DecisionRpmOpt,
+    DecisionThresholdOpt,
+    DecisionTpmOpt,
+    LogFileOpt,
+    NoImagesOpt,
+    NoLogFileOpt,
+    QuietOpt,
+    UseGpuOpt,
+    VerboseOpt,
+    VerifyLowScoreOpt,
+    WithDecisionModelOpt,
+    validate_non_negative,
+)
 from good_old_finder.clients.gog import GogClient
 from good_old_finder.clients.steam import SteamClient
 from good_old_finder.matchers.decision_model import (
-    DEFAULT_DECISION_MODEL_ID,
-    DEFAULT_MIN_NOUL_PROBABILITY,
     D3DecisionVerifier,
+    DecisionVerifier,
     detect_gpu_environment,
 )
+from good_old_finder.matchers.decision_providers import (
+    DecisionVerifierConfig,
+    create_decision_verifier,
+    parse_decision_model_spec,
+)
+from good_old_finder.matchers.decision_rate_limiter import DecisionQuotaExhaustedError
 from good_old_finder.matchers.scorer import MatchScorer
 from good_old_finder.models import SteamToGogData
 from good_old_finder.orchestrator import PipelineOrchestrator
@@ -57,18 +83,6 @@ def _sigterm_as_keyboard_interrupt() -> Iterator[None]:
         yield
     finally:
         signal.signal(signal.SIGTERM, previous)
-
-
-def _validate_checkpoint_every(value: int) -> int:
-    if value < 1:
-        raise typer.BadParameter("must be >= 1")
-    return value
-
-
-def _validate_non_negative(value: int) -> int:
-    if value < 0:
-        raise typer.BadParameter("must be >= 0")
-    return value
 
 
 def _exit_on_interrupt(command_name: str, data_dir: Path) -> NoReturn:
@@ -117,31 +131,91 @@ def _resolve_log_path(log_file: Path | None, no_log_file: bool, default_dir: Pat
     return log_file or (default_dir / DEFAULT_MATCH_LOG_FILENAME)
 
 
+def _build_decision_verifier(
+    *,
+    with_decision_model: bool,
+    decision_model: str,
+    decision_threshold: float,
+    use_gpu: bool,
+    decision_device: str | None,
+    decision_rpm: int | None,
+    decision_tpm: int | None,
+    decision_rpd: int | None,
+    decision_api_key: str | None,
+    http: PoliteHttpClient,
+    reporter: ProgressReporter | None,
+) -> DecisionVerifier | None:
+    if not with_decision_model:
+        if decision_model != DEFAULT_DECISION_MODEL_SPEC and reporter is not None:
+            reporter.warning(
+                f"--decision-model {decision_model!r} was set without --with-decision-model; "
+                "decision model verification is disabled."
+            )
+        return None
+
+    try:
+        spec = parse_decision_model_spec(decision_model)
+    except ValueError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+
+    on_status = reporter.info if reporter is not None else None
+    if spec.provider == "hf":
+        return D3DecisionVerifier(
+            model_id=spec.model_id,
+            min_noul_probability=decision_threshold,
+            use_gpu=use_gpu,
+            device=decision_device,
+            on_status=on_status,
+        )
+
+    return create_decision_verifier(
+        DecisionVerifierConfig(
+            model_spec=decision_model,
+            min_noul_probability=decision_threshold,
+            use_gpu=use_gpu,
+            device=decision_device,
+            api_key=decision_api_key,
+            rpm=decision_rpm,
+            tpm=decision_tpm,
+            rpd=decision_rpd,
+            http=http,
+            on_status=on_status,
+        )
+    )
+
+
 def _build_orchestrator(
     data_dir: Path,
     no_images: bool,
     http: PoliteHttpClient,
     *,
     with_decision_model: bool = False,
-    decision_model_id: str = DEFAULT_DECISION_MODEL_ID,
+    decision_model: str = DEFAULT_DECISION_MODEL_SPEC,
     decision_threshold: float = DEFAULT_MIN_NOUL_PROBABILITY,
     verify_low_score: bool = True,
     use_gpu: bool = False,
     decision_device: str | None = None,
+    decision_rpm: int | None = None,
+    decision_tpm: int | None = None,
+    decision_rpd: int | None = None,
+    decision_api_key: str | None = None,
     checkpoint_every: int = 1,
     reporter: ProgressReporter | None = None,
     match_log: MatchAuditLog | None = None,
 ) -> PipelineOrchestrator:
-    decision_verifier = (
-        D3DecisionVerifier(
-            model_id=decision_model_id,
-            min_noul_probability=decision_threshold,
-            use_gpu=use_gpu,
-            device=decision_device,
-            on_status=(reporter.info if reporter is not None else None),
-        )
-        if with_decision_model
-        else None
+    decision_verifier = _build_decision_verifier(
+        with_decision_model=with_decision_model,
+        decision_model=decision_model,
+        decision_threshold=decision_threshold,
+        use_gpu=use_gpu,
+        decision_device=decision_device,
+        decision_rpm=decision_rpm,
+        decision_tpm=decision_tpm,
+        decision_rpd=decision_rpd,
+        decision_api_key=decision_api_key,
+        http=http,
+        reporter=reporter,
     )
     return PipelineOrchestrator(
         data_dir=data_dir,
@@ -172,53 +246,18 @@ def seed(
     limit: Annotated[
         int | None, typer.Option("--limit", help="Maximum number of games to process.")
     ] = None,
-    no_images: Annotated[
-        bool, typer.Option("--no-images", help="Disable image perceptual hash verifier.")
-    ] = False,
-    with_decision_model: Annotated[
-        bool,
-        typer.Option(
-            "--with-decision-model",
-            help="Enable Decision 3.0 (d3-mini 4B) verification for uncertain/low matches.",
-        ),
-    ] = False,
-    decision_model_id: Annotated[
-        str,
-        typer.Option("--decision-model-id", help="HuggingFace model ID for decision model."),
-    ] = DEFAULT_DECISION_MODEL_ID,
-    decision_threshold: Annotated[
-        float,
-        typer.Option("--decision-threshold", help="Minimum noul probability to accept match."),
-    ] = DEFAULT_MIN_NOUL_PROBABILITY,
-    verify_low_score: Annotated[
-        bool,
-        typer.Option(
-            "--verify-low-score/--no-verify-low-score",
-            help="Also ask decision model on < 0.20 matches to populate potential matches.",
-        ),
-    ] = True,
-    use_gpu: Annotated[
-        bool,
-        typer.Option(
-            "--use-gpu/--no-use-gpu",
-            help="Run Decision 3.0 model on GPU (ROCm/CUDA) instead of CPU (opt-in).",
-        ),
-    ] = False,
-    decision_device: Annotated[
-        str | None,
-        typer.Option(
-            "--decision-device",
-            help="Explicit Decision 3.0 device override (e.g. cpu, rocm, rocm:0, cuda:0).",
-        ),
-    ] = None,
-    checkpoint_every: Annotated[
-        int,
-        typer.Option(
-            "--checkpoint-every",
-            callback=_validate_checkpoint_every,
-            help="Atomically flush checkpoints every N finished games.",
-        ),
-    ] = 1,
+    no_images: NoImagesOpt = False,
+    with_decision_model: WithDecisionModelOpt = False,
+    decision_model: DecisionModelOpt = DEFAULT_DECISION_MODEL_SPEC,
+    decision_threshold: DecisionThresholdOpt = DEFAULT_MIN_NOUL_PROBABILITY,
+    verify_low_score: VerifyLowScoreOpt = True,
+    use_gpu: UseGpuOpt = False,
+    decision_device: DecisionDeviceOpt = None,
+    decision_rpm: DecisionRpmOpt = None,
+    decision_tpm: DecisionTpmOpt = None,
+    decision_rpd: DecisionRpdOpt = None,
+    decision_api_key: DecisionApiKeyOpt = None,
+    checkpoint_every: CheckpointEveryOpt = 1,
     resume: Annotated[
         bool,
         typer.Option(
@@ -226,21 +265,10 @@ def seed(
             help="Resume an interrupted seed run from saved sync_state, or start fresh.",
         ),
     ] = True,
-    verbose: Annotated[
-        bool,
-        typer.Option("--verbose", "-v", help="Show detailed candidate and verifier logs."),
-    ] = False,
-    quiet: Annotated[
-        bool,
-        typer.Option("--quiet", "-q", help="Suppress progress bar and intermediate logs."),
-    ] = False,
-    log_file: Annotated[
-        Path | None,
-        typer.Option("--log-file", help="Audit log path (default: <data_dir>/match_log.sqlite3)."),
-    ] = None,
-    no_log_file: Annotated[
-        bool, typer.Option("--no-log-file", help="Disable local SQLite match audit logging.")
-    ] = False,
+    verbose: VerboseOpt = False,
+    quiet: QuietOpt = False,
+    log_file: LogFileOpt = None,
+    no_log_file: NoLogFileOpt = False,
 ) -> None:
     """Initial seed matching GOG catalog games against a local Steam title index."""
     reporter = _make_reporter(verbose=verbose, quiet=quiet)
@@ -256,11 +284,15 @@ def seed(
                 no_images=no_images,
                 http=http,
                 with_decision_model=with_decision_model,
-                decision_model_id=decision_model_id,
+                decision_model=decision_model,
                 decision_threshold=decision_threshold,
                 verify_low_score=verify_low_score,
                 use_gpu=use_gpu,
                 decision_device=decision_device,
+                decision_rpm=decision_rpm,
+                decision_tpm=decision_tpm,
+                decision_rpd=decision_rpd,
+                decision_api_key=decision_api_key,
                 checkpoint_every=checkpoint_every,
                 reporter=reporter,
                 match_log=match_log,
@@ -274,12 +306,13 @@ def seed(
             )
     except KeyboardInterrupt:
         _exit_on_interrupt("seed", data_dir)
+    quota_note = ", quota_exhausted=True" if summary.quota_exhausted else ""
     typer.echo(
         f"Seed complete: processed={summary.processed}, matched={summary.matched}, "
         f"potential={summary.potential_matched}, unmatched={summary.unmatched}, "
         f"excluded={summary.excluded}, output_matches={summary.output_matches}, "
         f"potential_output_matches={summary.potential_output_matches}, "
-        f"resumed={summary.resumed}, pages={summary.catalog_pages_fetched}"
+        f"resumed={summary.resumed}, pages={summary.catalog_pages_fetched}{quota_note}"
     )
 
 
@@ -296,60 +329,25 @@ def update(
         int,
         typer.Option(
             "--retry-batch-size",
-            callback=_validate_non_negative,
+            callback=validate_non_negative,
             help=(
                 "Max unmatched GOG games to retry per update run via priority queue "
                 "(default: 100; 0 skips retries)."
             ),
         ),
     ] = DEFAULT_RETRY_BATCH_SIZE,
-    no_images: Annotated[
-        bool, typer.Option("--no-images", help="Disable image perceptual hash verifier.")
-    ] = False,
-    with_decision_model: Annotated[
-        bool,
-        typer.Option(
-            "--with-decision-model",
-            help="Enable Decision 3.0 (d3-mini 4B) verification & backfill unverified cache.",
-        ),
-    ] = False,
-    decision_model_id: Annotated[
-        str,
-        typer.Option("--decision-model-id", help="HuggingFace model ID for decision model."),
-    ] = DEFAULT_DECISION_MODEL_ID,
-    decision_threshold: Annotated[
-        float,
-        typer.Option("--decision-threshold", help="Minimum noul probability to accept match."),
-    ] = DEFAULT_MIN_NOUL_PROBABILITY,
-    verify_low_score: Annotated[
-        bool,
-        typer.Option(
-            "--verify-low-score/--no-verify-low-score",
-            help="Also ask decision model on < 0.20 matches to populate potential matches.",
-        ),
-    ] = True,
-    use_gpu: Annotated[
-        bool,
-        typer.Option(
-            "--use-gpu/--no-use-gpu",
-            help="Run Decision 3.0 model on GPU (ROCm/CUDA) instead of CPU (opt-in).",
-        ),
-    ] = False,
-    decision_device: Annotated[
-        str | None,
-        typer.Option(
-            "--decision-device",
-            help="Explicit Decision 3.0 device override (e.g. cpu, rocm, rocm:0, cuda:0).",
-        ),
-    ] = None,
-    checkpoint_every: Annotated[
-        int,
-        typer.Option(
-            "--checkpoint-every",
-            callback=_validate_checkpoint_every,
-            help="Atomically flush checkpoints every N finished games.",
-        ),
-    ] = 1,
+    no_images: NoImagesOpt = False,
+    with_decision_model: WithDecisionModelOpt = False,
+    decision_model: DecisionModelOpt = DEFAULT_DECISION_MODEL_SPEC,
+    decision_threshold: DecisionThresholdOpt = DEFAULT_MIN_NOUL_PROBABILITY,
+    verify_low_score: VerifyLowScoreOpt = True,
+    use_gpu: UseGpuOpt = False,
+    decision_device: DecisionDeviceOpt = None,
+    decision_rpm: DecisionRpmOpt = None,
+    decision_tpm: DecisionTpmOpt = None,
+    decision_rpd: DecisionRpdOpt = None,
+    decision_api_key: DecisionApiKeyOpt = None,
+    checkpoint_every: CheckpointEveryOpt = 1,
     resume: Annotated[
         bool,
         typer.Option(
@@ -357,21 +355,10 @@ def update(
             help="Resume an interrupted update run from saved sync_state, or start fresh.",
         ),
     ] = True,
-    verbose: Annotated[
-        bool,
-        typer.Option("--verbose", "-v", help="Show detailed candidate and verifier logs."),
-    ] = False,
-    quiet: Annotated[
-        bool,
-        typer.Option("--quiet", "-q", help="Suppress progress bar and intermediate logs."),
-    ] = False,
-    log_file: Annotated[
-        Path | None,
-        typer.Option("--log-file", help="Audit log path (default: <data_dir>/match_log.sqlite3)."),
-    ] = None,
-    no_log_file: Annotated[
-        bool, typer.Option("--no-log-file", help="Disable local SQLite match audit logging.")
-    ] = False,
+    verbose: VerboseOpt = False,
+    quiet: QuietOpt = False,
+    log_file: LogFileOpt = None,
+    no_log_file: NoLogFileOpt = False,
 ) -> None:
     """Weekly incremental update: match new GOG IDs, retry unmatched batch, and backfill."""
     reporter = _make_reporter(verbose=verbose, quiet=quiet)
@@ -387,11 +374,15 @@ def update(
                 no_images=no_images,
                 http=http,
                 with_decision_model=with_decision_model,
-                decision_model_id=decision_model_id,
+                decision_model=decision_model,
                 decision_threshold=decision_threshold,
                 verify_low_score=verify_low_score,
                 use_gpu=use_gpu,
                 decision_device=decision_device,
+                decision_rpm=decision_rpm,
+                decision_tpm=decision_tpm,
+                decision_rpd=decision_rpd,
+                decision_api_key=decision_api_key,
                 checkpoint_every=checkpoint_every,
                 reporter=reporter,
                 match_log=match_log,
@@ -405,13 +396,14 @@ def update(
             )
     except KeyboardInterrupt:
         _exit_on_interrupt("update", data_dir)
+    quota_note = ", quota_exhausted=True" if summary.quota_exhausted else ""
     typer.echo(
         f"Update complete: processed={summary.processed}, retried={summary.retried}, "
         f"backfilled={summary.decision_backfilled}, matched={summary.matched}, "
         f"potential={summary.potential_matched}, unmatched={summary.unmatched}, "
         f"output_matches={summary.output_matches}, "
         f"potential_output_matches={summary.potential_output_matches}, "
-        f"resumed={summary.resumed}, pages={summary.catalog_pages_fetched}"
+        f"resumed={summary.resumed}, pages={summary.catalog_pages_fetched}{quota_note}"
     )
 
 
@@ -421,61 +413,21 @@ def verify_pending_cmd(
     limit: Annotated[
         int | None, typer.Option("--limit", help="Maximum number of entries to backfill.")
     ] = None,
-    no_images: Annotated[
-        bool, typer.Option("--no-images", help="Disable image perceptual hash & context images.")
-    ] = False,
-    decision_model_id: Annotated[
-        str,
-        typer.Option("--decision-model-id", help="HuggingFace model ID for decision model."),
-    ] = DEFAULT_DECISION_MODEL_ID,
-    decision_threshold: Annotated[
-        float,
-        typer.Option("--decision-threshold", help="Minimum noul probability to accept match."),
-    ] = DEFAULT_MIN_NOUL_PROBABILITY,
-    verify_low_score: Annotated[
-        bool,
-        typer.Option(
-            "--verify-low-score/--no-verify-low-score",
-            help="Also ask decision model on < 0.20 matches to populate potential matches.",
-        ),
-    ] = True,
-    use_gpu: Annotated[
-        bool,
-        typer.Option(
-            "--use-gpu/--no-use-gpu",
-            help="Run Decision 3.0 model on GPU (ROCm/CUDA) instead of CPU (opt-in).",
-        ),
-    ] = False,
-    decision_device: Annotated[
-        str | None,
-        typer.Option(
-            "--decision-device",
-            help="Explicit Decision 3.0 device override (e.g. cpu, rocm, rocm:0, cuda:0).",
-        ),
-    ] = None,
-    checkpoint_every: Annotated[
-        int,
-        typer.Option(
-            "--checkpoint-every",
-            callback=_validate_checkpoint_every,
-            help="Atomically flush checkpoints every N finished games.",
-        ),
-    ] = 1,
-    verbose: Annotated[
-        bool,
-        typer.Option("--verbose", "-v", help="Show detailed candidate and verifier logs."),
-    ] = False,
-    quiet: Annotated[
-        bool,
-        typer.Option("--quiet", "-q", help="Suppress progress bar and intermediate logs."),
-    ] = False,
-    log_file: Annotated[
-        Path | None,
-        typer.Option("--log-file", help="Audit log path (default: <data_dir>/match_log.sqlite3)."),
-    ] = None,
-    no_log_file: Annotated[
-        bool, typer.Option("--no-log-file", help="Disable local SQLite match audit logging.")
-    ] = False,
+    no_images: NoImagesOpt = False,
+    decision_model: DecisionModelOpt = DEFAULT_DECISION_MODEL_SPEC,
+    decision_threshold: DecisionThresholdOpt = DEFAULT_MIN_NOUL_PROBABILITY,
+    verify_low_score: VerifyLowScoreOpt = True,
+    use_gpu: UseGpuOpt = False,
+    decision_device: DecisionDeviceOpt = None,
+    decision_rpm: DecisionRpmOpt = None,
+    decision_tpm: DecisionTpmOpt = None,
+    decision_rpd: DecisionRpdOpt = None,
+    decision_api_key: DecisionApiKeyOpt = None,
+    checkpoint_every: CheckpointEveryOpt = 1,
+    verbose: VerboseOpt = False,
+    quiet: QuietOpt = False,
+    log_file: LogFileOpt = None,
+    no_log_file: NoLogFileOpt = False,
 ) -> None:
     """Verify cached games previously added without the decision model."""
     reporter = _make_reporter(verbose=verbose, quiet=quiet)
@@ -491,11 +443,15 @@ def verify_pending_cmd(
                 no_images=no_images,
                 http=http,
                 with_decision_model=True,
-                decision_model_id=decision_model_id,
+                decision_model=decision_model,
                 decision_threshold=decision_threshold,
                 verify_low_score=verify_low_score,
                 use_gpu=use_gpu,
                 decision_device=decision_device,
+                decision_rpm=decision_rpm,
+                decision_tpm=decision_tpm,
+                decision_rpd=decision_rpd,
+                decision_api_key=decision_api_key,
                 checkpoint_every=checkpoint_every,
                 reporter=reporter,
                 match_log=match_log,
@@ -503,11 +459,12 @@ def verify_pending_cmd(
             summary = orch.verify_pending(limit=limit, checkpoint_every=checkpoint_every)
     except KeyboardInterrupt:
         _exit_on_interrupt("verify-pending", data_dir)
+    quota_note = ", quota_exhausted=True" if summary.quota_exhausted else ""
     typer.echo(
         f"Verify pending complete: backfilled={summary.decision_backfilled}, "
         f"matched={summary.matched}, potential={summary.potential_matched}, "
         f"unmatched={summary.unmatched}, output_matches={summary.output_matches}, "
-        f"potential_output_matches={summary.potential_output_matches}"
+        f"potential_output_matches={summary.potential_output_matches}{quota_note}"
     )
 
 
@@ -517,14 +474,8 @@ def sync_missing_cmd(
     max_pages: Annotated[
         int | None, typer.Option("--max-pages", help="Maximum GOG catalog pages to scan.")
     ] = None,
-    verbose: Annotated[
-        bool,
-        typer.Option("--verbose", "-v", help="Show detailed queued entry logs."),
-    ] = False,
-    quiet: Annotated[
-        bool,
-        typer.Option("--quiet", "-q", help="Suppress progress bar and intermediate logs."),
-    ] = False,
+    verbose: VerboseOpt = False,
+    quiet: QuietOpt = False,
 ) -> None:
     """Audit GOG catalog pages and queue missing IDs into unmatched_gog.json."""
     reporter = _make_reporter(verbose=verbose, quiet=quiet)
@@ -550,14 +501,8 @@ def sync_missing_cmd(
 @app.command("apply-overrides")
 def apply_overrides_cmd(
     data_dir: Annotated[Path, typer.Option("--data-dir", help="Data directory.")] = Path("data"),
-    verbose: Annotated[
-        bool,
-        typer.Option("--verbose", "-v", help="Show detailed logs."),
-    ] = False,
-    quiet: Annotated[
-        bool,
-        typer.Option("--quiet", "-q", help="Suppress intermediate logs."),
-    ] = False,
+    verbose: VerboseOpt = False,
+    quiet: QuietOpt = False,
 ) -> None:
     """Recompute primary and potential Steam-to-GOG JSONs using manual_overrides.json."""
     reporter = _make_reporter(verbose=verbose, quiet=quiet)
@@ -583,60 +528,24 @@ def demo(
     offline: Annotated[
         bool, typer.Option("--offline", help="Run using built-in offline fixtures (no network).")
     ] = False,
-    no_images: Annotated[
-        bool, typer.Option("--no-images", help="Disable image perceptual hash verifier.")
-    ] = False,
-    with_decision_model: Annotated[
-        bool,
-        typer.Option(
-            "--with-decision-model",
-            help="Enable Decision 3.0 (d3-mini 4B) verification in demo mode.",
-        ),
-    ] = False,
-    decision_model_id: Annotated[
-        str,
-        typer.Option("--decision-model-id", help="HuggingFace model ID for decision model."),
-    ] = DEFAULT_DECISION_MODEL_ID,
-    decision_threshold: Annotated[
-        float,
-        typer.Option("--decision-threshold", help="Minimum noul probability to accept match."),
-    ] = DEFAULT_MIN_NOUL_PROBABILITY,
-    verify_low_score: Annotated[
-        bool,
-        typer.Option(
-            "--verify-low-score/--no-verify-low-score",
-            help="Also ask decision model on < 0.20 matches to populate potential matches.",
-        ),
-    ] = True,
-    use_gpu: Annotated[
-        bool,
-        typer.Option(
-            "--use-gpu/--no-use-gpu",
-            help="Run Decision 3.0 model on GPU (ROCm/CUDA) instead of CPU (opt-in).",
-        ),
-    ] = False,
-    decision_device: Annotated[
-        str | None,
-        typer.Option(
-            "--decision-device",
-            help="Explicit Decision 3.0 device override (e.g. cpu, rocm, rocm:0, cuda:0).",
-        ),
-    ] = None,
-    verbose: Annotated[
-        bool,
-        typer.Option("--verbose", "-v", help="Show detailed candidate and verifier logs."),
-    ] = False,
-    quiet: Annotated[
-        bool,
-        typer.Option("--quiet", "-q", help="Suppress progress bar and intermediate logs."),
-    ] = False,
+    no_images: NoImagesOpt = False,
+    with_decision_model: WithDecisionModelOpt = False,
+    decision_model: DecisionModelOpt = DEFAULT_DECISION_MODEL_SPEC,
+    decision_threshold: DecisionThresholdOpt = DEFAULT_MIN_NOUL_PROBABILITY,
+    verify_low_score: VerifyLowScoreOpt = True,
+    use_gpu: UseGpuOpt = False,
+    decision_device: DecisionDeviceOpt = None,
+    decision_rpm: DecisionRpmOpt = None,
+    decision_tpm: DecisionTpmOpt = None,
+    decision_rpd: DecisionRpdOpt = None,
+    decision_api_key: DecisionApiKeyOpt = None,
+    verbose: VerboseOpt = False,
+    quiet: QuietOpt = False,
     log_file: Annotated[
         Path | None,
         typer.Option("--log-file", help="Log path (default: <output_dir>/match_log.sqlite3)."),
     ] = None,
-    no_log_file: Annotated[
-        bool, typer.Option("--no-log-file", help="Disable local SQLite match audit logging.")
-    ] = False,
+    no_log_file: NoLogFileOpt = False,
 ) -> None:
     """Run a small bounded matching demo (never runs a full catalog crawl)."""
     reporter = _make_reporter(verbose=verbose, quiet=quiet)
@@ -647,20 +556,26 @@ def demo(
             no_images=no_images,
             http=http,
             with_decision_model=with_decision_model,
-            decision_model_id=decision_model_id,
+            decision_model=decision_model,
             decision_threshold=decision_threshold,
             verify_low_score=verify_low_score,
             use_gpu=use_gpu,
             decision_device=decision_device,
+            decision_rpm=decision_rpm,
+            decision_tpm=decision_tpm,
+            decision_rpd=decision_rpd,
+            decision_api_key=decision_api_key,
             reporter=reporter,
             match_log=match_log,
         )
         summary = orch.demo(limit=limit, output_dir=output_dir, offline=offline)
+    quota_note = ", quota_exhausted=True" if summary.quota_exhausted else ""
     typer.echo(
         f"Demo complete ({'offline' if offline else 'live'}): processed={summary.processed}, "
         f"matched={summary.matched}, unmatched={summary.unmatched}, "
         f"potential={summary.potential_matched}, output_matches={summary.output_matches}, "
-        f"potential_output_matches={summary.potential_output_matches}, output_dir={output_dir}"
+        f"potential_output_matches={summary.potential_output_matches}, "
+        f"output_dir={output_dir}{quota_note}"
     )
 
 
@@ -671,79 +586,48 @@ def match_one_cmd(
         Path | None,
         typer.Option("--dataset", help="Optional local Steam dataset CSV/Parquet path."),
     ] = None,
-    no_images: Annotated[
-        bool, typer.Option("--no-images", help="Disable image perceptual hash verifier.")
-    ] = False,
-    with_decision_model: Annotated[
-        bool,
-        typer.Option(
-            "--with-decision-model",
-            help="Enable Decision 3.0 (d3-mini 4B) verification on candidates.",
-        ),
-    ] = False,
-    decision_model_id: Annotated[
-        str,
-        typer.Option("--decision-model-id", help="HuggingFace model ID for decision model."),
-    ] = DEFAULT_DECISION_MODEL_ID,
-    decision_threshold: Annotated[
-        float,
-        typer.Option("--decision-threshold", help="Minimum noul probability to accept match."),
-    ] = DEFAULT_MIN_NOUL_PROBABILITY,
-    verify_low_score: Annotated[
-        bool,
-        typer.Option(
-            "--verify-low-score/--no-verify-low-score",
-            help="Also ask decision model on < 0.20 matches to populate potential matches.",
-        ),
-    ] = True,
-    use_gpu: Annotated[
-        bool,
-        typer.Option(
-            "--use-gpu/--no-use-gpu",
-            help="Run Decision 3.0 model on GPU (ROCm/CUDA) instead of CPU (opt-in).",
-        ),
-    ] = False,
-    decision_device: Annotated[
-        str | None,
-        typer.Option(
-            "--decision-device",
-            help="Explicit Decision 3.0 device override (e.g. cpu, rocm, rocm:0, cuda:0).",
-        ),
-    ] = None,
-    verbose: Annotated[
-        bool,
-        typer.Option("--verbose", "-v", help="Show detailed candidate and verifier logs."),
-    ] = False,
-    quiet: Annotated[
-        bool,
-        typer.Option("--quiet", "-q", help="Suppress intermediate logs."),
-    ] = False,
-    log_file: Annotated[
-        Path | None,
-        typer.Option("--log-file", help="SQLite audit log path (default: data/match_log.sqlite3)."),
-    ] = None,
-    no_log_file: Annotated[
-        bool, typer.Option("--no-log-file", help="Disable local SQLite match audit logging.")
-    ] = False,
+    no_images: NoImagesOpt = False,
+    with_decision_model: WithDecisionModelOpt = False,
+    decision_model: DecisionModelOpt = DEFAULT_DECISION_MODEL_SPEC,
+    decision_threshold: DecisionThresholdOpt = DEFAULT_MIN_NOUL_PROBABILITY,
+    verify_low_score: VerifyLowScoreOpt = True,
+    use_gpu: UseGpuOpt = False,
+    decision_device: DecisionDeviceOpt = None,
+    decision_rpm: DecisionRpmOpt = None,
+    decision_tpm: DecisionTpmOpt = None,
+    decision_rpd: DecisionRpdOpt = None,
+    decision_api_key: DecisionApiKeyOpt = None,
+    verbose: VerboseOpt = False,
+    quiet: QuietOpt = False,
+    log_file: LogFileOpt = None,
+    no_log_file: NoLogFileOpt = False,
 ) -> None:
     """Match a single GOG product ID against Steam and print verifier breakdown."""
     reporter = _make_reporter(verbose=verbose, quiet=quiet)
     resolved_log = _resolve_log_path(log_file, no_log_file, Path("data"))
-    with _make_http(reporter) as http, _open_match_log(resolved_log, reporter) as match_log:
-        orch = _build_orchestrator(
-            data_dir=Path("data"),
-            no_images=no_images,
-            http=http,
-            with_decision_model=with_decision_model,
-            decision_model_id=decision_model_id,
-            decision_threshold=decision_threshold,
-            verify_low_score=verify_low_score,
-            use_gpu=use_gpu,
-            decision_device=decision_device,
-            reporter=reporter,
-            match_log=match_log,
-        )
-        details, decision = orch.match_one(gog_id=gog_id, dataset_path=dataset)
+    try:
+        with _make_http(reporter) as http, _open_match_log(resolved_log, reporter) as match_log:
+            orch = _build_orchestrator(
+                data_dir=Path("data"),
+                no_images=no_images,
+                http=http,
+                with_decision_model=with_decision_model,
+                decision_model=decision_model,
+                decision_threshold=decision_threshold,
+                verify_low_score=verify_low_score,
+                use_gpu=use_gpu,
+                decision_device=decision_device,
+                decision_rpm=decision_rpm,
+                decision_tpm=decision_tpm,
+                decision_rpd=decision_rpd,
+                decision_api_key=decision_api_key,
+                reporter=reporter,
+                match_log=match_log,
+            )
+            details, decision = orch.match_one(gog_id=gog_id, dataset_path=dataset)
+    except DecisionQuotaExhaustedError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
     typer.echo(
         f"GOG {details.gog_id} ({details.title!r}): matched={decision.matched} "
         f"tier={decision.match_tier}"

@@ -4,9 +4,11 @@
 	test test-pipeline test-extension \
 	lint lint-pipeline lint-extension lint-firefox \
 	build-extension build-chrome build-firefox \
-	pipeline-demo pipeline-seed pipeline-seed-decision-gpu pipeline-update pipeline-update-decision \
-	pipeline-update-decision-gpu pipeline-verify-pending pipeline-verify-pending-gpu \
-	pipeline-sync-missing pipeline-overrides pipeline-gpu-info pipeline-inspect-log \
+	pipeline-demo pipeline-demo-gemini pipeline-seed pipeline-seed-decision-gpu \
+	pipeline-update pipeline-update-decision pipeline-update-decision-gpu \
+	pipeline-update-decision-gemini pipeline-verify-pending pipeline-verify-pending-gpu \
+	pipeline-verify-pending-gemini pipeline-sync-missing pipeline-overrides \
+	pipeline-gpu-info pipeline-inspect-log \
 	check-file-limits clean
 
 PIPELINE_DIR := pipeline
@@ -14,6 +16,11 @@ EXTENSION_DIR := extension
 DATA_DIR := $(abspath data)
 DATASET ?= data/all.parquet
 RETRY_BATCH_SIZE ?= 100
+DECISION_MODEL ?= hf/d3-mini
+DECISION_RPM ?=
+DECISION_TPM ?=
+DECISION_RPD ?=
+DECISION_RATE_FLAGS := $(if $(DECISION_RPM),--decision-rpm "$(DECISION_RPM)",) $(if $(DECISION_TPM),--decision-tpm "$(DECISION_TPM)",) $(if $(DECISION_RPD),--decision-rpd "$(DECISION_RPD)",)
 ROCM_INDEX_URL ?= https://download.pytorch.org/whl/rocm7.2
 MAX_LINES := 1000
 
@@ -70,26 +77,35 @@ build-firefox: ## Build Firefox MV3 extension bundle
 pipeline-demo: ## Run bounded 3-game live API smoke demo into /tmp/gof-demo
 	cd $(PIPELINE_DIR) && uv run gof-pipeline demo --limit 3 --output-dir /tmp/gof-demo
 
+pipeline-demo-gemini: ## Run bounded 3-game offline fixture demo with gemini/gemini-decision-2 (requires GEMINI_API_KEY)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline demo --offline --limit 3 --output-dir /tmp/gof-demo --with-decision-model --decision-model gemini/gemini-decision-2 $(DECISION_RATE_FLAGS)
+
 pipeline-seed: ## Run initial catalog seed (override DATASET=path/to/all.parquet)
 	cd $(PIPELINE_DIR) && uv run gof-pipeline seed --dataset "$(abspath $(DATASET))" --data-dir "$(DATA_DIR)"
 
-pipeline-seed-decision-gpu: ## Run initial catalog seed with Decision 3.0 verifier on GPU
-	cd $(PIPELINE_DIR) && uv run gof-pipeline seed --dataset "$(abspath $(DATASET))" --data-dir "$(DATA_DIR)" --with-decision-model --use-gpu
+pipeline-seed-decision-gpu: ## Run initial catalog seed with decision model on GPU (override DECISION_MODEL=hf/d3-mini)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline seed --dataset "$(abspath $(DATASET))" --data-dir "$(DATA_DIR)" --with-decision-model --decision-model "$(DECISION_MODEL)" --use-gpu $(DECISION_RATE_FLAGS)
 
 pipeline-update: ## Run weekly incremental GOG-to-Steam update (override RETRY_BATCH_SIZE=100)
 	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --retry-batch-size "$(RETRY_BATCH_SIZE)"
 
-pipeline-update-decision: ## Run weekly update with Decision 3.0 (vllm-sr/d3-mini) verifier & backfill (CPU default)
-	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model --retry-batch-size "$(RETRY_BATCH_SIZE)"
+pipeline-update-decision: ## Run weekly update with decision model (default DECISION_MODEL=hf/d3-mini on CPU)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model --decision-model "$(DECISION_MODEL)" --retry-batch-size "$(RETRY_BATCH_SIZE)" $(DECISION_RATE_FLAGS)
 
-pipeline-update-decision-gpu: ## Run weekly update with Decision 3.0 verifier on opt-in ROCm/CUDA GPU
-	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model --use-gpu --retry-batch-size "$(RETRY_BATCH_SIZE)"
+pipeline-update-decision-gpu: ## Run weekly update with local HF decision model on opt-in ROCm/CUDA GPU
+	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model --decision-model "$(DECISION_MODEL)" --use-gpu --retry-batch-size "$(RETRY_BATCH_SIZE)" $(DECISION_RATE_FLAGS)
 
-pipeline-verify-pending: ## Backfill unverified cached games using Decision 3.0 (vllm-sr/d3-mini)
-	cd $(PIPELINE_DIR) && uv run gof-pipeline verify-pending --data-dir "$(DATA_DIR)"
+pipeline-update-decision-gemini: ## Run weekly update with Gemini Decisions API (default gemini/gemini-decision-2; requires GEMINI_API_KEY)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model --decision-model gemini/gemini-decision-2 --retry-batch-size "$(RETRY_BATCH_SIZE)" $(DECISION_RATE_FLAGS)
 
-pipeline-verify-pending-gpu: ## Backfill unverified cached games using Decision 3.0 on GPU
-	cd $(PIPELINE_DIR) && uv run gof-pipeline verify-pending --data-dir "$(DATA_DIR)" --use-gpu
+pipeline-verify-pending: ## Backfill unverified cached games using decision model (default DECISION_MODEL=hf/d3-mini)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline verify-pending --data-dir "$(DATA_DIR)" --decision-model "$(DECISION_MODEL)" $(DECISION_RATE_FLAGS)
+
+pipeline-verify-pending-gpu: ## Backfill unverified cached games using local HF decision model on GPU
+	cd $(PIPELINE_DIR) && uv run gof-pipeline verify-pending --data-dir "$(DATA_DIR)" --decision-model "$(DECISION_MODEL)" --use-gpu $(DECISION_RATE_FLAGS)
+
+pipeline-verify-pending-gemini: ## Backfill unverified cached games using Gemini Decisions API (requires GEMINI_API_KEY)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline verify-pending --data-dir "$(DATA_DIR)" --decision-model gemini/gemini-decision-2 $(DECISION_RATE_FLAGS)
 
 pipeline-sync-missing: ## Crawl full GOG catalog index and queue missing entries in data/unmatched_gog.json
 	cd $(PIPELINE_DIR) && uv run gof-pipeline sync-missing --data-dir "$(DATA_DIR)"
