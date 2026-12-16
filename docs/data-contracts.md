@@ -45,7 +45,7 @@ Single primary lookup file served to and bundled with the browser extension.
 
 Secondary static lookup file using the exact same minimal schema as `data/steam_to_gog.json`.
 
-- Holds lower-confidence matches whose heuristic score was `< 0.20` (`> 0` Steam candidates evaluated) and were subsequently verified as a match by the optional Decision 3.0 (`vllm-sr/d3-mini`) model.
+- Holds lower-confidence matches whose heuristic score was `< 0.20` (`> 0` Steam candidates evaluated) or borderline Band B matches (`0.35 <= noul < 0.55`) verified by the optional decision model (e.g., `hf/d3-mini` or `gemini/gemini-decision-2`).
 - NEVER contains any Steam `app_id` already present in `data/steam_to_gog.json`.
 - Excluded from default extension lookups unless the user opts in via the popup toggle ("Include potential matches").
 
@@ -150,7 +150,7 @@ Minimal catalog index used for weekly incremental updates so previously processe
 - `steam_appid`: `int | null`.
 - `match_score`: `float | null`.
 - `decision_verified`: `bool` (default `false`). When `true`, weekly `--with-decision-model` runs skip re-verifying this entry.
-- `decision_model`: `str | null` (e.g. `"vllm-sr/d3-mini"`, `"auto_high_score"`, `"manual_override"`, `"no_candidates"`, `"low_score_skip"`, or `null`).
+- `decision_model`: `str | null` (e.g. `"vllm-sr/d3-mini"`, `"gemini/gemini-decision-2"`, `"auto_high_score"`, `"manual_override"`, `"no_candidates"`, `"low_score_skip"`, or `null`).
 - `decision_verified_at`: UTC ISO-8601 timestamp `str | null`.
 - `decision_confidence`: `float | null`.
 
@@ -165,4 +165,4 @@ By default, `seed`, `update`, `verify-pending`, `demo`, and `match-one` write a 
 - **Strict pipeline-diagnostics-only invariant:** Passes the same runtime forbidden-key guard before serialization and stores **only** pipeline-generated diagnostics — **never** third-party descriptions, images, prices, reviews, tags, or developer/publisher lists:
   - Run & identity metadata: `logged_at` timestamp, `run_type` (`seed`, `update`, `verify-pending`, `demo`, `match-one`), `gog_id`, `gog_title`, `gog_url`, `search_mode`, and per-game `duration_ms`.
   - Routing & outcome: `placement` (`steam_to_gog`, `steam_to_gog_potential`, `unmatched_gog`, `excluded`), `matched`, `match_tier`, `steam_appid`, `combined_score`, `decision_band` (`no_candidates`, `heuristic_only`, `auto_high_score`, `band_b_uncertain`, `band_c_low_score`, `band_c_skipped`), `decision_verified`, `decision_model`, `decision_confidence`, `manual_status`, `next_check_at`, `reason`, and `candidate_count`.
-  - Structured diagnostics payload (`payload_json`): candidate shortlist, all **10** individual verifier scores and details per candidate (stored as `{name, score, available, details}` lists), selected verifiers, Decision 3.0 verdict (`choice_key`, candidate `choice_probabilities`, `noul` confidence/probability, `images_sent` count, and `text_only_fallback` flag), `excluded_steam_candidates`, and `steam_details_missing`.
+  - Structured diagnostics payload (`payload_json`): candidate shortlist, all **10** individual verifier scores and details per candidate (stored as `{name, score, available, details}` lists), selected verifiers, decision model verdict (`choice_key`, candidate `choice_probabilities`, `noul` confidence/probability, `images_sent` count, and `text_only_fallback` flag), `excluded_steam_candidates`, and `steam_details_missing`.

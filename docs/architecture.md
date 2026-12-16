@@ -19,9 +19,9 @@
 |         (Top-K = 5)                (+ Sequel/DLC/Edition Hard Guard)      |
 |                                          |                              |
 |                                          v                              |
-|                       Optional Decision 3.0 Verifier                    |
-|                       (CPU default; opt-in ROCm/CUDA GPU)               |
-|                       (>0.95 auto | 0.20-0.95 D3 | <0.20 potential)     |
+|                       Optional Decision Model Verifier                    |
+|                       (hf/d3-mini local CPU/GPU | gemini/... REST API)  |
+|                       (>0.95 auto | 0.20-0.95 DM | <0.20 potential)     |
 |                                          |                              |
 |                                          v                              |
 |                     Deterministic Override & Storage Layer              |

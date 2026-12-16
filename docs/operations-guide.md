@@ -1,6 +1,6 @@
 # Operations Guide: Initial Seed, Weekly Updates & Crash Recovery
 
-This step-by-step runbook covers running the **initial catalog seed** (using a manually downloaded `data/all.parquet`), running **weekly incremental updates**, and **recovering safely after a crash or interruption** — both **without** and **with** the Decision 3.0 (`vllm-sr/d3-mini`) model on GPU.
+This step-by-step runbook covers running the **initial catalog seed** (using a manually downloaded `data/all.parquet`), running **weekly incremental updates**, and **recovering safely after a crash, interruption, or API quota stop** — **without** a decision model, with the **offline local `hf` provider** (`hf/d3-mini`, CPU or GPU), or with an **online API provider** (`gemini/gemini-decision-2`).
 
 ---
 
@@ -14,9 +14,11 @@ Run all commands from the repository root unless noted otherwise (`cd pipeline &
 make setup
 ```
 
-### 0.2 Optional: Install Decision 3.0 GPU Dependencies
+### 0.2 Optional: Decision Model Setup (Offline `hf` vs. Online `gemini`)
 
-- **AMD ROCm GPU (e.g., Radeon RX 9070 XT / ROCm 7.2):**
+Pick whichever decision model provider you plan to use (you can switch between them anytime with `--decision-model <provider>/<model>`):
+
+- **Offline Local HuggingFace (`hf/d3-mini` — AMD ROCm GPU, e.g. Radeon RX 9070 XT / ROCm 7.2):**
   ```bash
   make setup-decision-model-rocm
   # Direct uv equivalent:
@@ -24,10 +26,18 @@ make setup
   # Optional override for a different ROCm PyTorch wheel index:
   # make setup-decision-model-rocm ROCM_INDEX_URL=https://download.pytorch.org/whl/rocm7.1
   ```
-- **NVIDIA CUDA GPU / CPU:**
+- **Offline Local HuggingFace (`hf/d3-mini` — NVIDIA CUDA GPU / CPU):**
   ```bash
   make setup-decision-model
   ```
+- **Online Google Gemini Decisions API (`gemini/gemini-decision-2`):**
+  The official `google-genai` SDK is already installed by `make setup` / `uv sync` — no GPU or local model weights required. Export your API key and run the 3-game offline fixture smoke check:
+  ```bash
+  export GEMINI_API_KEY="your-gemini-api-key"
+  make pipeline-demo-gemini DECISION_RPD=10
+  ```
+  > [!TIP]
+  > Gemini defaults automatically to Free Tier ceilings (`--decision-rpm 200`, `--decision-tpm 50000`, `--decision-rpd 10000`). Pass `DECISION_RPM`, `DECISION_TPM`, or `DECISION_RPD` (or the matching CLI flags) to customize them, or `0` to disable an individual cap.
 
 ### 0.3 Verify GPU Detection (Zero Model Downloads)
 
@@ -194,9 +204,9 @@ Weekly `update` does **not** use `data/all.parquet` (which becomes stale over ti
 
 ### Step 3.1: Run the Weekly Update
 
-Pick **one** of the two modes below:
+Pick **one** of the three modes below:
 
-#### Option A — Weekly Update WITHOUT Decision Model
+#### Option A — Weekly Update WITHOUT Decision Model (Heuristics Only)
 
 ```bash
 # Via Makefile (override RETRY_BATCH_SIZE=100 as needed, e.g. 500):
@@ -207,35 +217,73 @@ make pipeline-update RETRY_BATCH_SIZE=500
 cd pipeline && uv run gof-pipeline update --data-dir ../data --retry-batch-size 100
 ```
 
-#### Option B — Weekly Update WITH Decision Model on GPU (`vllm-sr/d3-mini`)
+#### Option B — Weekly Update WITH Offline Local Decision Model (`hf` Provider: `hf/d3-mini`)
+
+Runs local Transformers inference (`hf/d3-mini` -> `vllm-sr/d3-mini`, the default `--decision-model`).
 
 ```bash
-# Via Makefile (uses --with-decision-model --use-gpu; override RETRY_BATCH_SIZE as needed):
+# Via Makefile — CPU default:
+make pipeline-update-decision
+make pipeline-update-decision DECISION_MODEL=hf/d3-mini RETRY_BATCH_SIZE=200
+
+# Via Makefile — Opt-in ROCm / CUDA GPU:
 make pipeline-update-decision-gpu
 make pipeline-update-decision-gpu RETRY_BATCH_SIZE=500
 
-# Or direct CLI:
-cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model --use-gpu --retry-batch-size 100
-```
-
-With an explicit device (e.g., AMD ROCm GPU index `0`):
-
-```bash
+# Direct CLI — CPU:
 cd pipeline && uv run gof-pipeline update \
   --data-dir ../data \
   --with-decision-model \
+  --decision-model hf/d3-mini \
+  --retry-batch-size 100
+
+# Direct CLI — Explicit AMD ROCm GPU device:
+cd pipeline && uv run gof-pipeline update \
+  --data-dir ../data \
+  --with-decision-model \
+  --decision-model hf/d3-mini \
   --use-gpu \
-  --decision-device rocm:0
+  --decision-device rocm:0 \
+  --retry-batch-size 100
 ```
 
-#### Optional: Standalone GPU Backfill (`verify-pending`)
+#### Option C — Weekly Update WITH Online API Decision Model (`gemini` Provider: `gemini/gemini-decision-2`)
 
-If a previous week ran without `--with-decision-model` and you want to verify only those pending entries on GPU without scanning the GOG catalog:
+Uses the official `google-genai` Decisions API (`v1beta`) with built-in Free Tier rate limiting (`rpm=200`, `tpm=50000`, `rpd=10000` by default; RPD applies per run). Requires `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) in your environment:
 
 ```bash
-make pipeline-verify-pending-gpu
+export GEMINI_API_KEY="your-gemini-api-key"
+
+# Via Makefile (defaults to gemini/gemini-decision-2 and Free Tier limits 200 / 50000 / 10000):
+make pipeline-update-decision-gemini
+make pipeline-update-decision-gemini RETRY_BATCH_SIZE=500 DECISION_RPM=200 DECISION_TPM=50000 DECISION_RPD=10000
+
+# Or via generic Makefile target with DECISION_MODEL override:
+make pipeline-update-decision DECISION_MODEL=gemini/gemini-decision-2 DECISION_RPD=1000
+
 # Direct CLI:
-# cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data --use-gpu
+cd pipeline && uv run gof-pipeline update \
+  --data-dir ../data \
+  --with-decision-model \
+  --decision-model gemini/gemini-decision-2 \
+  --decision-rpm 200 \
+  --decision-tpm 50000 \
+  --decision-rpd 10000 \
+  --retry-batch-size 100
+```
+
+#### Optional: Standalone Backfill (`verify-pending`)
+
+If a previous run ran without `--with-decision-model` and you want to verify only pending (`decision_verified: false`) entries without scanning the GOG catalog:
+
+```bash
+# Offline local `hf/d3-mini` on GPU (or omit -gpu for CPU):
+make pipeline-verify-pending-gpu
+# cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data --decision-model hf/d3-mini --use-gpu
+
+# Online `gemini/gemini-decision-2` (respects GEMINI_API_KEY & Free Tier limits):
+make pipeline-verify-pending-gemini DECISION_RPM=200 DECISION_TPM=50000 DECISION_RPD=10000
+# cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data --decision-model gemini/gemini-decision-2 --decision-rpm 200 --decision-tpm 50000 --decision-rpd 10000
 ```
 
 #### Optional: Audit & Queue Missing GOG Catalog Entries (`sync-missing`)
@@ -270,7 +318,7 @@ On the next `update` run (`make pipeline-update` or `make pipeline-update-decisi
 
 ---
 
-## 4. Crash / Stop Recovery During Weekly Updates
+## 4. Crash, Stop & Quota Recovery During Weekly Updates
 
 ### How Interrupted `update` & `verify-pending` Resume Safely
 
@@ -278,6 +326,7 @@ On the next `update` run (`make pipeline-update` or `make pipeline-update-decisi
   1. New GOG catalog pages (`catalog_page` cursor + `catalog_done` flag)
   2. Due `unmatched_gog.json` retries
   3. `--with-decision-model` backfill of `decision_verified: false` entries
+- **Per-run API RPD limit stops (`quota_exhausted=True`):** When using a REST API provider such as `gemini/gemini-decision-2`, reaching `--decision-rpd` stops the run cleanly before sending another request, leaves the unverified game untouched (never falsely marked unmatched), preserves `sync_state.in_progress_run`, and flushes all completed games atomically. Re-running the same command in the next quota window starts a fresh per-run RPD counter at `0` and resumes right where it stopped.
 - Games processed earlier in the **same** interrupted `update` run have `first_seen_at >= in_progress_run.started_at`, so resuming does **not** falsely trigger the 3-known watermark early-stop — it skips already-finished games from this run, finishes the remaining new pages until it hits games from **earlier** runs, and then proceeds to due retries and decision backfill.
 - If the catalog scan already finished before the crash (`"catalog_done": true`), resuming skips GOG catalog downloads completely and jumps straight to remaining due retries and decision backfill.
 
@@ -293,14 +342,19 @@ On the next `update` run (`make pipeline-update` or `make pipeline-update-decisi
    # Without decision model:
    cd pipeline && uv run gof-pipeline update --data-dir ../data
 
-   # With decision model on GPU:
-   cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model --use-gpu
+   # With offline local `hf/d3-mini` on GPU:
+   cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model --decision-model hf/d3-mini --use-gpu
+
+   # With online `gemini/gemini-decision-2` (next quota window):
+   cd pipeline && uv run gof-pipeline update --data-dir ../data --with-decision-model --decision-model gemini/gemini-decision-2
    ```
 
-3. **If you interrupted `verify-pending`:**
+3. **If you interrupted `verify-pending` (or hit `--decision-rpd`):**
    Simply re-run it — every completed game already has `decision_verified: true` in `data/gog_catalog_cache.json` and is skipped automatically:
    ```bash
-   cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data --use-gpu
+   cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data --decision-model hf/d3-mini --use-gpu
+   # Or with Gemini:
+   cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data --decision-model gemini/gemini-decision-2
    ```
 
 4. **Mixed-mode recovery tip:**
@@ -320,7 +374,7 @@ By default, `seed`, `update`, `verify-pending`, `demo`, and `match-one` automati
 
 - **Local-only & gitignored:** Excluded from Git via `data/match_log.sqlite3*` and `*.sqlite3*` (including WAL/SHM files) so it is never committed.
 - **SQLite WAL & $O(\log N)$ lookup:** Uses SQLite WAL mode with indexes on `gog_id`, `steam_appid`, and `placement` for instant $O(\log N)$ lookup by GOG ID without reading the whole log file.
-- **Pipeline-generated diagnostics only:** Enforces the same forbidden-key guard as `data/*.json` (no third-party descriptions, images, prices, reviews, etc.) and records: candidate shortlist, all **10** individual verifier scores/details per candidate, combined scores, Decision 3.0 verdict (`choice_key`, candidate probabilities, `noul` confidence, image count / text-only fallback), exact `decision_band`, `placement` (`steam_to_gog`, `steam_to_gog_potential`, `unmatched_gog`, `excluded`), timestamps, `next_check_at`, and per-game duration.
+- **Pipeline-generated diagnostics only:** Enforces the same forbidden-key guard as `data/*.json` (no third-party descriptions, images, prices, reviews, etc.) and records: candidate shortlist, all **10** individual verifier scores/details per candidate, combined scores, decision model verdict (`choice_key`, candidate probabilities, `noul` confidence, image count / text-only fallback), exact `decision_band`, `placement` (`steam_to_gog`, `steam_to_gog_potential`, `unmatched_gog`, `excluded`), timestamps, `next_check_at`, and per-game duration.
 - **Override or disable logging:** Pass `--log-file PATH` to write to a custom SQLite path or `--no-log-file` to disable audit logging on `seed`, `update`, `verify-pending`, `demo`, and `match-one`.
 
 ### Querying the Audit Log (`inspect-log`)

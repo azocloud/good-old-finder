@@ -1,6 +1,6 @@
 # Data Pipeline (`pipeline/`)
 
-The Python `>=3.12` data pipeline (`good_old_finder`, managed with `uv`) builds and incrementally updates `data/steam_to_gog.json` by matching GOG catalog entries against Steam games using a 10-verifier confidence scorer and an optional Decision 3.0 final verifier.
+The Python `>=3.12` data pipeline (`good_old_finder`, managed with `uv`) builds and incrementally updates `data/steam_to_gog.json` by matching GOG catalog entries against Steam games using a 10-verifier confidence scorer and an optional pluggable decision model final verifier (`hf/d3-mini` local or REST API providers such as `gemini/gemini-decision-2`).
 
 ---
 
@@ -40,17 +40,149 @@ Each candidate pair is evaluated by ten independent verifiers (`DEFAULT_WEIGHTS`
 - **Hard Sequel / Edition / Content-Type Guard:** If `edition_guard` is `available=True` and `edition_guard.score < 0.25`, `MatchScorer` forces `matched = False` with `reason="edition/sequel/content-type mismatch"` (preventing sequel mismatches such as *Witcher 2* vs *Witcher 3* or soundtrack/DLC false positives). Plain base games return `available=False` so unrelated pairs are never artificially inflated above `0.20`.
 - Without the decision model, a match is accepted only when `edition_guard` passes, `title.score >= 0.55`, and `combined_score >= 0.72` (and rejected below `0.20`).
 
-### Stage 4: Optional Decision 3.0 Final Verifier (`vllm-sr/d3-mini`)
+### Stage 4: Optional Decision Model Final Verifier (`<provider>/<model>`)
 When `--with-decision-model` is enabled, `decision_router.py` routes the top-5 scored Steam candidates by `best_score`:
-- **`best_score > 0.95` (and matched)**: Accepted immediately as a primary match (`decision_model="auto_high_score"`, `decision_verified=True`) without calling `d3-mini`.
-- **`0.20 <= best_score <= 0.95`** (or `> 0.95` rejected by title/edition guard): Sends structured JSON context + up to 3 store images to `vllm-sr/d3-mini` (`model.system_one(...)`) with a `choice` question over the top-5 Steam candidates (plus `"none"`) and a `noul` confirmation question, selecting at most **one** Steam App ID. Confirmed matches write to `data/steam_to_gog.json`; rejections go to `data/unmatched_gog.json`.
-- **`best_score < 0.20` (with `>= 1` Steam candidates)**: Invokes `d3-mini` (unless `--no-verify-low-score`) to verify no match was missed. Confirmed rescues write exclusively to `data/steam_to_gog_potential.json` (`status="potential_match"`), keeping `data/steam_to_gog.json` high-precision.
+- **`best_score > 0.95` (and matched)**: Accepted immediately as a primary match (`decision_model="auto_high_score"`, `decision_verified=True`) without calling the decision model.
+- **`0.20 <= best_score <= 0.95`** (or `> 0.95` rejected by title/edition guard): Sends structured JSON context + up to **6** labeled store images (1 GOG cover/screenshot + up to 5 Steam candidate headers/screenshots) to the selected decision model with a `choice` question over the top-5 Steam candidates (plus `"none"`) and a `noul` (yes/no) confirmation question, selecting at most **one** Steam App ID.
+  - Confirmed matches (`noul >= 0.55`, configurable via `--decision-threshold`) write to `data/steam_to_gog.json`.
+  - Borderline candidates (`0.35 <= noul < 0.55` with a non-`"none"` choice) write to `data/steam_to_gog_potential.json`.
+  - Rejections go to `data/unmatched_gog.json`.
+- **`best_score < 0.20` (with `>= 1` Steam candidates)**: Invokes the decision model (unless `--no-verify-low-score`) to verify no match was missed. Confirmed rescues write exclusively to `data/steam_to_gog_potential.json` (`status="potential_match"`), keeping `data/steam_to_gog.json` high-precision.
 
-**CPU Default & Opt-In AMD ROCm / CUDA GPU Execution:**
+#### Supported Providers (`--decision-model <provider>/<model>`)
+
+Select the decision model with `--decision-model` (alias `--decision-model-id`, default `hf/d3-mini`). The prefix before `/` selects the provider backend from the extensible registry (`decision_providers.py`, `register_decision_provider(...)`):
+
+| Provider Prefix | Backend | Example Model Specifiers | Credentials / Hardware |
+|-----------------|---------|--------------------------|------------------------|
+| `hf` *(default)* | Local HuggingFace Transformers (`D3DecisionVerifier`) | `hf/d3-mini` *(default, resolves to `vllm-sr/d3-mini`)*, `hf/vllm-sr/d3-mini`, `hf/<org>/<repo>` | Offline local inference; CPU default, opt-in ROCm/CUDA GPU (`--use-gpu` / `--decision-device`) |
+| `gemini` | Google Gemini Decisions API via official `google-genai>=3.2.0` SDK on `v1beta` (`GeminiDecisionVerifier`) | `gemini/gemini-decision-2`, `gemini/gemini-decision-1` | `GEMINI_API_KEY` env var (fallback `GOOGLE_API_KEY`, or `--decision-api-key`) |
+
+Legacy unprefixed aliases (`d3-mini`, `vllm-sr/d3-mini`) remain supported and resolve to `hf/d3-mini`.
+
+**Local HuggingFace (`hf`) — CPU Default & Opt-In AMD ROCm / CUDA GPU Execution:**
 - **CPU is strictly the default:** `D3DecisionVerifier` defaults to `use_gpu=False, device=None`, resolving to `DeviceSelection(device="cpu", backend="cpu", device_name=None)` and explicitly passing `device="cpu"` to `AutoModel.from_pretrained(...)` (avoiding `vllm-sr/d3-mini`'s silent `cuda:0` default when `device=None`).
 - **Opt-in GPU flags:** Pass `--use-gpu` (or `--decision-device <DEVICE>`) to run on a GPU. Supported aliases: `gpu`, `rocm`, `hip`, `cuda` → `cuda:0`; `rocm:N`, `hip:N`, `cuda:N` → `cuda:N`; `cpu` → `cpu`.
 - **AMD ROCm support:** PyTorch ROCm exposes AMD GPUs through HIP via `torch.cuda.*` and sets `torch.version.hip`. When `--use-gpu` or a GPU device is requested without a visible ROCm/CUDA GPU, `resolve_decision_device()` raises an actionable `RuntimeError` instructing AMD GPU users to run `make setup-decision-model-rocm` (or omit `--use-gpu` for CPU).
 - **Environment inspection:** Run `uv run gof-pipeline gpu-info` (or `make pipeline-gpu-info`) to check `torch_installed`, `transformers_installed`, `flash_linear_attention_installed`, `gpu_available`, `backend`, `hip_version`, `cuda_version`, `triton_ok`, `triton_issue`, `device_count`, and `devices` without downloading model weights. On `rocm` backends, `check_triton_health("rocm")` also verifies before loading model weights that PyPI `triton` and `triton-rocm` are not both installed in the same environment, and `decision-model-rocm` installs `flash-linear-attention` for GPU Triton `chunk_gated_delta_rule` acceleration.
+
+**REST API Providers (`gemini`) — Free-Tier Rate Limits (RPM / TPM / RPD):**
+- `GeminiDecisionVerifier` uses the official `google-genai` SDK (`client.decisions.create(...)` on `v1beta`), validates and encodes up to 6 inline images via Pillow at `resolution="low"` (falling back to text-only on image/media errors), retries transient HTTP `429`/`5xx` responses with exponential backoff, and handles content safety blocks gracefully.
+- To stay safely inside free-tier limits, `DecisionRateLimiter` (`decision_rate_limiter.py`) enforces three configurable ceilings (defaults for `gemini` match Gemini Decision 2's Free Tier; pass `0` to disable any individual cap):
+  - `--decision-rpm` (default `200`): sliding 60-second window on outbound requests per minute.
+  - `--decision-tpm` (default `50000`): sliding 60-second window tracked from actual `usage.total_tokens` returned in API responses (no unreliable pre-estimation required).
+  - `--decision-rpd` (default `10000`): per-run request ceiling (each run starts at `0` independently and will never send more than `--decision-rpd` requests). When reached, `DecisionQuotaExhaustedError` stops the run cleanly, flushes atomic checkpoints, preserves `sync_state.in_progress_run`, and reports `quota_exhausted=True` so the next run resumes seamlessly.
+
+#### Conceptual Decision Model Input Payload
+
+The JSON below represents the **logical input handed to any decision model** when a game enters Band B (`0.20..0.95`) or Band C (`< 0.20`). It is provider-agnostic — each provider adapter translates this structure into its native wire format (e.g., `model.system_one(state=..., questions=..., images=...)` for `hf`, or `client.decisions.create(model=..., input=[text/image blocks], questions=...)` with `true_description`/`false_description` for `gemini`). Image payloads are represented as empty string (`""`) placeholders below:
+
+```json
+{
+  "state": {
+    "gog_game": {
+      "gog_id": "1207664643",
+      "title": "The Witcher 3: Wild Hunt - Complete Edition",
+      "url": "https://www.gog.com/en/game/the_witcher_3_wild_hunt",
+      "release_date": "2015-05-18",
+      "developers": ["CD PROJEKT RED"],
+      "publishers": ["CD PROJEKT RED"],
+      "genres": ["RPG", "Adventure"],
+      "tags": ["Open World", "Fantasy", "Story Rich"],
+      "description": "Play as Geralt of Rivia, a monster slayer for hire in a war-torn world..."
+    },
+    "steam_candidates": [
+      {
+        "option_key": "app_292030",
+        "appid": 292030,
+        "name": "The Witcher 3: Wild Hunt",
+        "release_date": "May 18, 2015",
+        "developers": ["CD PROJEKT RED"],
+        "publishers": ["CD PROJEKT RED"],
+        "genres": ["RPG"],
+        "description": "You are Geralt of Rivia, mercenary monster slayer in a war-torn world...",
+        "heuristic_combined_score": 0.7638,
+        "verifier_scores": {
+          "title": 1.0,
+          "edition_guard": 1.0,
+          "description": 0.62,
+          "release_date": 0.98,
+          "images": 0.9792,
+          "platforms": 1.0,
+          "languages": 0.7444
+        }
+      },
+      {
+        "option_key": "app_1229320",
+        "appid": 1229320,
+        "name": "The Witcher 3: Wild Hunt - Soundtrack",
+        "release_date": "Feb 10, 2020",
+        "developers": ["CD PROJEKT RED"],
+        "publishers": ["CD PROJEKT RED"],
+        "genres": [],
+        "description": "Original game soundtrack...",
+        "heuristic_combined_score": 0.4364,
+        "verifier_scores": {
+          "title": 0.8571,
+          "edition_guard": 0.0,
+          "release_date": 0.0266,
+          "images": 0.9792,
+          "platforms": 0.6667
+        }
+      }
+    ],
+    "attached_images": [
+      {
+        "image_number": 1,
+        "entity": "gog_game",
+        "title": "The Witcher 3: Wild Hunt - Complete Edition"
+      },
+      {
+        "image_number": 2,
+        "entity": "steam_candidate",
+        "option_key": "app_292030",
+        "name": "The Witcher 3: Wild Hunt"
+      },
+      {
+        "image_number": 3,
+        "entity": "steam_candidate",
+        "option_key": "app_1229320",
+        "name": "The Witcher 3: Wild Hunt - Soundtrack"
+      }
+    ]
+  },
+  "images": [
+    "",
+    "",
+    ""
+  ],
+  "questions": {
+    "best_candidate": {
+      "type": "choice",
+      "instructions": "Select the single Steam candidate that is the exact same video game as the GOG game, or 'none' if none of the candidates is the same game. When `attached_images` are provided, use them to compare cover/header/screenshot artwork carefully even when aspect ratios or screenshot orders differ.",
+      "criteria": {
+        "none": "None of the Steam candidates is the same video game as the GOG game.",
+        "app_292030": "Steam AppID 292030: The Witcher 3: Wild Hunt (heuristic score 0.76)",
+        "app_1229320": "Steam AppID 1229320: The Witcher 3: Wild Hunt - Soundtrack (heuristic score 0.44)"
+      }
+    },
+    "is_match": {
+      "type": "noul",
+      "instructions": "Is the best matching Steam candidate genuinely the same video game as the GOG game (not a sequel, DLC, soundtrack, demo, or unrelated game)? When `attached_images` are provided, verify visual artwork consistency even across different aspect ratios or screenshot orders.",
+      "criteria": {
+        "true": "Yes, the selected Steam candidate is genuinely the exact same video game.",
+        "false": "No, none of the Steam candidates is the same video game as the GOG game."
+      }
+    }
+  }
+}
+```
+
+> **Notes:**
+> - `description` fields are HTML-stripped and truncated to `800` characters (`DEFAULT_MAX_DESCRIPTION_CHARS`), and GOG `tags` are capped at the first `10`.
+> - Only verifiers with `available=True` are included in `verifier_scores`.
+> - When `--no-images` is passed (or when no images can be loaded / image context falls back to text-only), `attached_images` and `images` are omitted.
+> - None of this transient payload is ever written to committed `data/*.json` files or `match_log.sqlite3`.
 
 ---
 
@@ -58,7 +190,7 @@ When `--with-decision-model` is enabled, `decision_router.py` routes the top-5 s
 
 To avoid wasteful re-crawling and ensure long runs survive interruptions without redoing completed work:
 1. `data/gog_catalog_cache.json` tracks every seen GOG ID with its `status` (`"matched"`, `"potential_match"`, `"unmatched"`, `"excluded"`), `steam_appid`, `match_score`, `first_seen_at`, `last_seen_at`, and `decision_verified` (`bool`).
-2. Entries already marked `decision_verified: true` are **never re-run** through `d3-mini` on future `--with-decision-model` runs. Entries previously added without `--with-decision-model` (`decision_verified: false`) are automatically backfilled on the next `update --with-decision-model` or `verify-pending` run.
+2. Entries already marked `decision_verified: true` are **never re-run** through the decision model on future `--with-decision-model` runs. Entries previously added without `--with-decision-model` (`decision_verified: false`) are automatically backfilled on the next `update --with-decision-model` or `verify-pending` run.
 3. Unmatched GOG games are recorded in `data/unmatched_gog.json` with `check_count`, `last_checked_at`, and `next_check_at`.
 4. **Probabilistic Retry Scheduling (Write-Time):** Whenever a game finishes unmatched (during `seed`, `update`, `verify-pending`, or `demo`), `next_check_at` is sampled from a shifted exponential distribution capped at 50 weeks:
    - $\Delta t = \min\big(50,\; 1 + \text{Exp}(\text{mean} = 2^{\text{check\_count} - 1})\big)$ weeks (`RETRY_MIN_WEEKS = 1.0`, `RETRY_MAX_WEEKS = 50.0`, `RETRY_GROWTH_BASE = 2.0`).
@@ -104,7 +236,7 @@ By default, `seed`, `update`, `verify-pending`, `demo`, and `match-one` append s
 
 - **Local-only & gitignored:** Excluded via `data/match_log.sqlite3*` and `*.sqlite3*` so it is never committed.
 - **SQLite WAL & $O(\log N)$ lookup:** Uses SQLite WAL mode with indexes on `gog_id`, `steam_appid`, and `placement` for instant $O(\log N)$ lookup by GOG ID without reading the whole log file.
-- **Pipeline-generated diagnostics only:** Passes the runtime forbidden-key guard (no third-party descriptions, images, prices, reviews, etc.) and records: candidate shortlist, all 10 individual verifier scores/details per candidate, combined scores, Decision 3.0 verdict (`choice_key`, candidate probabilities, `noul` confidence, image count / text-only fallback), exact `decision_band`, `placement` (`steam_to_gog`, `steam_to_gog_potential`, `unmatched_gog`, `excluded`), timestamps, `next_check_at`, and per-game duration (`duration_ms`).
+- **Pipeline-generated diagnostics only:** Passes the runtime forbidden-key guard (no third-party descriptions, images, prices, reviews, etc.) and records: candidate shortlist, all 10 individual verifier scores/details per candidate, combined scores, decision model verdict (`choice_key`, candidate probabilities, `noul` confidence, image count / text-only fallback), exact `decision_band`, `placement` (`steam_to_gog`, `steam_to_gog_potential`, `unmatched_gog`, `excluded`), timestamps, `next_check_at`, and per-game duration (`duration_ms`).
 
 ---
 
@@ -112,13 +244,22 @@ By default, `seed`, `update`, `verify-pending`, `demo`, and `match-one` append s
 
 Run from `pipeline/` via `uv run gof-pipeline <subcommand>` (note: `--data-dir` and `inspect-log`'s `--log-file` default to `data` and `data/match_log.sqlite3` relative to the current working directory, so pass `--data-dir ../data` / `--log-file ../data/match_log.sqlite3` when running inside `pipeline/`):
 
-- `demo [--limit 3] [--output-dir /tmp/gof-demo] [--offline] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Bounded live or offline smoke check (defaults match audit log to `<output_dir>/match_log.sqlite3`).
-- `seed --dataset PATH [--data-dir data] [--max-pages INT] [--limit INT] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE] [--checkpoint-every INT] [--resume|--fresh] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Initial bulk match against a local `kolioaris/steam-games` dataset. Checkpoints every `N` games (`--checkpoint-every`, default `1`) and resumes from `sync_state.in_progress_run` by default (`--resume`; pass `--fresh` to restart from page `1`). *(Never run automatically without explicit intent.)*
-- `update [--data-dir data] [--max-pages INT] [--limit INT] [--retry-batch-size INT] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE] [--checkpoint-every INT] [--resume|--fresh] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Weekly incremental update for new GOG catalog entries (stopping early at `known_streak_stop=3` prior-known games), priority-queue unmatched retries (up to `--retry-batch-size`, default `100`), and (with `--with-decision-model`) unverified cache backfill. Resumes from `sync_state.in_progress_run` by default (`--resume`; pass `--fresh` to restart).
-- `verify-pending [--data-dir data] [--limit INT] [--no-images] [--decision-model-id ID] [--use-gpu|--no-use-gpu] [--decision-device DEVICE] [--checkpoint-every INT] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Run the Decision 3.0 verifier on cached games that have `decision_verified=false`, checkpointing every `N` games (default `1`).
+Shared decision model options accepted by `demo`, `seed`, `update`, `verify-pending` (always enabled), and `match-one`:
+- `--decision-model SPEC` (alias `--decision-model-id`, default `hf/d3-mini`) — `<provider>/<model>` specifier (e.g., `hf/d3-mini`, `hf/vllm-sr/d3-mini`, `gemini/gemini-decision-2`).
+- `--decision-threshold FLOAT` (default `0.55`) — Minimum `noul` probability to accept a primary match.
+- `--verify-low-score / --no-verify-low-score` (default enabled) — Also query the decision model on `< 0.20` heuristic scores to populate `steam_to_gog_potential.json`.
+- `--use-gpu / --no-use-gpu` and `--decision-device DEVICE` — Local `hf` provider GPU execution options (CPU default).
+- `--decision-rpm INT`, `--decision-tpm INT`, `--decision-rpd INT` — REST API rate-limit ceilings (Gemini defaults: `200`, `50000`, `10000`; `0` disables a cap).
+- `--decision-api-key STR` — Optional API key override for REST providers (prefer `GEMINI_API_KEY` / `GOOGLE_API_KEY` env vars).
+
+Commands:
+- `demo [--limit 3] [--output-dir /tmp/gof-demo] [--offline] [--no-images] [--with-decision-model] [DECISION OPTIONS] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Bounded live or offline smoke check (defaults match audit log to `<output_dir>/match_log.sqlite3`).
+- `seed --dataset PATH [--data-dir data] [--max-pages INT] [--limit INT] [--no-images] [--with-decision-model] [DECISION OPTIONS] [--checkpoint-every INT] [--resume|--fresh] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Initial bulk match against a local `kolioaris/steam-games` dataset. Checkpoints every `N` games (`--checkpoint-every`, default `1`) and resumes from `sync_state.in_progress_run` by default (`--resume`; pass `--fresh` to restart from page `1`). *(Never run automatically without explicit intent.)*
+- `update [--data-dir data] [--max-pages INT] [--limit INT] [--retry-batch-size INT] [--no-images] [--with-decision-model] [DECISION OPTIONS] [--checkpoint-every INT] [--resume|--fresh] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Weekly incremental update for new GOG catalog entries (stopping early at `known_streak_stop=3` prior-known games), priority-queue unmatched retries (up to `--retry-batch-size`, default `100`), and (with `--with-decision-model`) unverified cache backfill. Resumes from `sync_state.in_progress_run` by default (`--resume`; pass `--fresh` to restart).
+- `verify-pending [--data-dir data] [--limit INT] [--no-images] [DECISION OPTIONS] [--checkpoint-every INT] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Run the selected decision model verifier on cached games that have `decision_verified=false`, checkpointing every `N` games (default `1`).
 - `sync-missing [--data-dir data] [--max-pages INT] [-v|--verbose] [-q|--quiet]` — Audit GOG catalog index pages (`catalog.gog.com` only) and queue any GOG IDs absent from `gog_catalog_cache.json`, `unmatched_gog.json`, and `manual_overrides.json` into `unmatched_gog.json` (`check_count=1`, immediately due) for the next `update` run, leaving `gog_catalog_cache.json` and `sync_state.in_progress_run` untouched. Also available via `make pipeline-sync-missing`.
 - `apply-overrides [--data-dir data] [-v|--verbose] [-q|--quiet]` — Deterministically regenerate `steam_to_gog.json` and `steam_to_gog_potential.json` from `gog_catalog_cache.json` + `manual_overrides.json`.
-- `match-one GOG_ID [--dataset PATH] [--no-images] [--with-decision-model] [--use-gpu|--no-use-gpu] [--decision-device DEVICE] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Match or inspect a single GOG product ID against Steam and print the verifier breakdown.
+- `match-one GOG_ID [--dataset PATH] [--no-images] [--with-decision-model] [DECISION OPTIONS] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Match or inspect a single GOG product ID against Steam and print the verifier breakdown.
 - `inspect-log [GOG_ID] [--steam-appid INT] [--placement STR] [--run-type STR] [--log-file PATH] [--limit INT] [--json|--pretty]` — Query `<data_dir>/match_log.sqlite3` using indexed lookups (`O(log N)` by `GOG_ID`, `--steam-appid`, or `--placement` in `steam_to_gog`, `steam_to_gog_potential`, `unmatched_gog`, `excluded`; also filterable by `--run-type` and `--limit`). Defaults `--log-file` to `data/match_log.sqlite3` relative to CWD (pass `--log-file ../data/match_log.sqlite3` from `pipeline/`, or use `make pipeline-inspect-log GOG_ID=<id>` from the repo root).
 - `gpu-info` — Print PyTorch/Transformers availability, ROCm HIP vs CUDA backend, and visible GPU device names (zero model downloads).
 
