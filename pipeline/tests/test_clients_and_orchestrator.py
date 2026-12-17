@@ -240,20 +240,16 @@ def test_orchestrator_seed_and_incremental_update(tmp_path: Path) -> None:
     seed_wait = parse_iso_utc(unmatched_after_seed.entries["999999"].next_check_at) - t0
     assert timedelta(weeks=1) <= seed_wait <= timedelta(weeks=50)
 
-    # Within 6-day cooldown window, update skips recently checked unmatched entry
+    # Update always fills up to batch_size (pulling next-in-line unmatched entry even within 6 days
+    # when no other entries exist) and bumps check_count to 2.
     t_early = t0 + timedelta(days=3)
-    early_summary = orch.update(now=t_early)
-    assert early_summary.retried == 0
-
-    # At day 7 (>= 6-day cooldown), priority queue selects entry and bumps check_count to 2
-    t_due = t0 + timedelta(days=7)
-    expected_retry_next = compute_next_check_at(2, t_due, rng=expected_rng)
-    due_summary = orch.update(now=t_due)
+    expected_retry_next = compute_next_check_at(2, t_early, rng=expected_rng)
+    due_summary = orch.update(now=t_early)
     assert due_summary.retried == 1
     unmatched_after_retry = load_json_model(data_dir / "unmatched_gog.json", UnmatchedGogData)
     assert unmatched_after_retry.entries["999999"].check_count == 2
     assert unmatched_after_retry.entries["999999"].next_check_at == expected_retry_next
-    retry_wait = parse_iso_utc(unmatched_after_retry.entries["999999"].next_check_at) - t_due
+    retry_wait = parse_iso_utc(unmatched_after_retry.entries["999999"].next_check_at) - t_early
     assert timedelta(weeks=1) <= retry_wait <= timedelta(weeks=50)
 
     # Verify match_one works cleanly
@@ -409,7 +405,7 @@ def test_update_retry_batch_size_priority_queue_and_cli(
     assert reloaded.entries["u_later"].check_count == 3  # untouched
     assert reloaded.entries["u_recent"].check_count == 1  # protected by 6-day cooldown
 
-    # Verify CLI --retry-batch-size forwarding and validation
+    # Verify CLI --batch-size and legacy --retry-batch-size forwarding and validation
     captured: dict[str, int] = {}
 
     def _fake_update(self: PipelineOrchestrator, **kwargs: object) -> object:
@@ -421,13 +417,178 @@ def test_update_retry_batch_size_priority_queue_and_cli(
     runner = CliRunner()
     ok_res = runner.invoke(
         app,
-        ["update", "--data-dir", str(data_dir), "--retry-batch-size", "500", "--no-log-file"],
+        ["update", "--data-dir", str(data_dir), "--batch-size", "250", "--no-log-file"],
     )
     assert ok_res.exit_code == 0, ok_res.output
+    assert captured["retry_batch_size"] == 250
+
+    legacy_res = runner.invoke(
+        app,
+        ["update", "--data-dir", str(data_dir), "--retry-batch-size", "500", "--no-log-file"],
+    )
+    assert legacy_res.exit_code == 0, legacy_res.output
     assert captured["retry_batch_size"] == 500
 
     bad_res = runner.invoke(
         app,
-        ["update", "--data-dir", str(data_dir), "--retry-batch-size", "-5", "--no-log-file"],
+        ["update", "--data-dir", str(data_dir), "--batch-size", "-5", "--no-log-file"],
     )
     assert bad_res.exit_code != 0
+
+
+@respx.mock
+def test_update_exact_total_batch_size_fill_and_cap(tmp_path: Path) -> None:
+    """Verify update fills exact batch size (new games + soonest unmatched), never exceeding it."""
+    now = datetime(2026, 12, 20, 12, 0, 0, tzinfo=UTC)
+    prior = "2026-12-01T12:00:00Z"
+
+    def _setup_dir(name: str, new_count: int, unmatched_count: int) -> tuple[Path, list[str]]:
+        data_dir = tmp_path / name
+        cache = GogCatalogCacheData(
+            games={
+                f"k{i}": GogCatalogGameEntry(
+                    gog_id=f"k{i}",
+                    title=f"Known {i}",
+                    url=f"https://www.gog.com/en/game/known_{i}",
+                    first_seen_at=prior,
+                    last_seen_at=prior,
+                    status="matched",
+                    steam_appid=1000 + i,
+                    match_score=0.98,
+                    decision_verified=True,
+                )
+                for i in range(1, 4)
+            }
+        )
+        unmatched = UnmatchedGogData(
+            entries={
+                f"u{i:02d}": UnmatchedGogEntry(
+                    gog_id=f"u{i:02d}",
+                    title=f"Unmatched {i:02d}",
+                    url=f"https://www.gog.com/en/game/unmatched_{i:02d}",
+                    first_checked_at=utc_now_iso(now - timedelta(days=2)),
+                    last_checked_at=utc_now_iso(now - timedelta(days=2)),
+                    check_count=1,
+                    next_check_at=utc_now_iso(now + timedelta(days=i + 1)),
+                    last_best_score=0.1,
+                )
+                for i in range(unmatched_count)
+            }
+        )
+        save_json_atomic(data_dir / "gog_catalog_cache.json", cache)
+        save_json_atomic(data_dir / "unmatched_gog.json", unmatched)
+
+        products = [
+            {
+                "id": f"n{i:02d}",
+                "title": f"New Release {i:02d}",
+                "storeLink": f"https://www.gog.com/en/game/new_{i:02d}",
+            }
+            for i in range(new_count)
+        ] + [
+            {
+                "id": f"k{i}",
+                "title": f"Known {i}",
+                "storeLink": f"https://www.gog.com/en/game/known_{i}",
+            }
+            for i in range(1, 4)
+        ]
+
+        respx.reset()
+        respx.get("https://catalog.gog.com/v1/catalog").mock(
+            side_effect=lambda req: httpx.Response(
+                200,
+                json={"pages": 1, "products": [] if req.url.params.get("query") else products},
+            )
+        )
+        fetched: list[str] = []
+
+        def _prod(request: httpx.Request) -> httpx.Response:
+            gid = request.url.path.rsplit("/", 1)[-1]
+            fetched.append(gid)
+            return httpx.Response(200, json={"id": gid, "title": f"Title {gid}", "description": {}})
+
+        respx.get(url__regex=r"https://api\.gog\.com/products/.*").mock(side_effect=_prod)
+        respx.get("https://store.steampowered.com/api/storesearch/").mock(
+            return_value=httpx.Response(200, json={"total": 0, "items": []})
+        )
+        return data_dir, fetched
+
+    # Scenario 1: 6 new + 10 unmatched, batch_size=10 -> 6 new + 4 soonest unmatched = 10 total.
+    d1, fetched1 = _setup_dir("six_plus_four", new_count=6, unmatched_count=10)
+    http, _ = _make_fast_http()
+    try:
+        orch = PipelineOrchestrator(
+            data_dir=d1,
+            gog_client=GogClient(http),
+            steam_client=SteamClient(http),
+            scorer=MatchScorer(enable_images=False),
+            rng=random.Random(1),
+        )
+        s1 = orch.update(now=now, batch_size=10)
+    finally:
+        http.close()
+    assert s1.processed == 10
+    assert s1.retried == 4
+    assert fetched1 == [f"n{i:02d}" for i in range(6)] + ["u00", "u01", "u02", "u03"]
+
+    # Scenario 2: 0 new + 12 unmatched (all checked 2 days ago), batch_size=10 -> 10 soonest.
+    d2, fetched2 = _setup_dir("zero_new", new_count=0, unmatched_count=12)
+    http, _ = _make_fast_http()
+    try:
+        orch = PipelineOrchestrator(
+            data_dir=d2,
+            gog_client=GogClient(http),
+            steam_client=SteamClient(http),
+            scorer=MatchScorer(enable_images=False),
+            rng=random.Random(1),
+        )
+        s2 = orch.update(now=now, batch_size=10)
+    finally:
+        http.close()
+    assert s2.processed == 10
+    assert s2.retried == 10
+    assert fetched2 == [f"u{i:02d}" for i in range(10)]
+
+    # Scenario 3: 12 new + 10 unmatched, batch_size=10 -> 10 new (capped!), then resume gets 2 + 8.
+    d3, fetched3 = _setup_dir("cap_new_then_resume", new_count=12, unmatched_count=10)
+    http, _ = _make_fast_http()
+    try:
+        orch = PipelineOrchestrator(
+            data_dir=d3,
+            gog_client=GogClient(http),
+            steam_client=SteamClient(http),
+            scorer=MatchScorer(enable_images=False),
+            rng=random.Random(1),
+        )
+        s3a = orch.update(now=now, batch_size=10)
+        assert s3a.processed == 10
+        assert s3a.retried == 0
+        assert fetched3 == [f"n{i:02d}" for i in range(10)]
+
+        fetched3.clear()
+        s3b = orch.update(now=now + timedelta(minutes=5), batch_size=10)
+        assert s3b.resumed is True
+        assert s3b.processed == 10
+        assert s3b.retried == 8
+        assert fetched3 == ["n10", "n11"] + [f"u{i:02d}" for i in range(8)]
+    finally:
+        http.close()
+
+    # Scenario 4: 2 new + 5 unmatched, batch_size=1000 -> processes all 2 + 5 = 7 available.
+    d4, fetched4 = _setup_dir("batch_larger_than_pool", new_count=2, unmatched_count=5)
+    http, _ = _make_fast_http()
+    try:
+        orch = PipelineOrchestrator(
+            data_dir=d4,
+            gog_client=GogClient(http),
+            steam_client=SteamClient(http),
+            scorer=MatchScorer(enable_images=False),
+            rng=random.Random(1),
+        )
+        s4 = orch.update(now=now, batch_size=1000)
+    finally:
+        http.close()
+    assert s4.processed == 7
+    assert s4.retried == 5
+    assert fetched4 == ["n00", "n01", "u00", "u01", "u02", "u03", "u04"]

@@ -552,14 +552,16 @@ def test_weekly_backfill_only_rechecks_unverified_entries(tmp_path: Path) -> Non
     )
     orch_no.update(now=w1_time + timedelta(days=7))
 
-    # Week 3 (only 2 days later, so GOG 30 isn't due by backoff yet, but IS unverified):
-    # WITH decision model -> skips GOG 10 (already verified), backfills GOG 20 & 30!
+    # Week 3: WITH decision model -> skips GOG 10 (already verified),
+    # retries GOG 30 (from unmatched) and backfills GOG 20 (unverified matched)!
     v3 = _DynamicVerifier()
     orch_w3 = PipelineOrchestrator(
         data_dir, gog_client, steam_client, scorer, decision_verifier=v3
     )
     s3 = orch_w3.update(now=w1_time + timedelta(days=9))
-    assert s3.decision_backfilled == 2
+    assert s3.retried == 1
+    assert s3.decision_backfilled == 1
+    assert s3.processed == 2
     assert "10" not in v3.seen_gog_ids
     assert set(v3.seen_gog_ids) == {"30"} or "30" in v3.seen_gog_ids
 

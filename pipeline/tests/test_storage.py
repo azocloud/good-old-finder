@@ -173,7 +173,7 @@ def test_select_unmatched_retry_batch_priority_queue_and_cooldown() -> None:
     )
     assert top3 == ["overdue_oldest", "sync_missing_due", "upcoming_soon"]
 
-    # Larger batch pulls upcoming_later too, but STILL never pulls recent_blocked
+    # Larger batch pulls upcoming_later too, but STILL never pulls recent_blocked by default
     all_eligible = select_unmatched_retry_batch(
         unmatched, now, batch_size=100, exclude_ids={"already_processed"}
     )
@@ -182,6 +182,23 @@ def test_select_unmatched_retry_batch_priority_queue_and_cooldown() -> None:
         "sync_missing_due",
         "upcoming_soon",
         "upcoming_later",
+    ]
+
+    # With fill_beyond_cooldown=True, cooldown-eligible entries still come first, then deferred
+    # entries top up remaining slots to fulfill batch_size.
+    topped_up = select_unmatched_retry_batch(
+        unmatched,
+        now,
+        batch_size=100,
+        exclude_ids={"already_processed"},
+        fill_beyond_cooldown=True,
+    )
+    assert topped_up == [
+        "overdue_oldest",
+        "sync_missing_due",
+        "upcoming_soon",
+        "upcoming_later",
+        "recent_blocked",
     ]
 
     with pytest.raises(ValueError):
