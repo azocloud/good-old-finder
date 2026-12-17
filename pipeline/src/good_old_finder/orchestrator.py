@@ -579,19 +579,31 @@ class PipelineOrchestrator:
         checkpoint_every: int | None = None,
         known_streak_stop: int = 3,
         retry_batch_size: int = DEFAULT_RETRY_BATCH_SIZE,
+        batch_size: int | None = None,
     ) -> RunSummary:
-        """Weekly incremental update for new GOG IDs, unmatched retries, and unverified entries."""
+        """Weekly incremental update filling a total batch (new GOG games + unmatched retries)."""
         effective_checkpoint_every = self._resolve_checkpoint_every(checkpoint_every)
         if known_streak_stop < 1:
             raise ValueError("known_streak_stop must be >= 1")
-        if retry_batch_size < 0:
-            raise ValueError("retry_batch_size must be >= 0")
+        effective_batch_size = retry_batch_size if batch_size is None else batch_size
+        if effective_batch_size < 0:
+            raise ValueError("batch_size must be >= 0")
+        effective_limit = (
+            effective_batch_size if limit is None else min(effective_batch_size, limit)
+        )
         ref_now = (now or datetime.now(UTC)).astimezone(UTC)
         now_iso = utc_now_iso(ref_now)
         cache, unmatched, overrides = self.store.load_all()
         excluded_steam = set(overrides.force_exclude_steam.keys())
         summary = RunSummary()
         processed_ids: set[str] = set()
+
+        if effective_limit == 0:
+            primary, potential = apply_overrides_and_build_outputs(cache, overrides, now=ref_now)
+            summary.output_matches = len(primary.matches)
+            summary.potential_output_matches = len(potential.matches)
+            self.reporter.info("Update batch size is 0; nothing to do.")
+            return summary
 
         existing_run = cache.sync_state.in_progress_run
         if resume and existing_run is not None and existing_run.run_type == "update":
@@ -600,7 +612,8 @@ class PipelineOrchestrator:
             summary.resumed = True
             self.reporter.info(
                 f"Resuming interrupted update at page {in_progress.catalog_page} "
-                f"(catalog_done={in_progress.catalog_done}, {len(cache.games)} cached)"
+                f"(catalog_done={in_progress.catalog_done}, {len(cache.games)} cached, "
+                f"batch_size={effective_limit})"
             )
         else:
             run_started_at = ref_now
@@ -613,20 +626,23 @@ class PipelineOrchestrator:
             cache.sync_state.in_progress_run = in_progress
             self.reporter.info(
                 f"Starting weekly update ({len(cache.games)} cached, "
-                f"{len(unmatched.entries)} unmatched tracked)"
+                f"{len(unmatched.entries)} unmatched tracked, batch_size={effective_limit})"
             )
 
         games_since_save = 0
-        hit_limit = False
+        hit_catalog_budget = False
+        hit_explicit_limit = False
 
         try:
             if not in_progress.catalog_done:
                 page = in_progress.catalog_page
                 consecutive_prior_known = 0
-                with self.reporter.phase("Weekly update: new GOG games", total=limit) as bar:
+                with self.reporter.phase(
+                    "Weekly update: new GOG games", total=effective_limit
+                ) as bar:
                     while True:
-                        if limit is not None and summary.processed >= limit:
-                            hit_limit = True
+                        if summary.processed >= effective_limit:
+                            hit_catalog_budget = True
                             break
                         self.reporter.info(f"Fetching GOG catalog page {page}...")
                         items, total_pages = self.gog.fetch_catalog_page(page=page)
@@ -636,8 +652,8 @@ class PipelineOrchestrator:
                         reached_watermark = False
 
                         for item in items:
-                            if limit is not None and summary.processed >= limit:
-                                hit_limit = True
+                            if summary.processed >= effective_limit:
+                                hit_catalog_budget = True
                                 break
                             if item.gog_id in cache.games:
                                 cache.games[item.gog_id].last_seen_at = now_iso
@@ -653,6 +669,8 @@ class PipelineOrchestrator:
                                     ):
                                         reached_watermark = True
                                         break
+                                else:
+                                    processed_ids.add(item.gog_id)
                                 continue
 
                             saw_new_on_page = True
@@ -669,8 +687,11 @@ class PipelineOrchestrator:
                                 cache, unmatched, overrides, ref_now, summary,
                             )
 
-                        if hit_limit:
-                            self.reporter.info(f"Reached --limit={limit}; stopping update.")
+                        if hit_catalog_budget:
+                            self.reporter.info(
+                                f"Reached update batch size ({effective_limit}) during catalog "
+                                "scan; checkpoint saved for next run."
+                            )
                             break
                         if (
                             max_pages is None
@@ -708,31 +729,34 @@ class PipelineOrchestrator:
                     "skipping to retries/backfill."
                 )
 
-            retry_ids = select_unmatched_retry_batch(
-                unmatched,
-                ref_now,
-                batch_size=retry_batch_size,
-                exclude_ids=processed_ids,
-            )
-            if retry_ids and not hit_limit:
-                remaining_budget = (
-                    max(0, limit - summary.processed) if limit is not None else len(retry_ids)
+            remaining_retry_slots = max(0, effective_limit - summary.processed)
+            retry_ids = (
+                select_unmatched_retry_batch(
+                    unmatched,
+                    ref_now,
+                    batch_size=remaining_retry_slots,
+                    exclude_ids=processed_ids,
+                    fill_beyond_cooldown=True,
                 )
+                if (remaining_retry_slots > 0 and not hit_catalog_budget)
+                else []
+            )
+            if retry_ids:
                 overdue_count = sum(
                     1
                     for gid in retry_ids
                     if parse_iso_utc(unmatched.entries[gid].next_check_at) <= ref_now
                 )
                 self.reporter.info(
-                    f"Retrying {len(retry_ids)} unmatched GOG game(s) "
-                    f"(batch_size={retry_batch_size}, overdue={overdue_count})..."
+                    f"Retrying {len(retry_ids)} unmatched GOG game(s) to fill batch "
+                    f"(remaining_slots={remaining_retry_slots}, total_batch={effective_limit}, "
+                    f"overdue={overdue_count})..."
                 )
                 with self.reporter.phase(
-                    "Retrying unmatched batch", total=min(len(retry_ids), remaining_budget)
+                    "Retrying unmatched batch", total=len(retry_ids)
                 ) as retry_bar:
                     for gog_id in retry_ids:
-                        if limit is not None and summary.processed >= limit:
-                            hit_limit = True
+                        if summary.processed >= effective_limit:
                             break
                         entry = unmatched.entries[gog_id]
                         stub = self._hydrate_stub(entry.gog_id, entry.title, entry.url)
@@ -756,7 +780,7 @@ class PipelineOrchestrator:
                                 cache, unmatched, overrides, ref_now, summary,
                             )
 
-            if not hit_limit:
+            if not hit_catalog_budget and summary.processed < effective_limit:
                 games_since_save, backfill_hit_limit = self._run_decision_backfill(
                     cache,
                     unmatched,
@@ -764,16 +788,20 @@ class PipelineOrchestrator:
                     excluded_steam,
                     processed_ids,
                     use_live_search=True,
-                    limit=limit,
+                    limit=effective_limit,
                     ref_now=ref_now,
                     summary=summary,
                     checkpoint_every=effective_checkpoint_every,
                     games_since_save=games_since_save,
                     run_type="update",
                 )
-                hit_limit = hit_limit or backfill_hit_limit
+                if limit is not None and backfill_hit_limit:
+                    hit_explicit_limit = True
 
-            if not hit_limit:
+            if limit is not None and summary.processed >= limit:
+                hit_explicit_limit = True
+
+            if not hit_catalog_budget and not hit_explicit_limit:
                 cache.sync_state.in_progress_run = None
                 cache.sync_state.last_completed_update_at = utc_now_iso(ref_now)
                 self.reporter.info("Weekly update finished cleanly; cleared in_progress_run.")

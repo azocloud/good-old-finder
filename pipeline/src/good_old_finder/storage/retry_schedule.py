@@ -78,16 +78,19 @@ def select_unmatched_retry_batch(
     batch_size: int = DEFAULT_RETRY_BATCH_SIZE,
     exclude_ids: set[str] | None = None,
     min_cooldown_days: float = RETRY_MIN_COOLDOWN_DAYS,
+    fill_beyond_cooldown: bool = False,
 ) -> list[str]:
     """Select up to `batch_size` most urgent unmatched GOG IDs ordered by `next_check_at ASC`.
 
-    Entries are eligible when either:
-    - ``last_checked_at <= now - min_cooldown_days`` (prevents re-checking within the same week),
-      or
+    Primary eligible entries satisfy either:
+    - ``last_checked_at <= now - min_cooldown_days`` (avoids same-week double-checks), or
     - ``next_check_at <= now`` (explicitly due now, such as entries queued by ``sync-missing``).
 
     Overdue entries naturally sort first; remaining slots up to ``batch_size`` are smoothly filled
-    with the next soonest entries to keep weekly batches evenly utilized.
+    with the next soonest entries. When ``fill_beyond_cooldown=True`` and fewer than
+    ``batch_size`` primary-eligible entries exist, remaining slots are topped up from the rest of
+    ``unmatched.entries`` ordered by ``next_check_at ASC`` (still excluding ``exclude_ids``) so
+    the requested batch size is always fulfilled whenever enough unmatched entries exist.
     """
     if batch_size < 0:
         raise ValueError("batch_size must be >= 0")
@@ -101,13 +104,22 @@ def select_unmatched_retry_batch(
     excluded = exclude_ids or set()
 
     eligible: list[tuple[datetime, datetime, int, str]] = []
+    deferred: list[tuple[datetime, datetime, int, str]] = []
     for gog_id, entry in unmatched.entries.items():
         if gog_id in excluded:
             continue
         last_checked = parse_iso_utc(entry.last_checked_at)
         next_check = parse_iso_utc(entry.next_check_at)
+        row = (next_check, last_checked, entry.check_count, gog_id)
         if last_checked <= cooldown_cutoff or next_check <= ref_now:
-            eligible.append((next_check, last_checked, entry.check_count, gog_id))
+            eligible.append(row)
+        elif fill_beyond_cooldown:
+            deferred.append(row)
 
     eligible.sort()
-    return [gog_id for _, _, _, gog_id in eligible[:batch_size]]
+    selected = [gog_id for _, _, _, gog_id in eligible[:batch_size]]
+    if fill_beyond_cooldown and len(selected) < batch_size and deferred:
+        deferred.sort()
+        remaining = batch_size - len(selected)
+        selected.extend(gog_id for _, _, _, gog_id in deferred[:remaining])
+    return selected

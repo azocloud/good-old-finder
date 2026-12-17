@@ -337,11 +337,13 @@ def update(
     retry_batch_size: Annotated[
         int,
         typer.Option(
+            "--batch-size",
             "--retry-batch-size",
             callback=validate_non_negative,
             help=(
-                "Max unmatched GOG games to retry per update run via priority queue "
-                "(default: 100; 0 skips retries)."
+                "Total games to process per update run: new GOG releases first, then "
+                "topped up with the soonest unmatched_gog.json entries by next_check_at "
+                "(default: 100; 0 skips processing)."
             ),
         ),
     ] = DEFAULT_RETRY_BATCH_SIZE,

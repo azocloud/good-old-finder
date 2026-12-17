@@ -18,6 +18,7 @@ EXTENSION_DIR := extension
 DATA_DIR := $(abspath data)
 DATASET ?= data/all.parquet
 RETRY_BATCH_SIZE ?= 100
+UPDATE_BATCH_SIZE ?= $(RETRY_BATCH_SIZE)
 RECHECK_BATCH_SIZE ?= 100
 RECHECK_MIN_SCORE ?= 0.0
 RECHECK_MAX_SCORE ?= 0.95
@@ -94,17 +95,17 @@ pipeline-seed: ## Run initial catalog seed (override DATASET=path/to/all.parquet
 pipeline-seed-decision-gpu: ## Run initial catalog seed with decision model on GPU (override DECISION_MODEL=hf/d3-mini)
 	cd $(PIPELINE_DIR) && uv run gof-pipeline seed --dataset "$(abspath $(DATASET))" --data-dir "$(DATA_DIR)" --with-decision-model --decision-model "$(DECISION_MODEL)" --use-gpu $(DECISION_RATE_FLAGS)
 
-pipeline-update: ## Run weekly incremental GOG-to-Steam update (override RETRY_BATCH_SIZE=100)
-	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --retry-batch-size "$(RETRY_BATCH_SIZE)"
+pipeline-update: ## Run weekly incremental GOG-to-Steam update (override UPDATE_BATCH_SIZE=100)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --batch-size "$(UPDATE_BATCH_SIZE)"
 
 pipeline-update-decision: ## Run weekly update with decision model (default DECISION_MODEL=hf/d3-mini on CPU)
-	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model --decision-model "$(DECISION_MODEL)" --retry-batch-size "$(RETRY_BATCH_SIZE)" $(DECISION_RATE_FLAGS)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model --decision-model "$(DECISION_MODEL)" --batch-size "$(UPDATE_BATCH_SIZE)" $(DECISION_RATE_FLAGS)
 
 pipeline-update-decision-gpu: ## Run weekly update with local HF decision model on opt-in ROCm/CUDA GPU
-	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model --decision-model "$(DECISION_MODEL)" --use-gpu --retry-batch-size "$(RETRY_BATCH_SIZE)" $(DECISION_RATE_FLAGS)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model --decision-model "$(DECISION_MODEL)" --use-gpu --batch-size "$(UPDATE_BATCH_SIZE)" $(DECISION_RATE_FLAGS)
 
 pipeline-update-decision-gemini: ## Run weekly update with Gemini Decisions API (default gemini/gemini-decision-2; requires GEMINI_API_KEY)
-	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model --decision-model gemini/gemini-decision-2 --retry-batch-size "$(RETRY_BATCH_SIZE)" $(DECISION_RATE_FLAGS)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline update --data-dir "$(DATA_DIR)" --with-decision-model --decision-model gemini/gemini-decision-2 --batch-size "$(UPDATE_BATCH_SIZE)" $(DECISION_RATE_FLAGS)
 
 pipeline-verify-pending: ## Backfill unverified cached games using decision model (default DECISION_MODEL=hf/d3-mini)
 	cd $(PIPELINE_DIR) && uv run gof-pipeline verify-pending --data-dir "$(DATA_DIR)" --decision-model "$(DECISION_MODEL)" $(DECISION_RATE_FLAGS)
