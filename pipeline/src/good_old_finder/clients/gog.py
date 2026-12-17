@@ -5,9 +5,12 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import Any
 
+import httpx
+
 from good_old_finder.matchers.platforms import normalize_platforms
 from good_old_finder.models import GogCatalogItem, GogFullDetails, is_valid_gog_url
 from good_old_finder.rate_limiter import PoliteHttpClient
+from good_old_finder.search.steam_query import strip_search_edition_suffix
 
 GOG_CATALOG_URL = "https://catalog.gog.com/v1/catalog"
 GOG_PRODUCT_URL = "https://api.gog.com/products/{gog_id}"
@@ -137,6 +140,48 @@ def _extract_gog_price(
     return base_price_usd, is_free
 
 
+def _parse_catalog_product(product: dict[str, Any]) -> GogCatalogItem | None:
+    """Parse a single `catalog.gog.com` product payload into a transient `GogCatalogItem`."""
+    gog_id = str(product.get("id", "")).strip()
+    title = str(product.get("title", "")).strip()
+    if not gog_id or not title:
+        return None
+    url = _build_gog_store_url(product.get("storeLink"), product.get("slug"))
+    screenshots: list[str] = []
+    for raw_ss in product.get("screenshots") or []:
+        resolved = _format_gog_screenshot_url(raw_ss)
+        if resolved:
+            screenshots.append(resolved)
+    cover = _normalize_image_url(
+        product.get("coverHorizontal") or product.get("coverVertical")
+    )
+    product_type = str(product.get("productType") or "game").strip().lower() or "game"
+    base_price_usd, is_free = _extract_gog_price(
+        product.get("price"), product.get("isFree")
+    )
+    return GogCatalogItem(
+        gog_id=gog_id,
+        title=title,
+        url=url,
+        release_date=product.get("releaseDate"),
+        store_release_date=product.get("storeReleaseDate"),
+        developers=_extract_names(product.get("developers")),
+        publishers=_extract_names(product.get("publishers")),
+        genres=_extract_names(product.get("genres")),
+        tags=_extract_names(product.get("tags")),
+        cover_url=cover,
+        screenshots=screenshots,
+        product_type=product_type,
+        platforms=normalize_platforms(product.get("operatingSystems")),
+        features=_extract_names(product.get("features")),
+        languages=_extract_gog_languages(
+            product.get("languages"), product.get("userPreferredLanguage")
+        ),
+        base_price_usd=base_price_usd,
+        is_free=is_free,
+    )
+
+
 class GogClient:
     """Client for official public GOG catalog and product detail endpoints."""
 
@@ -161,49 +206,42 @@ class GogClient:
         for product in products:
             if not isinstance(product, dict):
                 continue
-            gog_id = str(product.get("id", "")).strip()
-            title = str(product.get("title", "")).strip()
-            if not gog_id or not title:
-                continue
-            url = _build_gog_store_url(product.get("storeLink"), product.get("slug"))
-            screenshots: list[str] = []
-            for raw_ss in product.get("screenshots") or []:
-                resolved = _format_gog_screenshot_url(raw_ss)
-                if resolved:
-                    screenshots.append(resolved)
-            cover = _normalize_image_url(
-                product.get("coverHorizontal") or product.get("coverVertical")
-            )
-            product_type = (
-                str(product.get("productType") or "game").strip().lower() or "game"
-            )
-            base_price_usd, is_free = _extract_gog_price(
-                product.get("price"), product.get("isFree")
-            )
-            items.append(
-                GogCatalogItem(
-                    gog_id=gog_id,
-                    title=title,
-                    url=url,
-                    release_date=product.get("releaseDate"),
-                    store_release_date=product.get("storeReleaseDate"),
-                    developers=_extract_names(product.get("developers")),
-                    publishers=_extract_names(product.get("publishers")),
-                    genres=_extract_names(product.get("genres")),
-                    tags=_extract_names(product.get("tags")),
-                    cover_url=cover,
-                    screenshots=screenshots,
-                    product_type=product_type,
-                    platforms=normalize_platforms(product.get("operatingSystems")),
-                    features=_extract_names(product.get("features")),
-                    languages=_extract_gog_languages(
-                        product.get("languages"), product.get("userPreferredLanguage")
-                    ),
-                    base_price_usd=base_price_usd,
-                    is_free=is_free,
-                )
-            )
+            item = _parse_catalog_product(product)
+            if item is not None:
+                items.append(item)
         return items, total_pages
+
+    def fetch_catalog_item(self, gog_id: str, title: str) -> GogCatalogItem | None:
+        """Look up a full transient `GogCatalogItem` on `catalog.gog.com` by title + exact ID."""
+        target_id = str(gog_id).strip()
+        raw_title = title.strip()
+        if not target_id or not raw_title:
+            return None
+        queries: list[str] = [raw_title]
+        stripped = strip_search_edition_suffix(raw_title)
+        if stripped and stripped.lower() != raw_title.lower():
+            queries.append(stripped)
+
+        for query in queries:
+            try:
+                resp = self._http.get(
+                    GOG_CATALOG_URL,
+                    params={
+                        "query": f"like:{query}",
+                        "limit": 20,
+                        "productType": "in:game,pack",
+                    },
+                )
+                payload: dict[str, Any] = resp.json()
+            except (httpx.HTTPError, ValueError):
+                return None
+            for product in payload.get("products") or []:
+                if not isinstance(product, dict):
+                    continue
+                item = _parse_catalog_product(product)
+                if item is not None and item.gog_id == target_id:
+                    return item
+        return None
 
     def iter_catalog(
         self, max_pages: int | None = None, limit_per_page: int = 48

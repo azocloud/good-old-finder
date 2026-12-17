@@ -24,6 +24,7 @@ _EDITION_PATTERNS = (
     r"\bcollector'?s edition\b",
     r"\bultimate edition\b",
     r"\bspecial edition\b",
+    r"\bdigital deluxe edition\b",
     r"\bdeluxe edition\b",
     r"\bgold edition\b",
     r"\bdigital edition\b",

@@ -103,9 +103,11 @@ def run_recheck_matched(
                 prev_status = entry.status
                 prev_appid = entry.steam_appid
                 prev_score = entry.match_score
-                stub = GogCatalogItem(
+                hydrated = orch.gog.fetch_catalog_item(entry.gog_id, entry.title)
+                stub = hydrated or GogCatalogItem(
                     gog_id=entry.gog_id, title=entry.title, url=entry.url
                 )
+                extra_appids = [entry.steam_appid] if entry.steam_appid is not None else None
                 bar.set_status(orch._status_line(summary, stub.title))
                 orch._process_item(
                     stub,
@@ -117,6 +119,7 @@ def run_recheck_matched(
                     ref_now,
                     summary,
                     run_type="recheck-matched",
+                    extra_candidate_appids=extra_appids,
                 )
                 updated = cache.games[gog_id]
                 if (updated.status, updated.steam_appid) != (prev_status, prev_appid):
