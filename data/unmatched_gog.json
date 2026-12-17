@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-17T14:08:16Z",
+  "updated_at": "2026-12-17T14:33:10Z",
   "entries": {
     "1897263287": {
       "gog_id": "1897263287",
@@ -257,10 +257,10 @@
       "title": "Baldur's Gate: The Classic Saga Bundle",
       "url": "https://www.gog.com/en/game/baldurs_gate_the_classic_saga_bundle",
       "first_checked_at": "2026-12-11T15:01:59Z",
-      "last_checked_at": "2026-12-11T15:01:59Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-18T15:01:59Z",
-      "last_best_score": 0.5638
+      "last_checked_at": "2026-12-17T14:33:10Z",
+      "check_count": 2,
+      "next_check_at": "2027-01-06T16:39:56Z",
+      "last_best_score": 0.4131
     },
     "1819804051": {
       "gog_id": "1819804051",
@@ -311,16 +311,6 @@
       "check_count": 1,
       "next_check_at": "2026-12-18T15:01:59Z",
       "last_best_score": 0.5955
-    },
-    "1080011325": {
-      "gog_id": "1080011325",
-      "title": "Wall World Strategy",
-      "url": "https://www.gog.com/en/game/wall_world_strategy",
-      "first_checked_at": "2026-12-11T15:01:59Z",
-      "last_checked_at": "2026-12-11T15:01:59Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-18T15:01:59Z",
-      "last_best_score": 0.5647
     },
     "2140964530": {
       "gog_id": "2140964530",
@@ -1101,16 +1091,6 @@
       "check_count": 1,
       "next_check_at": "2026-12-18T15:01:59Z",
       "last_best_score": 0.4973
-    },
-    "1083912697": {
-      "gog_id": "1083912697",
-      "title": "Asdivine Knot",
-      "url": "https://www.gog.com/en/game/asdivine_knot",
-      "first_checked_at": "2026-12-11T15:01:59Z",
-      "last_checked_at": "2026-12-11T15:01:59Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-18T15:01:59Z",
-      "last_best_score": 0.5673
     },
     "1846082310": {
       "gog_id": "1846082310",
@@ -2481,16 +2461,6 @@
       "check_count": 1,
       "next_check_at": "2026-12-18T15:01:59Z",
       "last_best_score": 0.4164
-    },
-    "1083038978": {
-      "gog_id": "1083038978",
-      "title": "Carmageddon: Rogue Shift",
-      "url": "https://www.gog.com/en/game/carmageddon_rogue_shift",
-      "first_checked_at": "2026-12-11T15:01:59Z",
-      "last_checked_at": "2026-12-11T15:01:59Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-18T15:01:59Z",
-      "last_best_score": 0.5341
     },
     "1429604908": {
       "gog_id": "1429604908",
@@ -14631,6 +14601,26 @@
       "check_count": 1,
       "next_check_at": "2027-01-02T02:02:02Z",
       "last_best_score": 0.763
+    },
+    "1102581904": {
+      "gog_id": "1102581904",
+      "title": "Krush Kill 'N Destroy Bundle",
+      "url": "https://www.gog.com/en/game/krush_kill_n_destroy_bundle",
+      "first_checked_at": "2026-12-17T14:33:10Z",
+      "last_checked_at": "2026-12-17T14:33:10Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-26T13:16:42Z",
+      "last_best_score": 0.6415
+    },
+    "1233509154": {
+      "gog_id": "1233509154",
+      "title": "Zero Stress King Summer Vacation",
+      "url": "https://www.gog.com/en/game/zero_stress_king_summer_vacation",
+      "first_checked_at": "2026-12-17T14:33:10Z",
+      "last_checked_at": "2026-12-17T14:33:10Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-26T12:28:54Z",
+      "last_best_score": 0.0
     }
   }
 }

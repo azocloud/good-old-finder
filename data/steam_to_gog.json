@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-17T14:08:16Z",
+  "generated_at": "2026-12-17T14:33:10Z",
   "matches": {
     "1313": {
       "gog_id": "1207660343",
@@ -17022,6 +17022,10 @@
       "gog_id": "1302422684",
       "url": "https://www.gog.com/en/game/gwent_rogue_mage"
     },
+    "1712100": {
+      "gog_id": "1083038978",
+      "url": "https://www.gog.com/en/game/carmageddon_rogue_shift"
+    },
     "1712350": {
       "gog_id": "1211603686",
       "url": "https://www.gog.com/en/game/riven"
@@ -17881,6 +17885,10 @@
     "1876590": {
       "gog_id": "1577997347",
       "url": "https://www.gog.com/en/game/i_am_your_beast"
+    },
+    "1877650": {
+      "gog_id": "1959938508",
+      "url": "https://www.gog.com/en/game/zero_orders_tactics"
     },
     "1878570": {
       "gog_id": "1167259780",
@@ -20377,6 +20385,10 @@
     "2386350": {
       "gog_id": "1669024667",
       "url": "https://www.gog.com/en/game/marauder_of_dystopia_the_weakest_go_to_the_wall"
+    },
+    "2387380": {
+      "gog_id": "1892955566",
+      "url": "https://www.gog.com/en/game/bare_witness"
     },
     "2390520": {
       "gog_id": "1544488101",
@@ -23462,9 +23474,21 @@
       "gog_id": "1097605061",
       "url": "https://www.gog.com/en/game/cat_chess"
     },
+    "4218360": {
+      "gog_id": "1080011325",
+      "url": "https://www.gog.com/en/game/wall_world_strategy"
+    },
+    "4271160": {
+      "gog_id": "1666341340",
+      "url": "https://www.gog.com/en/game/zero_stress_king_idle_defense"
+    },
     "4770220": {
       "gog_id": "2089271583",
       "url": "https://www.gog.com/en/game/shelterra_the_skyworld"
+    },
+    "4790410": {
+      "gog_id": "1083912697",
+      "url": "https://www.gog.com/en/game/asdivine_knot"
     },
     "4818880": {
       "gog_id": "1565043253",
