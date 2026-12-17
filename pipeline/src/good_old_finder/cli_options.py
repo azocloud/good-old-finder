@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Annotated
 
@@ -34,6 +35,20 @@ def validate_optional_non_negative(value: int | None) -> int | None:
     """Ensure optional integer option is None or >= 0."""
     if value is not None and value < 0:
         raise typer.BadParameter("must be >= 0")
+    return value
+
+
+def validate_score_bound(value: float) -> float:
+    """Ensure score bound is a finite float in [0.0, 1.0]."""
+    if not math.isfinite(value) or not (0.0 <= value <= 1.0):
+        raise typer.BadParameter("must be between 0.0 and 1.0")
+    return value
+
+
+def validate_non_negative_float(value: float) -> float:
+    """Ensure float option is finite and >= 0.0."""
+    if not math.isfinite(value) or value < 0.0:
+        raise typer.BadParameter("must be >= 0.0")
     return value
 
 
@@ -170,5 +185,7 @@ __all__ = [
     "WithDecisionModelOpt",
     "validate_checkpoint_every",
     "validate_non_negative",
+    "validate_non_negative_float",
     "validate_optional_non_negative",
+    "validate_score_bound",
 ]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -31,12 +32,19 @@ from good_old_finder.models import (
     utc_now_iso,
 )
 from good_old_finder.progress import NullProgressReporter, ProgressReporter
+from good_old_finder.recheck import run_recheck_matched
 from good_old_finder.search.local_index import LocalSteamIndex
 from good_old_finder.storage.cache_ops import (
     apply_manual_override_status,
     record_match_decision,
 )
 from good_old_finder.storage.match_log import MatchAuditLog
+from good_old_finder.storage.recheck_sampler import (
+    DEFAULT_RECHECK_BATCH_SIZE,
+    DEFAULT_RECHECK_MAX_SCORE,
+    DEFAULT_RECHECK_MIN_SCORE,
+    DEFAULT_RECHECK_WEIGHT_POWER,
+)
 from good_old_finder.storage.retry_schedule import (
     DEFAULT_RETRY_BATCH_SIZE,
     select_unmatched_retry_batch,
@@ -59,6 +67,9 @@ class RunSummary:
     excluded: int = 0
     retried: int = 0
     decision_backfilled: int = 0
+    rechecked_eligible: int = 0
+    rechecked_selected: int = 0
+    rechecked_changed: int = 0
     output_matches: int = 0
     potential_output_matches: int = 0
     resumed: bool = False
@@ -794,6 +805,34 @@ class PipelineOrchestrator:
         finally:
             self._save_outputs(cache, unmatched, overrides, ref_now, summary)
         return summary
+
+    def recheck_matched(
+        self,
+        *,
+        batch_size: int = DEFAULT_RECHECK_BATCH_SIZE,
+        min_score: float = DEFAULT_RECHECK_MIN_SCORE,
+        max_score: float = DEFAULT_RECHECK_MAX_SCORE,
+        exclude_decision_models: Sequence[str] | None = None,
+        include_potential: bool = False,
+        weight_power: float = DEFAULT_RECHECK_WEIGHT_POWER,
+        now: datetime | None = None,
+        checkpoint_every: int | None = None,
+        rng: random.Random | None = None,
+    ) -> RunSummary:
+        """Recheck a score-weighted random batch of already matched cached games."""
+        return run_recheck_matched(
+            self,
+            RunSummary(),
+            batch_size=batch_size,
+            min_score=min_score,
+            max_score=max_score,
+            exclude_decision_models=exclude_decision_models,
+            include_potential=include_potential,
+            weight_power=weight_power,
+            now=now,
+            checkpoint_every=checkpoint_every,
+            rng=rng,
+        )
 
     def apply_overrides(self, now: datetime | None = None) -> SteamToGogData:
         """Apply manual_overrides.json deterministically over cached matches."""

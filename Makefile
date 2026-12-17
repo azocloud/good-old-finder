@@ -7,7 +7,9 @@
 	pipeline-demo pipeline-demo-gemini pipeline-seed pipeline-seed-decision-gpu \
 	pipeline-update pipeline-update-decision pipeline-update-decision-gpu \
 	pipeline-update-decision-gemini pipeline-verify-pending pipeline-verify-pending-gpu \
-	pipeline-verify-pending-gemini pipeline-sync-missing pipeline-overrides \
+	pipeline-verify-pending-gemini pipeline-recheck-matched pipeline-recheck-matched-decision \
+	pipeline-recheck-matched-decision-gpu pipeline-recheck-matched-decision-gemini \
+	pipeline-sync-missing pipeline-overrides \
 	pipeline-gpu-info pipeline-inspect-log \
 	check-file-limits clean
 
@@ -16,6 +18,12 @@ EXTENSION_DIR := extension
 DATA_DIR := $(abspath data)
 DATASET ?= data/all.parquet
 RETRY_BATCH_SIZE ?= 100
+RECHECK_BATCH_SIZE ?= 100
+RECHECK_MIN_SCORE ?= 0.0
+RECHECK_MAX_SCORE ?= 0.95
+RECHECK_EXCLUDE_MODELS ?=
+RECHECK_WEIGHT_POWER ?= 3.0
+RECHECK_FLAGS := --batch-size "$(RECHECK_BATCH_SIZE)" --min-score "$(RECHECK_MIN_SCORE)" --max-score "$(RECHECK_MAX_SCORE)" --weight-power "$(RECHECK_WEIGHT_POWER)" $(if $(RECHECK_EXCLUDE_MODELS),--exclude-decision-model "$(RECHECK_EXCLUDE_MODELS)",)
 DECISION_MODEL ?= hf/d3-mini
 DECISION_RPM ?=
 DECISION_TPM ?=
@@ -106,6 +114,18 @@ pipeline-verify-pending-gpu: ## Backfill unverified cached games using local HF 
 
 pipeline-verify-pending-gemini: ## Backfill unverified cached games using Gemini Decisions API (requires GEMINI_API_KEY)
 	cd $(PIPELINE_DIR) && uv run gof-pipeline verify-pending --data-dir "$(DATA_DIR)" --decision-model gemini/gemini-decision-2 $(DECISION_RATE_FLAGS)
+
+pipeline-recheck-matched: ## Recheck a score-weighted random batch of matched games (heuristics only)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline recheck-matched --data-dir "$(DATA_DIR)" $(RECHECK_FLAGS)
+
+pipeline-recheck-matched-decision: ## Recheck matched games with decision model (default DECISION_MODEL=hf/d3-mini on CPU)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline recheck-matched --data-dir "$(DATA_DIR)" --with-decision-model --decision-model "$(DECISION_MODEL)" $(RECHECK_FLAGS) $(DECISION_RATE_FLAGS)
+
+pipeline-recheck-matched-decision-gpu: ## Recheck matched games with local HF decision model on opt-in ROCm/CUDA GPU
+	cd $(PIPELINE_DIR) && uv run gof-pipeline recheck-matched --data-dir "$(DATA_DIR)" --with-decision-model --decision-model "$(DECISION_MODEL)" --use-gpu $(RECHECK_FLAGS) $(DECISION_RATE_FLAGS)
+
+pipeline-recheck-matched-decision-gemini: ## Recheck matched games with Gemini Decisions API (requires GEMINI_API_KEY)
+	cd $(PIPELINE_DIR) && uv run gof-pipeline recheck-matched --data-dir "$(DATA_DIR)" --with-decision-model --decision-model gemini/gemini-decision-2 $(RECHECK_FLAGS) $(DECISION_RATE_FLAGS)
 
 pipeline-sync-missing: ## Crawl full GOG catalog index and queue missing entries in data/unmatched_gog.json
 	cd $(PIPELINE_DIR) && uv run gof-pipeline sync-missing --data-dir "$(DATA_DIR)"

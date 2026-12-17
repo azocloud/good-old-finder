@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import random
 import signal
 import threading
 from collections.abc import Iterator
@@ -34,6 +35,8 @@ from good_old_finder.cli_options import (
     VerifyLowScoreOpt,
     WithDecisionModelOpt,
     validate_non_negative,
+    validate_non_negative_float,
+    validate_score_bound,
 )
 from good_old_finder.clients.gog import GogClient
 from good_old_finder.clients.steam import SteamClient
@@ -57,6 +60,12 @@ from good_old_finder.storage.match_log import (
     DEFAULT_MATCH_LOG_FILENAME,
     MatchAuditLog,
     format_audit_entry,
+)
+from good_old_finder.storage.recheck_sampler import (
+    DEFAULT_RECHECK_BATCH_SIZE,
+    DEFAULT_RECHECK_MAX_SCORE,
+    DEFAULT_RECHECK_MIN_SCORE,
+    DEFAULT_RECHECK_WEIGHT_POWER,
 )
 from good_old_finder.storage.retry_schedule import DEFAULT_RETRY_BATCH_SIZE
 from good_old_finder.storage.store import DataStore, load_json_model
@@ -468,6 +477,149 @@ def verify_pending_cmd(
     )
 
 
+@app.command("recheck-matched")
+def recheck_matched_cmd(
+    data_dir: Annotated[Path, typer.Option("--data-dir", help="Data directory.")] = Path("data"),
+    batch_size: Annotated[
+        int,
+        typer.Option(
+            "--batch-size",
+            callback=validate_non_negative,
+            help=(
+                "Number of matched games to pre-select and recheck via weighted random "
+                f"sampling (default: {DEFAULT_RECHECK_BATCH_SIZE}; 0 skips rechecking)."
+            ),
+        ),
+    ] = DEFAULT_RECHECK_BATCH_SIZE,
+    min_score: Annotated[
+        float,
+        typer.Option(
+            "--min-score",
+            callback=validate_score_bound,
+            help=(
+                "Minimum cached match_score (inclusive) eligible for recheck "
+                f"(default: {DEFAULT_RECHECK_MIN_SCORE:.2f})."
+            ),
+        ),
+    ] = DEFAULT_RECHECK_MIN_SCORE,
+    max_score: Annotated[
+        float,
+        typer.Option(
+            "--max-score",
+            callback=validate_score_bound,
+            help=(
+                "Maximum cached match_score (inclusive) eligible for recheck "
+                f"(default: {DEFAULT_RECHECK_MAX_SCORE:.2f})."
+            ),
+        ),
+    ] = DEFAULT_RECHECK_MAX_SCORE,
+    exclude_decision_model: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--exclude-decision-model",
+            help=(
+                "Exclude games already verified by this decision model "
+                "(repeatable or comma-separated, e.g. gemini/gemini-decision-2,hf/d3-mini)."
+            ),
+        ),
+    ] = None,
+    include_potential: Annotated[
+        bool,
+        typer.Option(
+            "--include-potential/--no-include-potential",
+            help="Also include cached potential_match entries alongside matched entries.",
+        ),
+    ] = False,
+    weight_power: Annotated[
+        float,
+        typer.Option(
+            "--weight-power",
+            callback=validate_non_negative_float,
+            help=(
+                "Inverse-score weight exponent p in (1 - score + 0.01)^p "
+                f"(default: {DEFAULT_RECHECK_WEIGHT_POWER:.1f}; 0.0 = uniform)."
+            ),
+        ),
+    ] = DEFAULT_RECHECK_WEIGHT_POWER,
+    seed: Annotated[
+        int | None,
+        typer.Option("--seed", help="Optional RNG seed for reproducible batch selection."),
+    ] = None,
+    no_images: NoImagesOpt = False,
+    with_decision_model: WithDecisionModelOpt = False,
+    decision_model: DecisionModelOpt = DEFAULT_DECISION_MODEL_SPEC,
+    decision_threshold: DecisionThresholdOpt = DEFAULT_MIN_NOUL_PROBABILITY,
+    verify_low_score: VerifyLowScoreOpt = True,
+    use_gpu: UseGpuOpt = False,
+    decision_device: DecisionDeviceOpt = None,
+    decision_rpm: DecisionRpmOpt = None,
+    decision_tpm: DecisionTpmOpt = None,
+    decision_rpd: DecisionRpdOpt = None,
+    decision_api_key: DecisionApiKeyOpt = None,
+    checkpoint_every: CheckpointEveryOpt = 1,
+    verbose: VerboseOpt = False,
+    quiet: QuietOpt = False,
+    log_file: LogFileOpt = None,
+    no_log_file: NoLogFileOpt = False,
+) -> None:
+    """Recheck a score-weighted random batch of already matched cached games."""
+    if min_score > max_score:
+        typer.echo(
+            f"Error: --min-score ({min_score}) must be <= --max-score ({max_score}).",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+
+    reporter = _make_reporter(verbose=verbose, quiet=quiet)
+    resolved_log = _resolve_log_path(log_file, no_log_file, data_dir)
+    rng = random.Random(seed) if seed is not None else None
+    try:
+        with (
+            _sigterm_as_keyboard_interrupt(),
+            _make_http(reporter) as http,
+            _open_match_log(resolved_log, reporter) as match_log,
+        ):
+            orch = _build_orchestrator(
+                data_dir=data_dir,
+                no_images=no_images,
+                http=http,
+                with_decision_model=with_decision_model,
+                decision_model=decision_model,
+                decision_threshold=decision_threshold,
+                verify_low_score=verify_low_score,
+                use_gpu=use_gpu,
+                decision_device=decision_device,
+                decision_rpm=decision_rpm,
+                decision_tpm=decision_tpm,
+                decision_rpd=decision_rpd,
+                decision_api_key=decision_api_key,
+                checkpoint_every=checkpoint_every,
+                reporter=reporter,
+                match_log=match_log,
+            )
+            summary = orch.recheck_matched(
+                batch_size=batch_size,
+                min_score=min_score,
+                max_score=max_score,
+                exclude_decision_models=exclude_decision_model,
+                include_potential=include_potential,
+                weight_power=weight_power,
+                checkpoint_every=checkpoint_every,
+                rng=rng,
+            )
+    except KeyboardInterrupt:
+        _exit_on_interrupt("recheck-matched", data_dir)
+    quota_note = ", quota_exhausted=True" if summary.quota_exhausted else ""
+    typer.echo(
+        f"Recheck matched complete: eligible={summary.rechecked_eligible}, "
+        f"selected={summary.rechecked_selected}, processed={summary.processed}, "
+        f"changed={summary.rechecked_changed}, matched={summary.matched}, "
+        f"potential={summary.potential_matched}, unmatched={summary.unmatched}, "
+        f"output_matches={summary.output_matches}, "
+        f"potential_output_matches={summary.potential_output_matches}{quota_note}"
+    )
+
+
 @app.command("sync-missing")
 def sync_missing_cmd(
     data_dir: Annotated[Path, typer.Option("--data-dir", help="Data directory.")] = Path("data"),
@@ -663,7 +815,10 @@ def inspect_log_cmd(
         str | None,
         typer.Option(
             "--run-type",
-            help="Filter by run type (seed, update, verify-pending, demo, match-one).",
+            help=(
+                "Filter by run type "
+                "(seed, update, verify-pending, recheck-matched, demo, match-one)."
+            ),
         ),
     ] = None,
     log_file: Annotated[
