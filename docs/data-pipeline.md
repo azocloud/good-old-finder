@@ -216,8 +216,8 @@ Because `update` only checks new GOG releases and unmatched retries, `recheck-ma
   - Before making any API call, every eligible game across the entire `gog_catalog_cache.json` draws an independent exponential priority key $E_i = -\ln(U_i) / w(s_i)$ with $U_i \sim \text{Uniform}(0, 1]$.
   - Taking the `batch_size` smallest keys is mathematically identical to sequential weighted sampling without replacement and guarantees **zero positional bias** — entries near the end of the cache have the exact same selection probability as identical-score entries at the start.
 - **Sequential Live Verification & Safe State:**
-  - Each pre-selected game is then re-checked 1 by 1 via live GOG product details + Steam `storesearch` + `appdetails`, with atomic per-game checkpointing (`--checkpoint-every 1`), `match_log.sqlite3` audit logging (`run_type="recheck-matched"`), and clean `Ctrl+C`/`SIGTERM`/API-quota (`--decision-rpd`) stops.
-  - Leaves `sync_state.in_progress_run` untouched so interrupted `seed`/`update` runs remain resumable.
+  - Each pre-selected game is hydrated from `catalog.gog.com` (restoring transient `developers`, `publishers`, `genres`, `tags`, original `releaseDate`, `features`, and `price` so all 10 verifiers remain active) and re-checked 1 by 1 via live GOG product details + multi-query Steam `storesearch` (with edition/bundle/subtitle/GOG-slug fallbacks) + `appdetails`, while also evaluating the previously matched `steam_appid` head-to-head alongside any newly discovered Steam candidates.
+  - Checkpoints atomically after every finished game (`--checkpoint-every 1`), writes `match_log.sqlite3` audit entries (`run_type="recheck-matched"`), handles `Ctrl+C`/`SIGTERM`/API-quota (`--decision-rpd`) stops cleanly, and leaves `sync_state.in_progress_run` untouched so interrupted `seed`/`update` runs remain resumable.
 
 ### Weekly `update` Watermark Early-Stop
 `update` scans the GOG catalog ordered newest-first (`desc:releaseDate`) and never re-downloads the entire catalog once caught up:
