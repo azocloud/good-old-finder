@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-17T13:09:26Z",
+  "updated_at": "2026-12-17T14:08:16Z",
   "entries": {
     "1897263287": {
       "gog_id": "1897263287",
@@ -14601,6 +14601,36 @@
       "check_count": 2,
       "next_check_at": "2026-12-25T20:25:59Z",
       "last_best_score": 0.0
+    },
+    "1262450080": {
+      "gog_id": "1262450080",
+      "title": "Ys VIII: Lacrimosa of DANA - Ultimate Resource Bundle",
+      "url": "https://www.gog.com/en/game/ys_viii_lacrimosa_of_dana_ultimate_resource_bundle",
+      "first_checked_at": "2026-12-17T14:08:16Z",
+      "last_checked_at": "2026-12-17T14:08:16Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-29T06:41:55Z",
+      "last_best_score": 0.6513
+    },
+    "1153053357": {
+      "gog_id": "1153053357",
+      "title": "Sir Whoopass & Switchball HD Bundle",
+      "url": "https://www.gog.com/en/game/sir_whoopass_switchball_hd",
+      "first_checked_at": "2026-12-17T14:08:16Z",
+      "last_checked_at": "2026-12-17T14:08:16Z",
+      "check_count": 1,
+      "next_check_at": "2027-01-02T16:50:27Z",
+      "last_best_score": 0.5107
+    },
+    "1358974919": {
+      "gog_id": "1358974919",
+      "title": "Vexlands Demo",
+      "url": "https://www.gog.com/en/game/vexlands_demo",
+      "first_checked_at": "2026-12-17T14:08:16Z",
+      "last_checked_at": "2026-12-17T14:08:16Z",
+      "check_count": 1,
+      "next_check_at": "2027-01-02T02:02:02Z",
+      "last_best_score": 0.763
     }
   }
 }

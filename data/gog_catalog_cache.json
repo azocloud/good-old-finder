@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-17T13:09:26Z",
+  "updated_at": "2026-12-17T14:08:16Z",
   "sync_state": {
     "last_completed_seed_at": "2026-12-14T09:34:51Z",
     "last_completed_update_at": "2026-12-17T13:09:26Z",
@@ -27214,14 +27214,14 @@
       "title": "Europa Universalis IV: Prestige Collection",
       "url": "https://www.gog.com/en/game/europa_universalis_iv_prestige_collection",
       "first_seen_at": "2026-12-12T12:44:37Z",
-      "last_seen_at": "2026-12-12T12:44:37Z",
+      "last_seen_at": "2026-12-17T14:08:16Z",
       "status": "matched",
       "steam_appid": 236850,
       "match_score": 0.6099,
       "decision_verified": true,
-      "decision_model": "vllm-sr/d3-mini",
-      "decision_verified_at": "2026-12-12T12:44:37Z",
-      "decision_confidence": 0.5636
+      "decision_model": "gemini/gemini-decision-2",
+      "decision_verified_at": "2026-12-17T14:08:16Z",
+      "decision_confidence": 0.962
     },
     "1762039128": {
       "gog_id": "1762039128",
@@ -29832,14 +29832,14 @@
       "title": "Cyberpunk 2077: Ultimate Edition",
       "url": "https://www.gog.com/en/game/cyberpunk_2077_ultimate_edition",
       "first_seen_at": "2026-12-12T12:44:37Z",
-      "last_seen_at": "2026-12-12T12:44:37Z",
+      "last_seen_at": "2026-12-17T14:08:16Z",
       "status": "matched",
       "steam_appid": 1091500,
       "match_score": 0.7087,
       "decision_verified": true,
-      "decision_model": "vllm-sr/d3-mini",
-      "decision_verified_at": "2026-12-12T12:44:37Z",
-      "decision_confidence": 0.7567
+      "decision_model": "gemini/gemini-decision-2",
+      "decision_verified_at": "2026-12-17T14:08:16Z",
+      "decision_confidence": 0.9816
     },
     "1586317448": {
       "gog_id": "1586317448",
@@ -41788,14 +41788,14 @@
       "title": "Sir Whoopass & Switchball HD Bundle",
       "url": "https://www.gog.com/en/game/sir_whoopass_switchball_hd",
       "first_seen_at": "2026-12-12T12:44:37Z",
-      "last_seen_at": "2026-12-12T12:44:37Z",
-      "status": "matched",
-      "steam_appid": 1588760,
+      "last_seen_at": "2026-12-17T14:08:16Z",
+      "status": "unmatched",
+      "steam_appid": null,
       "match_score": 0.5107,
       "decision_verified": true,
-      "decision_model": "vllm-sr/d3-mini",
-      "decision_verified_at": "2026-12-12T12:44:37Z",
-      "decision_confidence": 0.6393
+      "decision_model": "gemini/gemini-decision-2",
+      "decision_verified_at": "2026-12-17T14:08:16Z",
+      "decision_confidence": 0.9503
     },
     "1542885660": {
       "gog_id": "1542885660",
@@ -53744,14 +53744,14 @@
       "title": "GRAVEN",
       "url": "https://www.gog.com/en/game/graven",
       "first_seen_at": "2026-12-13T09:31:12Z",
-      "last_seen_at": "2026-12-13T09:31:12Z",
+      "last_seen_at": "2026-12-17T14:08:16Z",
       "status": "matched",
       "steam_appid": 1371690,
-      "match_score": 0.7431,
+      "match_score": 0.7285,
       "decision_verified": true,
-      "decision_model": "vllm-sr/d3-mini",
-      "decision_verified_at": "2026-12-13T09:31:12Z",
-      "decision_confidence": 0.9395
+      "decision_model": "gemini/gemini-decision-2",
+      "decision_verified_at": "2026-12-17T14:08:16Z",
+      "decision_confidence": 0.9972
     },
     "1447189732": {
       "gog_id": "1447189732",
@@ -56852,14 +56852,14 @@
       "title": "Bonkies Bananas Bundle",
       "url": "https://www.gog.com/en/game/bonkies_bananas_bundle",
       "first_seen_at": "2026-12-13T09:31:12Z",
-      "last_seen_at": "2026-12-13T09:31:12Z",
+      "last_seen_at": "2026-12-17T14:08:16Z",
       "status": "matched",
       "steam_appid": 889260,
       "match_score": 0.591,
       "decision_verified": true,
-      "decision_model": "vllm-sr/d3-mini",
-      "decision_verified_at": "2026-12-13T09:31:12Z",
-      "decision_confidence": 0.8301
+      "decision_model": "gemini/gemini-decision-2",
+      "decision_verified_at": "2026-12-17T14:08:16Z",
+      "decision_confidence": 0.9442
     },
     "1919321830": {
       "gog_id": "1919321830",
@@ -74492,14 +74492,14 @@
       "title": "Ys VIII: Lacrimosa of DANA - Ultimate Resource Bundle",
       "url": "https://www.gog.com/en/game/ys_viii_lacrimosa_of_dana_ultimate_resource_bundle",
       "first_seen_at": "2026-12-13T09:31:12Z",
-      "last_seen_at": "2026-12-13T09:31:12Z",
-      "status": "matched",
-      "steam_appid": 579180,
-      "match_score": 0.6485,
+      "last_seen_at": "2026-12-17T14:08:16Z",
+      "status": "unmatched",
+      "steam_appid": null,
+      "match_score": 0.6513,
       "decision_verified": true,
-      "decision_model": "vllm-sr/d3-mini",
-      "decision_verified_at": "2026-12-13T09:31:12Z",
-      "decision_confidence": 0.8797
+      "decision_model": "gemini/gemini-decision-2",
+      "decision_verified_at": "2026-12-17T14:08:16Z",
+      "decision_confidence": 0.9885
     },
     "1766046223": {
       "gog_id": "1766046223",
@@ -92482,14 +92482,14 @@
       "title": "Deponia 2: Chaos on Deponia",
       "url": "https://www.gog.com/en/game/deponia_2_chaos_on_deponia",
       "first_seen_at": "2026-12-14T09:34:51Z",
-      "last_seen_at": "2026-12-14T09:34:51Z",
+      "last_seen_at": "2026-12-17T14:08:16Z",
       "status": "matched",
       "steam_appid": 220740,
       "match_score": 0.6273,
       "decision_verified": true,
-      "decision_model": "vllm-sr/d3-mini",
-      "decision_verified_at": "2026-12-14T09:34:51Z",
-      "decision_confidence": 0.9826
+      "decision_model": "gemini/gemini-decision-2",
+      "decision_verified_at": "2026-12-17T14:08:16Z",
+      "decision_confidence": 0.995
     },
     "1207659131": {
       "gog_id": "1207659131",
@@ -105390,14 +105390,14 @@
       "title": "BattleZone 98 Redux",
       "url": "https://www.gog.com/en/game/battlezone_98_redux",
       "first_seen_at": "2026-12-14T09:34:51Z",
-      "last_seen_at": "2026-12-14T09:34:51Z",
+      "last_seen_at": "2026-12-17T14:08:16Z",
       "status": "matched",
       "steam_appid": 301650,
       "match_score": 0.7035,
       "decision_verified": true,
-      "decision_model": "vllm-sr/d3-mini",
-      "decision_verified_at": "2026-12-14T09:34:51Z",
-      "decision_confidence": 0.994
+      "decision_model": "gemini/gemini-decision-2",
+      "decision_verified_at": "2026-12-17T14:08:16Z",
+      "decision_confidence": 0.9952
     },
     "1207660543": {
       "gog_id": "1207660543",
@@ -106300,14 +106300,14 @@
       "title": "X-Com: Apocalypse",
       "url": "https://www.gog.com/en/game/xcom_apocalypse",
       "first_seen_at": "2026-12-14T09:34:51Z",
-      "last_seen_at": "2026-12-14T09:34:51Z",
+      "last_seen_at": "2026-12-17T14:08:16Z",
       "status": "matched",
       "steam_appid": 7660,
       "match_score": 0.7305,
       "decision_verified": true,
-      "decision_model": "vllm-sr/d3-mini",
-      "decision_verified_at": "2026-12-14T09:34:51Z",
-      "decision_confidence": 0.9465
+      "decision_model": "gemini/gemini-decision-2",
+      "decision_verified_at": "2026-12-17T14:08:16Z",
+      "decision_confidence": 0.9968
     },
     "1692087764": {
       "gog_id": "1692087764",
@@ -119894,14 +119894,14 @@
       "title": "Vexlands Demo",
       "url": "https://www.gog.com/en/game/vexlands_demo",
       "first_seen_at": "2026-12-14T09:34:51Z",
-      "last_seen_at": "2026-12-14T09:34:51Z",
-      "status": "matched",
-      "steam_appid": 2184280,
-      "match_score": 0.6623,
+      "last_seen_at": "2026-12-17T14:08:16Z",
+      "status": "unmatched",
+      "steam_appid": null,
+      "match_score": 0.763,
       "decision_verified": true,
-      "decision_model": "vllm-sr/d3-mini",
-      "decision_verified_at": "2026-12-14T09:34:51Z",
-      "decision_confidence": 0.8728
+      "decision_model": "gemini/gemini-decision-2",
+      "decision_verified_at": "2026-12-17T14:08:16Z",
+      "decision_confidence": 0.9823
     },
     "1715202731": {
       "gog_id": "1715202731",
