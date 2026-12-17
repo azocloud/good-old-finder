@@ -165,26 +165,28 @@ def test_orchestrator_emits_progress_and_http_retry_warnings(tmp_path: Path) -> 
     dataset_path = tmp_path / "all_appid_name.csv"
     pl.DataFrame({"appid": [292030], "name": ["The Witcher 3: Wild Hunt"]}).write_csv(dataset_path)
 
+    catalog_ok = httpx.Response(
+        200,
+        json={
+            "pages": 1,
+            "products": [
+                {
+                    "id": "1207664643",
+                    "title": "The Witcher 3: Wild Hunt",
+                    "storeLink": "https://www.gog.com/en/game/the_witcher_3_wild_hunt",
+                    "releaseDate": "2015.05.18",
+                    "developers": ["CD PROJEKT RED"],
+                    "publishers": ["CD PROJEKT RED"],
+                    "genres": [{"name": "RPG"}],
+                }
+            ],
+        },
+    )
     respx.get("https://catalog.gog.com/v1/catalog").mock(
         side_effect=[
             httpx.Response(429, headers={"Retry-After": "2"}),
-            httpx.Response(
-                200,
-                json={
-                    "pages": 1,
-                    "products": [
-                        {
-                            "id": "1207664643",
-                            "title": "The Witcher 3: Wild Hunt",
-                            "storeLink": "https://www.gog.com/en/game/the_witcher_3_wild_hunt",
-                            "releaseDate": "2015.05.18",
-                            "developers": ["CD PROJEKT RED"],
-                            "publishers": ["CD PROJEKT RED"],
-                            "genres": [{"name": "RPG"}],
-                        }
-                    ],
-                },
-            ),
+            catalog_ok,
+            catalog_ok,
         ]
     )
     respx.get("https://api.gog.com/products/1207664643").mock(

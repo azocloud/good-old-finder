@@ -136,6 +136,9 @@ def test_build_and_parse_d3_request_and_image_fallback() -> None:
     assert "none" in questions["best_candidate"]["criteria"]
     assert "attached_images" in questions["best_candidate"]["instructions"]
     assert "attached_images" in questions["is_match"]["instructions"]
+    assert "Deluxe" in questions["best_candidate"]["instructions"]
+    assert "Standalone DLCs" in questions["best_candidate"]["instructions"]
+    assert "Full-game editions" in questions["is_match"]["instructions"]
     assert len(images) == 6
     assert state["attached_images"] == [
         {"image_number": 1, "entity": "gog_game", "title": "Star Odyssey"},

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -10,13 +11,19 @@ import respx
 
 from good_old_finder.clients.gog import GogClient
 from good_old_finder.clients.steam import SteamClient
+from good_old_finder.matchers.decision_gemini import build_gemini_request
 from good_old_finder.matchers.scorer import MatchScorer
 from good_old_finder.matchers.title import normalize_title
 from good_old_finder.models import (
     GogCatalogCacheData,
     GogCatalogGameEntry,
+    GogFullDetails,
+    MatchDecision,
+    ScoredCandidate,
+    SteamFullDetails,
     SteamToGogData,
     UnmatchedGogData,
+    UnmatchedGogEntry,
 )
 from good_old_finder.orchestrator import PipelineOrchestrator
 from good_old_finder.rate_limiter import PerHostRateLimiter, PoliteHttpClient
@@ -310,6 +317,168 @@ def test_recheck_hydrates_gog_catalog_preserves_existing_match_and_replaces_with
     with MatchAuditLog(log_path) as match_log:
         rows = match_log.get_by_gog_id("401", limit=1)
         assert len(rows) == 1
+        verifiers = {v["name"]: v for v in rows[0]["payload"]["selected_verifiers"]}
+        assert verifiers["metadata"]["available"] is True
+        assert verifiers["release_date"]["available"] is True
+        assert verifiers["features"]["available"] is True
+        assert verifiers["price"]["available"] is True
+
+
+def test_gemini_decision_prompt_distinguishes_full_game_editions_from_standalone_dlcs() -> None:
+    gog = GogFullDetails(
+        gog_id="1326733857",
+        title="Hunter's Moon - Digital Deluxe Edition",
+        url="https://www.gog.com/en/game/hunters_moon_deluxe",
+    )
+    steam = SteamFullDetails(appid=3877790, name="Hunter's Moon")
+    cand = ScoredCandidate(
+        steam=steam,
+        decision=MatchDecision(
+            gog_id=gog.gog_id,
+            steam_appid=steam.appid,
+            matched=False,
+            combined_score=0.64,
+        ),
+    )
+    _, questions, _ = build_gemini_request(gog, [cand], include_images=False)
+    assert "Deluxe" in questions["best_candidate"]["instructions"]
+    assert "Standalone DLCs" in questions["best_candidate"]["instructions"]
+    assert "Full-game editions" in questions["is_match"]["instructions"]
+
+
+@respx.mock
+def test_update_unmatched_retry_hydrates_gog_catalog_metadata(tmp_path: Path) -> None:
+    store = DataStore(tmp_path)
+    old_ts = "2026-12-01T00:00:00Z"
+    cache = GogCatalogCacheData(
+        games={
+            "501": GogCatalogGameEntry(
+                gog_id="501",
+                title="F.E.A.R. Platinum",
+                url="https://www.gog.com/en/game/fear_platinum",
+                first_seen_at=old_ts,
+                last_seen_at=old_ts,
+                status="unmatched",
+                steam_appid=None,
+                match_score=0.0,
+            ),
+        }
+    )
+    unmatched = UnmatchedGogData(
+        entries={
+            "501": UnmatchedGogEntry(
+                gog_id="501",
+                title="F.E.A.R. Platinum",
+                url="https://www.gog.com/en/game/fear_platinum",
+                first_checked_at=old_ts,
+                last_checked_at=old_ts,
+                check_count=1,
+                next_check_at="2026-12-10T00:00:00Z",
+                last_best_score=0.0,
+            )
+        }
+    )
+    store.save_all(cache, unmatched, SteamToGogData())
+
+    def _gog_catalog(request: httpx.Request) -> httpx.Response:
+        if request.url.params.get("query"):
+            return httpx.Response(
+                200,
+                json={
+                    "pages": 1,
+                    "products": [
+                        {
+                            "id": "501",
+                            "title": "F.E.A.R. Platinum",
+                            "slug": "fear_platinum",
+                            "releaseDate": "2005.10.17",
+                            "developers": ["Monolith"],
+                            "publishers": ["Warner Bros."],
+                            "genres": [{"name": "Shooter"}],
+                            "features": [{"name": "Single-player"}],
+                            "operatingSystems": ["windows"],
+                            "price": {
+                                "isFree": False,
+                                "baseMoney": {"amount": "9.99", "currency": "USD"},
+                            },
+                        }
+                    ],
+                },
+            )
+        # Catalog page scan sees already-known 501 and stops immediately at watermark.
+        return httpx.Response(
+            200,
+            json={
+                "pages": 1,
+                "products": [{"id": "501", "title": "F.E.A.R. Platinum", "slug": "fear_platinum"}],
+            },
+        )
+
+    respx.get("https://catalog.gog.com/v1/catalog").mock(side_effect=_gog_catalog)
+    respx.get("https://api.gog.com/products/501").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "id": 501,
+                "title": "F.E.A.R. Platinum",
+                "links": {"product_card": "https://www.gog.com/en/game/fear_platinum"},
+                "description": {"lead": "Supernatural tactical first person shooter thriller."},
+                "screenshots": [],
+            },
+        )
+    )
+    respx.get("https://store.steampowered.com/api/storesearch/").mock(
+        side_effect=lambda req: httpx.Response(
+            200,
+            json={
+                "items": (
+                    [{"id": 21090, "name": "F.E.A.R.", "type": "app"}]
+                    if req.url.params.get("term") == "F.E.A.R."
+                    else []
+                )
+            },
+        )
+    )
+    respx.get("https://store.steampowered.com/api/appdetails").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "21090": {
+                    "success": True,
+                    "data": {
+                        "steam_appid": 21090,
+                        "name": "F.E.A.R.",
+                        "short_description": "Supernatural tactical first person shooter thriller.",
+                        "release_date": {"date": "Oct 17, 2005", "coming_soon": False},
+                        "developers": ["Monolith"],
+                        "publishers": ["Warner Bros."],
+                        "genres": [{"description": "Shooter"}],
+                        "categories": [{"description": "Single-player"}],
+                        "platforms": {"windows": True},
+                        "price_overview": {"currency": "USD", "initial": 999},
+                    },
+                }
+            },
+        )
+    )
+
+    log_path = tmp_path / DEFAULT_MATCH_LOG_FILENAME
+    with _make_fast_http() as http, MatchAuditLog(log_path) as match_log:
+        orch = PipelineOrchestrator(
+            data_dir=tmp_path,
+            gog_client=GogClient(http),
+            steam_client=SteamClient(http),
+            scorer=MatchScorer(enable_images=False),
+            match_log=match_log,
+        )
+        summary = orch.update(now=datetime(2026, 12, 17, 12, 0, tzinfo=UTC))
+
+    assert summary.retried == 1
+    assert summary.matched == 1
+    primary = load_json_model(store.steam_to_gog_path, SteamToGogData)
+    assert primary.matches["21090"].gog_id == "501"
+    with MatchAuditLog(log_path) as match_log:
+        rows = match_log.get_by_gog_id("501", limit=1)
         verifiers = {v["name"]: v for v in rows[0]["payload"]["selected_verifiers"]}
         assert verifiers["metadata"]["available"] is True
         assert verifiers["release_date"]["available"] is True

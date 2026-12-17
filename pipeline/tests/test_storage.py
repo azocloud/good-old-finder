@@ -326,3 +326,92 @@ def test_two_file_outputs_exclude_primary_duplicates_from_potential() -> None:
     assert list(primary.matches.keys()) == ["100"]
     assert list(potential.matches.keys()) == ["200"]
     assert potential.matches["200"].gog_id == "30"
+
+
+def test_collision_ranking_prefers_base_edition_and_keeps_sole_special_edition() -> None:
+    t = "2026-12-01T00:00:00Z"
+    cache = GogCatalogCacheData(
+        games={
+            # Standard vs Ultimate Edition collision (close scores -> Standard wins)
+            "1001": GogCatalogGameEntry(
+                gog_id="1001",
+                title="Cyberpunk 2077: Ultimate Edition",
+                url="https://www.gog.com/en/game/cyberpunk_2077_ultimate_edition",
+                first_seen_at=t,
+                last_seen_at=t,
+                status="matched",
+                steam_appid=1091500,
+                match_score=0.94,
+            ),
+            "1002": GogCatalogGameEntry(
+                gog_id="1002",
+                title="Cyberpunk 2077",
+                url="https://www.gog.com/en/game/cyberpunk_2077",
+                first_seen_at=t,
+                last_seen_at=t,
+                status="matched",
+                steam_appid=1091500,
+                match_score=0.91,
+            ),
+            # Complete Edition vs non-base DLC pack (Complete Edition wins even with lower score)
+            "2001": GogCatalogGameEntry(
+                gog_id="2001",
+                title="Tunguska: The Visitation - Complete Edition",
+                url="https://www.gog.com/en/game/tunguska_complete",
+                first_seen_at=t,
+                last_seen_at=t,
+                status="matched",
+                steam_appid=1601970,
+                match_score=0.82,
+            ),
+            "2002": GogCatalogGameEntry(
+                gog_id="2002",
+                title="Tunguska: The Visitation - All DLCs",
+                url="https://www.gog.com/en/game/tunguska_all_dlcs",
+                first_seen_at=t,
+                last_seen_at=t,
+                status="matched",
+                steam_appid=1601970,
+                match_score=0.90,
+            ),
+            # Distinct remake with much higher score (> 0.15 gap -> Remake wins over low-score orig)
+            "3001": GogCatalogGameEntry(
+                gog_id="3001",
+                title="Gabriel Knight: Sins of the Fathers - 20th Anniversary Edition",
+                url="https://www.gog.com/en/game/gabriel_knight_20th",
+                first_seen_at=t,
+                last_seen_at=t,
+                status="matched",
+                steam_appid=262000,
+                match_score=0.86,
+            ),
+            "3002": GogCatalogGameEntry(
+                gog_id="3002",
+                title="Gabriel Knight: Sins of the Fathers",
+                url="https://www.gog.com/en/game/gabriel_knight",
+                first_seen_at=t,
+                last_seen_at=t,
+                status="matched",
+                steam_appid=262000,
+                match_score=0.47,
+            ),
+            # Sole special edition on GOG (no collision -> still linked normally)
+            "4001": GogCatalogGameEntry(
+                gog_id="4001",
+                title="F.E.A.R. Platinum",
+                url="https://www.gog.com/en/game/fear_platinum",
+                first_seen_at=t,
+                last_seen_at=t,
+                status="matched",
+                steam_appid=21090,
+                match_score=0.78,
+            ),
+        }
+    )
+    primary, _ = apply_overrides_and_build_outputs(
+        cache, ManualOverridesData(), now=datetime(2026, 12, 11, 12, 0, 0, tzinfo=UTC)
+    )
+    assert primary.matches["1091500"].gog_id == "1002"
+    assert primary.matches["1601970"].gog_id == "2001"
+    assert primary.matches["262000"].gog_id == "3001"
+    assert primary.matches["21090"].gog_id == "4001"
