@@ -1,4 +1,5 @@
 import { openExtensionTab, sendRuntimeMessage } from '../browser-api.ts';
+import { applyI18nToDocument, t } from '../i18n.ts';
 import { isGogLanguage } from '../steam-parser.ts';
 import type {
   ExtensionSettings,
@@ -9,26 +10,55 @@ import type {
 } from '../types.ts';
 import { loadLegalNotices, renderLicensesBundle } from './legal-view.ts';
 
-export { loadLegalNotices, renderLicensesBundle };
+export { applyI18nToDocument, loadLegalNotices, renderLicensesBundle };
 
 const THEME_CACHE_KEY = 'gof_theme_preference';
 const FULL_TAB_PATH = 'popup/popup.html?view=tab';
 
-const TAB_TITLES: Record<string, string> = {
-  'tab-status': 'Status | Good Old Finder',
-  'tab-settings': 'Settings | Good Old Finder',
-  'tab-legal': 'Legal & Licenses | Good Old Finder',
-};
+function getTabTitle(tabId: string): string | undefined {
+  switch (tabId) {
+    case 'tab-status':
+      return t('pageTitleStatus', 'Status | Good Old Finder');
+    case 'tab-settings':
+      return t('pageTitleSettings', 'Settings | Good Old Finder');
+    case 'tab-legal':
+      return t('pageTitleLegal', 'Legal & Licenses | Good Old Finder');
+    default:
+      return undefined;
+  }
+}
 
-const GOG_LANGUAGE_LABELS: Record<GogLanguage, string> = {
-  en: 'English (en)',
-  de: 'German (de)',
-  pl: 'Polish (pl)',
-  fr: 'French (fr)',
-  ru: 'Russian (ru)',
-  zh: 'Chinese (zh)',
-  es: 'Spanish (es)',
-};
+function getThemeLabel(theme: ThemePreference): string {
+  switch (theme) {
+    case 'system':
+      return t('themeSystem', 'System');
+    case 'light':
+      return t('themeLight', 'Light');
+    case 'dark':
+      return t('themeDark', 'Dark');
+    case 'high-contrast':
+      return t('themeHighContrast', 'High Contrast');
+  }
+}
+
+function getGogLanguageLabel(language: GogLanguage): string {
+  switch (language) {
+    case 'en':
+      return t('gogLangEn', 'English (en)');
+    case 'de':
+      return t('gogLangDe', 'German (de)');
+    case 'pl':
+      return t('gogLangPl', 'Polish (pl)');
+    case 'fr':
+      return t('gogLangFr', 'French (fr)');
+    case 'ru':
+      return t('gogLangRu', 'Russian (ru)');
+    case 'zh':
+      return t('gogLangZh', 'Chinese (zh)');
+    case 'es':
+      return t('gogLangEs', 'Spanish (es)');
+  }
+}
 
 function isThemePreference(value: unknown): value is ThemePreference {
   return value === 'system' || value === 'light' || value === 'dark' || value === 'high-contrast';
@@ -55,12 +85,14 @@ function writeCachedTheme(theme: ThemePreference): void {
   }
 }
 
-function getSystemSchemeLabel(doc: Document): 'Dark' | 'Light' {
+function getSystemSchemeLabel(doc: Document): string {
   const win = doc.defaultView;
   if (win && typeof win.matchMedia === 'function') {
-    return win.matchMedia('(prefers-color-scheme: dark)').matches ? 'Dark' : 'Light';
+    return win.matchMedia('(prefers-color-scheme: dark)').matches
+      ? t('schemeDark', 'Dark')
+      : t('schemeLight', 'Light');
   }
-  return 'Light';
+  return t('schemeLight', 'Light');
 }
 
 export function initViewMode(doc: Document = document): boolean {
@@ -110,13 +142,26 @@ export function applyThemePreference(theme: ThemePreference, doc: Document = doc
   const hintEl = doc.getElementById('theme-system-hint');
   if (hintEl) {
     if (safeTheme === 'system') {
-      hintEl.textContent = `Follows OS preference (currently ${getSystemSchemeLabel(doc)}).`;
+      hintEl.textContent = t(
+        'themeHintSystemActive',
+        'Follows OS preference (currently $1).',
+        [getSystemSchemeLabel(doc)],
+      );
     } else if (safeTheme === 'high-contrast') {
-      hintEl.textContent = 'Pinned to High Contrast theme (WCAG AAA contrast).';
+      hintEl.textContent = t(
+        'themeHintHighContrast',
+        'Pinned to High Contrast theme (WCAG AAA contrast).',
+      );
     } else if (safeTheme === 'dark') {
-      hintEl.textContent = 'Pinned to Dark theme regardless of OS setting.';
+      hintEl.textContent = t(
+        'themeHintDark',
+        'Pinned to Dark theme regardless of OS setting.',
+      );
     } else {
-      hintEl.textContent = 'Pinned to Light theme regardless of OS setting.';
+      hintEl.textContent = t(
+        'themeHintLight',
+        'Pinned to Light theme regardless of OS setting.',
+      );
     }
   }
 }
@@ -133,7 +178,11 @@ export function applyGogLanguagePreference(
 
   const hintEl = doc.getElementById('gog-language-hint');
   if (hintEl) {
-    hintEl.textContent = `Changes only GOG store links on Steam pages (gog.com/${safeLanguage}/game/...). Does not change extension UI language.`;
+    hintEl.textContent = t(
+      'gogLanguageHint',
+      'Changes only GOG store links on Steam pages (gog.com/$1/game/...). Does not change extension UI language.',
+      [safeLanguage],
+    );
   }
 }
 
@@ -225,7 +274,7 @@ export function initPopupTabs(
       }
     }
 
-    const nextTitle = TAB_TITLES[targetTab.id];
+    const nextTitle = getTabTitle(targetTab.id);
     if (nextTitle) {
       doc.title = nextTitle;
     }
@@ -285,7 +334,7 @@ export function initPopupTabs(
 
 function formatTimestamp(iso: string | null): string {
   if (!iso) {
-    return 'Never';
+    return t('statNever', 'Never');
   }
   const parsed = Date.parse(iso);
   if (Number.isNaN(parsed)) {
@@ -300,13 +349,15 @@ function formatTimestamp(iso: string | null): string {
 function formatSource(status: ExtensionStatus): string {
   switch (status.source) {
     case 'remote':
-      return 'Remote (jsDelivr)';
+      return t('sourceRemote', 'Remote (jsDelivr)');
     case 'cache':
-      return status.stale ? 'IndexedDB (stale)' : 'IndexedDB cache';
+      return status.stale
+        ? t('sourceCacheStale', 'IndexedDB (stale)')
+        : t('sourceCache', 'IndexedDB cache');
     case 'bundled':
-      return 'bundled';
+      return t('sourceBundled', 'bundled');
     case 'uninitialized':
-      return 'Not loaded';
+      return t('sourceUninitialized', 'Not loaded');
   }
 }
 
@@ -333,7 +384,7 @@ export function renderStatus(status: ExtensionStatus, doc: Document = document):
       potentialCountEl.textContent = status.potentialIndexedCount.toLocaleString();
       potentialCountEl.classList.remove('gof-stat-muted');
     } else {
-      potentialCountEl.textContent = 'Disabled';
+      potentialCountEl.textContent = t('statDisabled', 'Disabled');
       potentialCountEl.classList.add('gof-stat-muted');
     }
   }
@@ -394,7 +445,14 @@ async function sendPreferenceRequest(
       }),
       new Promise<never>((_, reject) => {
         timeoutId = setTimeout(() => {
-          reject(new Error('Background worker did not respond. Please reload the extension.'));
+          reject(
+            new Error(
+              t(
+                'msgBackgroundTimeout',
+                'Background worker did not respond. Please reload the extension.',
+              ),
+            ),
+          );
         }, PREFERENCE_TIMEOUT_MS);
       }),
     ]);
@@ -414,12 +472,19 @@ async function loadInitialStatus(): Promise<void> {
     } else {
       setMessage(
         'status-message',
-        response?.error ?? 'Unable to read extension status. Try reloading the extension.',
+        response?.error ??
+          t(
+            'msgUnableToReadStatusReload',
+            'Unable to read extension status. Try reloading the extension.',
+          ),
         true,
       );
     }
   } catch (error) {
-    const text = error instanceof Error ? error.message : 'Unable to read extension status.';
+    const text =
+      error instanceof Error
+        ? error.message
+        : t('msgUnableToReadStatus', 'Unable to read extension status.');
     setMessage('status-message', text, true);
   }
 }
@@ -427,28 +492,38 @@ async function loadInitialStatus(): Promise<void> {
 async function handleRefresh(button: HTMLButtonElement): Promise<void> {
   button.disabled = true;
   button.setAttribute('aria-busy', 'true');
-  button.textContent = 'Refreshing...';
-  setMessage('status-message', 'Rebuilding local index from remote dataset...');
+  button.textContent = t('btnRefreshing', 'Refreshing...');
+  setMessage(
+    'status-message',
+    t('msgRebuildingIndex', 'Rebuilding local index from remote dataset...'),
+  );
 
   try {
     const response = await sendRuntimeMessage<StatusResponse | undefined>({ type: 'REFRESH_DATA' });
     if (response?.ok) {
       renderStatus(response.status);
       if (response.refreshed) {
-        setMessage('status-message', 'Index updated from remote dataset.');
+        setMessage(
+          'status-message',
+          t('msgIndexUpdatedRemote', 'Index updated from remote dataset.'),
+        );
       } else {
-        setMessage('status-message', response.warning ?? 'Reloaded bundled local dataset.', true);
+        setMessage(
+          'status-message',
+          response.warning ?? t('msgReloadedBundled', 'Reloaded bundled local dataset.'),
+          true,
+        );
       }
     } else {
-      setMessage('status-message', response?.error ?? 'Refresh failed.', true);
+      setMessage('status-message', response?.error ?? t('msgRefreshFailed', 'Refresh failed.'), true);
     }
   } catch (error) {
-    const text = error instanceof Error ? error.message : 'Refresh failed.';
+    const text = error instanceof Error ? error.message : t('msgRefreshFailed', 'Refresh failed.');
     setMessage('status-message', text, true);
   } finally {
     button.disabled = false;
     button.setAttribute('aria-busy', 'false');
-    button.textContent = 'Refresh Data';
+    button.textContent = t('btnRefreshData', 'Refresh Data');
   }
 }
 
@@ -470,13 +545,20 @@ async function updatePreference(
       revert?.();
       setMessage(
         'settings-message',
-        response?.error ?? 'Unable to update preference. Try reloading the extension.',
+        response?.error ??
+          t(
+            'msgUnableToUpdatePrefReload',
+            'Unable to update preference. Try reloading the extension.',
+          ),
         true,
       );
     }
   } catch (error) {
     revert?.();
-    const text = error instanceof Error ? error.message : 'Unable to update preference.';
+    const text =
+      error instanceof Error
+        ? error.message
+        : t('msgUnableToUpdatePref', 'Unable to update preference.');
     setMessage('settings-message', text, true);
   } finally {
     if (control) {
@@ -492,6 +574,7 @@ if (typeof document !== 'undefined') {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  applyI18nToDocument(document);
   initViewMode(document);
   applyThemePreference(currentTheme);
   applyGogLanguagePreference(currentGogLanguage);
@@ -562,14 +645,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const prevTheme = currentTheme;
       const nextTheme = themeSelect.value;
-      const label =
-        nextTheme === 'high-contrast' ? 'High Contrast' : nextTheme;
+      const label = getThemeLabel(nextTheme);
       currentTheme = nextTheme;
       writeCachedTheme(nextTheme);
       applyThemePreference(nextTheme);
       void updatePreference(
         { theme: nextTheme },
-        `Theme set to ${label}.`,
+        t('msgThemeUpdated', 'Theme set to $1.', [label]),
         themeSelect,
         () => {
           currentTheme = prevTheme;
@@ -592,7 +674,9 @@ document.addEventListener('DOMContentLoaded', () => {
       applyGogLanguagePreference(nextLanguage);
       void updatePreference(
         { gogLanguage: nextLanguage },
-        `GOG link language set to ${GOG_LANGUAGE_LABELS[nextLanguage]}.`,
+        t('msgGogLanguageUpdated', 'GOG link language set to $1.', [
+          getGogLanguageLabel(nextLanguage),
+        ]),
         gogLanguageSelect,
         () => {
           currentGogLanguage = prevLanguage;
@@ -608,7 +692,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const enabled = autoUpdateToggle.checked;
       void updatePreference(
         { autoUpdateCatalog: enabled },
-        enabled ? 'Automatic catalog updates enabled.' : 'Automatic catalog updates disabled.',
+        enabled
+          ? t('msgAutoUpdateEnabled', 'Automatic catalog updates enabled.')
+          : t('msgAutoUpdateDisabled', 'Automatic catalog updates disabled.'),
         autoUpdateToggle,
         () => {
           autoUpdateToggle.checked = !enabled;
@@ -623,7 +709,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const enabled = potentialToggle.checked;
       void updatePreference(
         { includePotentialMatches: enabled },
-        enabled ? 'Potential matches enabled.' : 'Potential matches disabled.',
+        enabled
+          ? t('msgPotentialEnabled', 'Potential matches enabled.')
+          : t('msgPotentialDisabled', 'Potential matches disabled.'),
         potentialToggle,
         () => {
           potentialToggle.checked = !enabled;
@@ -638,7 +726,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const enabled = referralToggle.checked;
       void updatePreference(
         { enableReferralLinks: enabled },
-        enabled ? 'Referral link tags enabled.' : 'Referral link tags disabled.',
+        enabled
+          ? t('msgReferralEnabled', 'Referral link tags enabled.')
+          : t('msgReferralDisabled', 'Referral link tags disabled.'),
         referralToggle,
         () => {
           referralToggle.checked = !enabled;

@@ -1,0 +1,538 @@
+{
+  "extName": {
+    "message": "Good Old Finder",
+    "description": "Extension name shown in browser UI and toolbar tooltip."
+  },
+  "extDescription": {
+    "message": "Affiche un lien direct vers la boutique GOG sur les pages de jeux Steam lorsque le titre est disponible sur GOG.",
+    "description": "Short extension description in browser extension managers."
+  },
+  "btnAvailableOnGog": {
+    "message": "Disponible sur GOG",
+    "description": "Primary button label injected on Steam store pages."
+  },
+  "btnPossiblyOnGog": {
+    "message": "Peut-être sur GOG",
+    "description": "Potential match button label injected on Steam store pages."
+  },
+  "btnOpensInNewTabSr": {
+    "message": " (s'ouvre dans un nouvel onglet)",
+    "description": "Screen-reader suffix appended to external GOG button links."
+  },
+  "btnPotentialCaution": {
+    "message": "Correspondance GOG vérifiée par IA avec une confiance réduite — vérifiez l'édition sur GOG",
+    "description": "Tooltip and aria-description warning for potential GOG matches."
+  },
+  "btnPotentialAriaLabel": {
+    "message": "Peut-être sur GOG (correspondance potentielle, s'ouvre dans un nouvel onglet)",
+    "description": "Accessible label for potential GOG match button."
+  },
+  "skipToMainContent": {
+    "message": "Aller au contenu principal",
+    "description": "Skip navigation link in the popup."
+  },
+  "openInFullTab": {
+    "message": "Ouvrir dans un onglet complet",
+    "description": "Button label and tooltip to open the popup in a full browser tab."
+  },
+  "tablistLabel": {
+    "message": "Vues de l'extension",
+    "description": "Accessible label for the popup navigation tab list."
+  },
+  "tabStatus": {
+    "message": "Statut",
+    "description": "Label for the Status tab."
+  },
+  "tabSettings": {
+    "message": "Paramètres",
+    "description": "Label for the Settings tab."
+  },
+  "tabLegal": {
+    "message": "Mentions & licences",
+    "description": "Label for the Legal & Licenses tab."
+  },
+  "pageTitleStatus": {
+    "message": "Statut | Good Old Finder",
+    "description": "Document title when Status tab is active."
+  },
+  "pageTitleSettings": {
+    "message": "Paramètres | Good Old Finder",
+    "description": "Document title when Settings tab is active."
+  },
+  "pageTitleLegal": {
+    "message": "Mentions & licences | Good Old Finder",
+    "description": "Document title when Legal & Licenses tab is active."
+  },
+  "statIndexedGames": {
+    "message": "Jeux indexés",
+    "description": "Label for the count of indexed primary GOG matches."
+  },
+  "tooltipAutoUpdateLabel": {
+    "message": "Les mises à jour automatiques du catalogue sont désactivées",
+    "description": "Accessible button label for the auto-update warning icon."
+  },
+  "tooltipAutoUpdateBody": {
+    "message": "Les mises à jour automatiques du catalogue sont désactivées. Activez-les dans Paramètres ou cliquez sur Actualiser les données pour récupérer les nouvelles correspondances GOG.",
+    "description": "Tooltip text shown when automatic catalog updates are disabled."
+  },
+  "statPotentialMatches": {
+    "message": "Correspondances potentielles",
+    "description": "Label for the count of potential GOG matches."
+  },
+  "tooltipPotentialLabel": {
+    "message": "Les correspondances potentielles sont désactivées",
+    "description": "Accessible button label for the potential matches info icon."
+  },
+  "tooltipPotentialBody": {
+    "message": "Les correspondances potentielles sont désactivées. Activez-les dans Paramètres pour afficher également les correspondances GOG vérifiées par IA à confiance réduite.",
+    "description": "Tooltip text shown when potential matches are disabled."
+  },
+  "statDataGenerated": {
+    "message": "Données générées",
+    "description": "Label for dataset generation timestamp."
+  },
+  "statLastSync": {
+    "message": "Dernière synchro",
+    "description": "Label for last local sync timestamp."
+  },
+  "statDataSource": {
+    "message": "Source de données",
+    "description": "Label for active dataset source."
+  },
+  "statDisabled": {
+    "message": "Désactivé",
+    "description": "Status value shown when a feature is disabled."
+  },
+  "statNever": {
+    "message": "Jamais",
+    "description": "Fallback timestamp text when no sync has occurred."
+  },
+  "sourceRemote": {
+    "message": "Distant (jsDelivr)",
+    "description": "Data source label for remote jsDelivr dataset."
+  },
+  "sourceCache": {
+    "message": "Cache IndexedDB",
+    "description": "Data source label for fresh local IndexedDB cache."
+  },
+  "sourceCacheStale": {
+    "message": "IndexedDB (obsolète)",
+    "description": "Data source label for stale local IndexedDB cache."
+  },
+  "sourceBundled": {
+    "message": "inclus localement",
+    "description": "Data source label for bundled local dataset."
+  },
+  "sourceUninitialized": {
+    "message": "Non chargé",
+    "description": "Data source label before dataset is initialized."
+  },
+  "btnRefreshData": {
+    "message": "Actualiser les données",
+    "description": "Button label to manually refresh the game index."
+  },
+  "btnRefreshing": {
+    "message": "Actualisation...",
+    "description": "Button label while refreshing the game index."
+  },
+  "msgRebuildingIndex": {
+    "message": "Reconstruction de l'index local depuis le jeu de données distant...",
+    "description": "Status message shown while refreshing from remote."
+  },
+  "msgIndexUpdatedRemote": {
+    "message": "Index mis à jour depuis le jeu de données distant.",
+    "description": "Status message shown after a successful remote refresh."
+  },
+  "msgReloadedBundled": {
+    "message": "Jeu de données local inclus rechargé.",
+    "description": "Fallback status message when bundled data is reloaded."
+  },
+  "msgRefreshFailed": {
+    "message": "Échec de l'actualisation.",
+    "description": "Fallback status message when refresh fails."
+  },
+  "msgUnableToReadStatus": {
+    "message": "Impossible de lire le statut de l'extension.",
+    "description": "Error message when reading extension status throws."
+  },
+  "msgUnableToReadStatusReload": {
+    "message": "Impossible de lire le statut de l'extension. Essayez de recharger l'extension.",
+    "description": "Error message when reading extension status returns an empty response."
+  },
+  "settingThemeLabel": {
+    "message": "Thème",
+    "description": "Label for the theme selector."
+  },
+  "themeSystem": {
+    "message": "Système",
+    "description": "Theme option following OS color scheme."
+  },
+  "themeLight": {
+    "message": "Clair",
+    "description": "Light theme option."
+  },
+  "themeDark": {
+    "message": "Sombre",
+    "description": "Dark theme option."
+  },
+  "themeHighContrast": {
+    "message": "Contraste élevé",
+    "description": "High contrast theme option."
+  },
+  "schemeDark": {
+    "message": "Sombre",
+    "description": "Name of dark OS color scheme."
+  },
+  "schemeLight": {
+    "message": "Clair",
+    "description": "Name of light OS color scheme."
+  },
+  "themeHintSystemDefault": {
+    "message": "Suit le thème de couleurs de votre système.",
+    "description": "Static default hint under the theme selector."
+  },
+  "themeHintSystemActive": {
+    "message": "Suit la préférence du système (actuellement $SCHEME$).",
+    "description": "Dynamic hint when System theme is selected.",
+    "placeholders": {
+      "scheme": {
+        "content": "$1",
+        "example": "Sombre"
+      }
+    }
+  },
+  "themeHintHighContrast": {
+    "message": "Fixé sur le thème à contraste élevé (contraste WCAG AAA).",
+    "description": "Hint when High Contrast theme is selected."
+  },
+  "themeHintDark": {
+    "message": "Fixé sur le thème sombre indépendamment du système.",
+    "description": "Hint when Dark theme is selected."
+  },
+  "themeHintLight": {
+    "message": "Fixé sur le thème clair indépendamment du système.",
+    "description": "Hint when Light theme is selected."
+  },
+  "msgThemeUpdated": {
+    "message": "Thème défini sur $THEME$.",
+    "description": "Confirmation message after changing the theme.",
+    "placeholders": {
+      "theme": {
+        "content": "$1",
+        "example": "Sombre"
+      }
+    }
+  },
+  "settingGogLanguageLabel": {
+    "message": "Langue des liens GOG",
+    "description": "Label for the GOG external link language selector."
+  },
+  "gogLangEn": {
+    "message": "Anglais (en)",
+    "description": "English GOG link language option."
+  },
+  "gogLangDe": {
+    "message": "Allemand (de)",
+    "description": "German GOG link language option."
+  },
+  "gogLangPl": {
+    "message": "Polonais (pl)",
+    "description": "Polish GOG link language option."
+  },
+  "gogLangFr": {
+    "message": "Français (fr)",
+    "description": "French GOG link language option."
+  },
+  "gogLangRu": {
+    "message": "Russe (ru)",
+    "description": "Russian GOG link language option."
+  },
+  "gogLangZh": {
+    "message": "Chinois (zh)",
+    "description": "Chinese GOG link language option."
+  },
+  "gogLangEs": {
+    "message": "Espagnol (es)",
+    "description": "Spanish GOG link language option."
+  },
+  "gogLanguageHint": {
+    "message": "Modifie uniquement les liens GOG sur les pages Steam (gog.com/$LANG$/game/...). Ne change pas la langue de l'extension.",
+    "description": "Hint explaining that the GOG link language setting only affects GOG URLs.",
+    "placeholders": {
+      "lang": {
+        "content": "$1",
+        "example": "fr"
+      }
+    }
+  },
+  "msgGogLanguageUpdated": {
+    "message": "Langue des liens GOG définie sur $LANGUAGE$.",
+    "description": "Confirmation message after changing the GOG link language.",
+    "placeholders": {
+      "language": {
+        "content": "$1",
+        "example": "Français (fr)"
+      }
+    }
+  },
+  "settingAutoUpdateLabel": {
+    "message": "Mises à jour automatiques du catalogue",
+    "description": "Checkbox label for automatic 24-hour catalog updates."
+  },
+  "settingAutoUpdateHint": {
+    "message": "Désactivé par défaut pour la confidentialité. Si activé, vérifie jsDelivr toutes les 24 heures pour les listes de jeux mises à jour. L'actualisation manuelle fonctionne toujours.",
+    "description": "Hint explaining automatic catalog updates."
+  },
+  "msgAutoUpdateEnabled": {
+    "message": "Mises à jour automatiques du catalogue activées.",
+    "description": "Confirmation when automatic catalog updates are enabled."
+  },
+  "msgAutoUpdateDisabled": {
+    "message": "Mises à jour automatiques du catalogue désactivées.",
+    "description": "Confirmation when automatic catalog updates are disabled."
+  },
+  "settingIncludePotentialLabel": {
+    "message": "Inclure les correspondances potentielles",
+    "description": "Checkbox label for enabling potential AI-verified matches."
+  },
+  "settingIncludePotentialHint": {
+    "message": "Active les correspondances secondaires vérifiées par IA issues de scores heuristiques faibles.",
+    "description": "Hint explaining potential matches."
+  },
+  "msgPotentialEnabled": {
+    "message": "Correspondances potentielles activées.",
+    "description": "Confirmation when potential matches are enabled."
+  },
+  "msgPotentialDisabled": {
+    "message": "Correspondances potentielles désactivées.",
+    "description": "Confirmation when potential matches are disabled."
+  },
+  "settingReferralLinksLabel": {
+    "message": "Ajouter un tag de provenance aux liens GOG",
+    "description": "Checkbox label for optional UTM referral parameter."
+  },
+  "settingReferralLinksHint": {
+    "message": "Désactivé par défaut. Strictement optionnel (aucun lien d'affiliation ni commission). Ajoute $TAG$ aux boutons GOG sur les pages Steam afin que GOG voie que les visites proviennent de cette extension.",
+    "description": "Hint explaining optional referral UTM parameters.",
+    "placeholders": {
+      "tag": {
+        "content": "$1",
+        "example": "?utm_source=gof-good-old-finder-extension&utm_medium=referral"
+      }
+    }
+  },
+  "msgReferralEnabled": {
+    "message": "Tags de provenance activés.",
+    "description": "Confirmation when referral link tags are enabled."
+  },
+  "msgReferralDisabled": {
+    "message": "Tags de provenance désactivés.",
+    "description": "Confirmation when referral link tags are disabled."
+  },
+  "privacyHeading": {
+    "message": "Confidentialité",
+    "description": "Heading for the privacy info card in Settings."
+  },
+  "privacyParagraph1": {
+    "message": "Toutes les recherches d'identifiants Steam s'effectuent strictement en local sur votre appareil. Good Old Finder ne collecte ni ne transmet jamais votre historique de navigation, les URL Steam visitées ou vos données personnelles.",
+    "description": "First privacy statement paragraph."
+  },
+  "privacyParagraph2": {
+    "message": "Aucune requête réseau en arrière-plan n'est effectuée, sauf si vous activez les mises à jour automatiques ci-dessus ou cliquez manuellement sur Actualiser les données.",
+    "description": "Second privacy statement paragraph."
+  },
+  "msgBackgroundTimeout": {
+    "message": "Le script d'arrière-plan n'a pas répondu. Veuillez recharger l'extension.",
+    "description": "Error shown when a preference update times out waiting for the background script."
+  },
+  "msgUnableToUpdatePref": {
+    "message": "Impossible de mettre à jour la préférence.",
+    "description": "Fallback error when updating a preference throws."
+  },
+  "msgUnableToUpdatePrefReload": {
+    "message": "Impossible de mettre à jour la préférence. Essayez de recharger l'extension.",
+    "description": "Fallback error when updating a preference gets an empty response."
+  },
+  "footerDisclaimer": {
+    "message": "Non affilié à Valve (Steam) ni à GOG.",
+    "description": "Footer affiliation disclaimer."
+  },
+  "legalLoading": {
+    "message": "Chargement des informations de licence…",
+    "description": "Loading placeholder in the Legal & Licenses tab."
+  },
+  "legalHeadingDisclaimers": {
+    "message": "Avertissements",
+    "description": "Section heading for disclaimers."
+  },
+  "legalHeadingThirdParty": {
+    "message": "Services tiers & protection des données",
+    "description": "Section heading for third-party services."
+  },
+  "legalHeadingDataSources": {
+    "message": "Sources de données & attribution",
+    "description": "Section heading for data sources and attribution."
+  },
+  "legalHeadingProjectLicense": {
+    "message": "Licence du projet",
+    "description": "Section heading for the project license."
+  },
+  "legalHeadingUsedLibraries": {
+    "message": "Bibliothèques utilisées",
+    "description": "Section heading for used libraries."
+  },
+  "legalSourceCodeLabel": {
+    "message": "Code source et problèmes : ",
+    "description": "Label preceding the GitHub repository link in Disclaimers."
+  },
+  "legalGithubRepoText": {
+    "message": "Dépôt GitHub (azocloud/good-old-finder)",
+    "description": "Visible text for the GitHub repository link."
+  },
+  "legalGithubRepoAria": {
+    "message": "Dépôt GitHub Good Old Finder (s'ouvre dans un nouvel onglet)",
+    "description": "Accessible label for the GitHub repository link."
+  },
+  "legalLinkSource": {
+    "message": "Source",
+    "description": "Link text to a data source homepage."
+  },
+  "legalLinkSourceAria": {
+    "message": "Source pour $NAME$ (s'ouvre dans un nouvel onglet)",
+    "description": "Accessible label for a data source link.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "kolioaris/steam-games"
+      }
+    }
+  },
+  "legalLinkOfficialLicense": {
+    "message": "$LICENSE$ officielle",
+    "description": "Link text to an official license page.",
+    "placeholders": {
+      "license": {
+        "content": "$1",
+        "example": "CC-BY-NC-4.0"
+      }
+    }
+  },
+  "legalLinkOfficialLicenseAria": {
+    "message": "Licence officielle $LICENSE$ pour $NAME$ (s'ouvre dans un nouvel onglet)",
+    "description": "Accessible label for an official license link.",
+    "placeholders": {
+      "license": {
+        "content": "$1",
+        "example": "CC-BY-NC-4.0"
+      },
+      "name": {
+        "content": "$2",
+        "example": "kolioaris/steam-games"
+      }
+    }
+  },
+  "legalLinkRepository": {
+    "message": "Dépôt",
+    "description": "Link text to a repository."
+  },
+  "legalLinkRepositoryAria": {
+    "message": "Dépôt pour $NAME$ (s'ouvre dans un nouvel onglet)",
+    "description": "Accessible label for a repository link.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "esbuild"
+      }
+    }
+  },
+  "legalLinkWebsite": {
+    "message": "Site web",
+    "description": "Link text to a third-party service website."
+  },
+  "legalLinkWebsiteAria": {
+    "message": "Site web pour $NAME$ (s'ouvre dans un nouvel onglet)",
+    "description": "Accessible label for a third-party service website link.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "jsDelivr CDN"
+      }
+    }
+  },
+  "legalLinkTermsPrivacy": {
+    "message": "Conditions & confidentialité",
+    "description": "Link text to a third-party service terms and privacy policy."
+  },
+  "legalLinkTermsPrivacyAria": {
+    "message": "Conditions et politique de confidentialité pour $NAME$ (s'ouvre dans un nouvel onglet)",
+    "description": "Accessible label for a third-party terms and privacy link.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "jsDelivr CDN"
+      }
+    }
+  },
+  "legalViewFullLicense": {
+    "message": "Afficher le texte complet de la licence",
+    "description": "Disclosure summary to expand a full license text."
+  },
+  "legalViewFullLicenseAria": {
+    "message": "Afficher le texte complet de la licence pour $NAME$",
+    "description": "Accessible label for full license disclosure.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Good Old Finder"
+      }
+    }
+  },
+  "legalLicenseUnavailable": {
+    "message": "Texte de licence indisponible.",
+    "description": "Fallback when a license text string is empty."
+  },
+  "legalShowUsedLibraries": {
+    "message": "Afficher les bibliothèques utilisées ($COUNT$)",
+    "description": "Summary label for the collapsible used libraries list.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "legalErrorTitle": {
+    "message": "Impossible de charger les informations de licence incluses.",
+    "description": "Error heading when licenses.json fails to load."
+  },
+  "legalErrorDetail": {
+    "message": "Veuillez consulter LICENSE et NOTICE dans le paquet de l'extension ($REASON$).",
+    "description": "Error detail when licenses.json fails to load.",
+    "placeholders": {
+      "reason": {
+        "content": "$1",
+        "example": "HTTP 404"
+      }
+    }
+  },
+  "legalErrorInvalidFormat": {
+    "message": "Format du fichier de licences invalide.",
+    "description": "Error reason when licenses.json fails validation."
+  },
+  "legalErrorUnknown": {
+    "message": "Erreur inconnue.",
+    "description": "Fallback error reason when no error message is available."
+  },
+  "warningRemoteRefreshFailed": {
+    "message": "L'actualisation distante a échoué ou a renvoyé des données invalides ; jeu de données local inclus rechargé.",
+    "description": "Warning returned when remote refresh fails and bundled data is restored."
+  },
+  "errorUnsupportedRequest": {
+    "message": "Requête d'extension non prise en charge.",
+    "description": "Error returned by the background listener for unrecognized messages."
+  },
+  "errorUnexpected": {
+    "message": "Erreur inattendue de l'extension",
+    "description": "Fallback error message for unexpected background exceptions."
+  }
+}

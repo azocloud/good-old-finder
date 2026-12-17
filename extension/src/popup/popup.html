@@ -3,22 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
-  <title>Status | Good Old Finder</title>
+  <title data-i18n="pageTitleStatus">Status | Good Old Finder</title>
   <link rel="stylesheet" href="themes.css">
   <link rel="stylesheet" href="popup.css">
   <script src="popup.js" defer></script>
 </head>
 <body>
-  <a href="#main-content" class="gof-skip-link gof-visually-hidden">Skip to main content</a>
+  <a href="#main-content" class="gof-skip-link gof-visually-hidden" data-i18n="skipToMainContent">Skip to main content</a>
 
   <header class="gof-popup-header">
-    <h1>Good Old Finder</h1>
+    <h1 data-i18n="extName">Good Old Finder</h1>
     <button
       type="button"
       id="open-tab-btn"
       class="gof-open-tab-btn"
       aria-label="Open in full browser tab"
       title="Open in full browser tab"
+      data-i18n-aria-label="openInFullTab"
+      data-i18n-title="openInFullTab"
     >
       <svg class="gof-open-tab-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
         <path fill="currentColor" d="M9.5 2a.75.75 0 0 0 0 1.5h2.19L6.97 8.22a.75.75 0 1 0 1.06 1.06l4.72-4.72V6.75a.75.75 0 0 0 1.5 0V2.75A.75.75 0 0 0 13.5 2h-4ZM3.75 4A1.75 1.75 0 0 0 2 5.75v6.5C2 13.216 2.784 14 3.75 14h6.5A1.75 1.75 0 0 0 12 12.25V9.5a.75.75 0 0 0-1.5 0v2.75a.25.25 0 0 1-.25.25h-6.5a.25.25 0 0 1-.25-.25v-6.5a.25.25 0 0 1 .25-.25H6.5a.75.75 0 0 0 0-1.5H3.75Z"/>
@@ -27,7 +29,7 @@
   </header>
 
   <main id="main-content" class="gof-popup-main" tabindex="-1">
-    <div class="gof-tabs" role="tablist" aria-label="Extension views">
+    <div class="gof-tabs" role="tablist" aria-label="Extension views" data-i18n-aria-label="tablistLabel">
       <button
         type="button"
         role="tab"
@@ -36,6 +38,7 @@
         aria-selected="true"
         aria-controls="panel-status"
         tabindex="0"
+        data-i18n="tabStatus"
       >Status</button>
       <button
         type="button"
@@ -45,6 +48,7 @@
         aria-selected="false"
         aria-controls="panel-settings"
         tabindex="-1"
+        data-i18n="tabSettings"
       >Settings</button>
       <button
         type="button"
@@ -54,6 +58,7 @@
         aria-selected="false"
         aria-controls="panel-legal"
         tabindex="-1"
+        data-i18n="tabLegal"
       >Legal &amp; Licenses</button>
     </div>
 
@@ -61,12 +66,13 @@
       <dl class="gof-stats">
         <div class="gof-stat-row">
           <dt class="gof-stat-label">
-            <span>Indexed games</span>
+            <span data-i18n="statIndexedGames">Indexed games</span>
             <span class="gof-hint-wrap" id="auto-update-warning" hidden>
               <button
                 type="button"
                 class="gof-hint-trigger gof-hint-trigger--warning"
                 aria-label="Automatic catalog updates are disabled"
+                data-i18n-aria-label="tooltipAutoUpdateLabel"
                 aria-describedby="tip-auto-update"
                 aria-expanded="false"
               >
@@ -74,7 +80,7 @@
                   <path fill="currentColor" d="M8 1.5a1.25 1.25 0 0 1 1.09.64l5.6 9.95A1.25 1.25 0 0 1 13.6 14H2.4a1.25 1.25 0 0 1-1.09-1.91l5.6-9.95A1.25 1.25 0 0 1 8 1.5Zm0 3.75a.75.75 0 0 0-.75.75v3.25a.75.75 0 0 0 1.5 0V6A.75.75 0 0 0 8 5.25Zm0 6.75a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8Z"/>
                 </svg>
               </button>
-              <span id="tip-auto-update" role="tooltip" class="gof-tooltip">
+              <span id="tip-auto-update" role="tooltip" class="gof-tooltip" data-i18n="tooltipAutoUpdateBody">
                 Automatic catalog updates are disabled. Enable them in Settings or click Refresh Data to fetch newer GOG matches.
               </span>
             </span>
@@ -83,12 +89,13 @@
         </div>
         <div class="gof-stat-row" id="potential-count-row">
           <dt class="gof-stat-label">
-            <span>Potential matches</span>
+            <span data-i18n="statPotentialMatches">Potential matches</span>
             <span class="gof-hint-wrap" id="potential-disabled-info" hidden>
               <button
                 type="button"
                 class="gof-hint-trigger gof-hint-trigger--info"
                 aria-label="Potential matches are disabled"
+                data-i18n-aria-label="tooltipPotentialLabel"
                 aria-describedby="tip-potential-info"
                 aria-expanded="false"
               >
@@ -96,7 +103,7 @@
                   <path fill="currentColor" d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm0 3.1a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm-1 3.15a.75.75 0 0 1 .75-.75h.5a.75.75 0 0 1 .75.75v3.25h.25a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1 0-1.5H7.5V8.5H7a.75.75 0 0 1 0-1.5Z"/>
                 </svg>
               </button>
-              <span id="tip-potential-info" role="tooltip" class="gof-tooltip">
+              <span id="tip-potential-info" role="tooltip" class="gof-tooltip" data-i18n="tooltipPotentialBody">
                 Potential matches are disabled. Enable them in Settings to also show lower-confidence AI-verified GOG matches.
               </span>
             </span>
@@ -104,21 +111,21 @@
           <dd id="potential-count">—</dd>
         </div>
         <div class="gof-stat-row">
-          <dt>Data generated</dt>
+          <dt data-i18n="statDataGenerated">Data generated</dt>
           <dd id="data-generated">—</dd>
         </div>
         <div class="gof-stat-row">
-          <dt>Last sync</dt>
+          <dt data-i18n="statLastSync">Last sync</dt>
           <dd id="last-sync">—</dd>
         </div>
         <div class="gof-stat-row">
-          <dt>Data source</dt>
+          <dt data-i18n="statDataSource">Data source</dt>
           <dd id="data-source">—</dd>
         </div>
       </dl>
 
       <div class="gof-actions">
-        <button type="button" id="refresh-btn" class="gof-refresh-btn" aria-busy="false">Refresh Data</button>
+        <button type="button" id="refresh-btn" class="gof-refresh-btn" aria-busy="false" data-i18n="btnRefreshData">Refresh Data</button>
       </div>
 
       <p id="status-message" class="gof-status-message" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -127,28 +134,28 @@
     <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" class="gof-tabpanel gof-settings-panel" hidden>
       <div class="gof-preference">
         <div class="gof-select-row">
-          <label class="gof-select-label" for="theme-select">Theme</label>
+          <label class="gof-select-label" for="theme-select" data-i18n="settingThemeLabel">Theme</label>
           <select id="theme-select" name="gof-theme" class="gof-select" aria-describedby="theme-system-hint">
-            <option value="system" selected>System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-            <option value="high-contrast">High Contrast</option>
+            <option value="system" selected data-i18n="themeSystem">System</option>
+            <option value="light" data-i18n="themeLight">Light</option>
+            <option value="dark" data-i18n="themeDark">Dark</option>
+            <option value="high-contrast" data-i18n="themeHighContrast">High Contrast</option>
           </select>
         </div>
-        <p id="theme-system-hint" class="gof-setting-hint">Follows your OS color scheme.</p>
+        <p id="theme-system-hint" class="gof-setting-hint" data-i18n="themeHintSystemDefault">Follows your OS color scheme.</p>
       </div>
 
       <div class="gof-preference">
         <div class="gof-select-row">
-          <label class="gof-select-label" for="gog-language-select">GOG link language</label>
+          <label class="gof-select-label" for="gog-language-select" data-i18n="settingGogLanguageLabel">GOG link language</label>
           <select id="gog-language-select" name="gof-gog-language" class="gof-select" aria-describedby="gog-language-hint">
-            <option value="en" selected>English (en)</option>
-            <option value="de">German (de)</option>
-            <option value="pl">Polish (pl)</option>
-            <option value="fr">French (fr)</option>
-            <option value="ru">Russian (ru)</option>
-            <option value="zh">Chinese (zh)</option>
-            <option value="es">Spanish (es)</option>
+            <option value="en" selected data-i18n="gogLangEn">English (en)</option>
+            <option value="de" data-i18n="gogLangDe">German (de)</option>
+            <option value="pl" data-i18n="gogLangPl">Polish (pl)</option>
+            <option value="fr" data-i18n="gogLangFr">French (fr)</option>
+            <option value="ru" data-i18n="gogLangRu">Russian (ru)</option>
+            <option value="zh" data-i18n="gogLangZh">Chinese (zh)</option>
+            <option value="es" data-i18n="gogLangEs">Spanish (es)</option>
           </select>
         </div>
         <p id="gog-language-hint" class="gof-setting-hint">
@@ -159,9 +166,9 @@
       <div class="gof-preference">
         <label class="gof-toggle-label" for="auto-update-toggle">
           <input type="checkbox" id="auto-update-toggle" class="gof-toggle-input" aria-describedby="auto-update-hint">
-          <span>Automatic catalog updates</span>
+          <span data-i18n="settingAutoUpdateLabel">Automatic catalog updates</span>
         </label>
-        <p id="auto-update-hint" class="gof-preference-hint">
+        <p id="auto-update-hint" class="gof-preference-hint" data-i18n="settingAutoUpdateHint">
           Off by default for privacy. When enabled, checks jsDelivr every 24 hours for updated game lists. Manual Refresh Data always works.
         </p>
       </div>
@@ -169,9 +176,9 @@
       <div class="gof-preference">
         <label class="gof-toggle-label" for="include-potential-toggle">
           <input type="checkbox" id="include-potential-toggle" class="gof-toggle-input" aria-describedby="include-potential-hint">
-          <span>Include potential matches</span>
+          <span data-i18n="settingIncludePotentialLabel">Include potential matches</span>
         </label>
-        <p id="include-potential-hint" class="gof-preference-hint">
+        <p id="include-potential-hint" class="gof-preference-hint" data-i18n="settingIncludePotentialHint">
           Opt in to secondary AI-verified matches rescued from low heuristic scores.
         </p>
       </div>
@@ -179,7 +186,7 @@
       <div class="gof-preference">
         <label class="gof-toggle-label" for="referral-links-toggle">
           <input type="checkbox" id="referral-links-toggle" class="gof-toggle-input" aria-describedby="referral-links-hint">
-          <span>Append referral tag to GOG links</span>
+          <span data-i18n="settingReferralLinksLabel">Append referral tag to GOG links</span>
         </label>
         <p id="referral-links-hint" class="gof-preference-hint">
           Off by default. Strictly opt-in (no affiliate deal or commission). Appends <code>?utm_source=gof-good-old-finder-extension&amp;utm_medium=referral</code> to Steam page GOG buttons so GOG can see visits came from this extension.
@@ -187,11 +194,11 @@
       </div>
 
       <div class="gof-preference gof-privacy-card">
-        <h2 class="gof-privacy-heading">Privacy</h2>
-        <p class="gof-privacy-text">
+        <h2 class="gof-privacy-heading" data-i18n="privacyHeading">Privacy</h2>
+        <p class="gof-privacy-text" data-i18n="privacyParagraph1">
           All Steam App ID lookups happen strictly locally on your device. Good Old Finder never collects or transmits your browsing history, visited Steam URLs, or personal data.
         </p>
-        <p class="gof-privacy-text">
+        <p class="gof-privacy-text" data-i18n="privacyParagraph2">
           No background network requests are made unless you enable automatic catalog updates above or click Refresh Data manually.
         </p>
       </div>
@@ -201,13 +208,13 @@
 
     <section id="panel-legal" role="tabpanel" aria-labelledby="tab-legal" class="gof-tabpanel gof-legal-panel" hidden>
       <div id="legal-content" class="gof-legal-content">
-        <p class="gof-legal-loading">Loading license information…</p>
+        <p class="gof-legal-loading" data-i18n="legalLoading">Loading license information…</p>
       </div>
     </section>
   </main>
 
   <footer class="gof-popup-footer">
-    <p>Not affiliated with Valve (Steam) or GOG.</p>
+    <p data-i18n="footerDisclaimer">Not affiliated with Valve (Steam) or GOG.</p>
   </footer>
 </body>
 </html>

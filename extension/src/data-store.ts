@@ -1,4 +1,5 @@
 import { getExtensionUrl, getExtensionVersion, storageGet, storageSet } from './browser-api.ts';
+import { t } from './i18n.ts';
 import {
   createIndexedDbStore,
   type DatasetMeta,
@@ -390,6 +391,9 @@ export async function refreshDataset(
   return {
     status,
     refreshed: false,
-    warning: 'Remote refresh failed or returned invalid data; reloaded bundled local dataset.',
+    warning: t(
+      'warningRemoteRefreshFailed',
+      'Remote refresh failed or returned invalid data; reloaded bundled local dataset.',
+    ),
   };
 }

@@ -1,3 +1,4 @@
+import { t } from './i18n.ts';
 import type { RuntimeRequest, RuntimeResponse } from './types.ts';
 
 export interface MessageSender {
@@ -43,12 +44,18 @@ export interface BrowserTabs {
   create(createProperties: { url: string }): Promise<unknown> | void;
 }
 
+export interface BrowserI18n {
+  getMessage(messageName: string, substitutions?: string | string[]): string;
+  getUILanguage?(): string;
+}
+
 export interface BrowserApi {
   runtime: BrowserRuntime;
   storage: {
     local: StorageLocalArea;
   };
   tabs?: BrowserTabs;
+  i18n?: BrowserI18n;
 }
 
 declare global {
@@ -143,11 +150,14 @@ export function registerMessageListener(
         } else {
           sendResponse({
             ok: false,
-            error: 'Unsupported extension request.',
+            error: t('errorUnsupportedRequest', 'Unsupported extension request.'),
           } satisfies RuntimeResponse);
         }
       } catch (error) {
-        const messageText = error instanceof Error ? error.message : 'Unexpected extension error';
+        const messageText =
+          error instanceof Error
+            ? error.message
+            : t('errorUnexpected', 'Unexpected extension error');
         sendResponse({ ok: false, error: messageText } satisfies RuntimeResponse);
       }
     })();

@@ -1,3 +1,4 @@
+import { t } from './i18n.ts';
 import { isSafeGogUrl } from './steam-parser.ts';
 import type { GogMatch } from './types.ts';
 
@@ -63,19 +64,27 @@ export function injectGogButton(doc: Document, match: GogMatch | null | undefine
   link.setAttribute(BUTTON_MARKER_ATTR, 'true');
   link.setAttribute('data-gof-match-tier', isPotential ? 'potential' : 'primary');
   if (isPotential) {
-    const cautionNote = 'Lower-confidence AI-verified GOG match — verify edition on GOG';
+    const cautionNote = t(
+      'btnPotentialCaution',
+      'Lower-confidence AI-verified GOG match — verify edition on GOG',
+    );
     link.title = cautionNote;
-    link.setAttribute('aria-label', 'Possibly on GOG (potential match, opens in a new tab)');
+    link.setAttribute(
+      'aria-label',
+      t('btnPotentialAriaLabel', 'Possibly on GOG (potential match, opens in a new tab)'),
+    );
     link.setAttribute('aria-description', cautionNote);
   }
 
   const label = doc.createElement('span');
   label.className = 'gof-gog-label';
-  label.textContent = isPotential ? 'Possibly on GOG' : 'Available on GOG';
+  label.textContent = isPotential
+    ? t('btnPossiblyOnGog', 'Possibly on GOG')
+    : t('btnAvailableOnGog', 'Available on GOG');
 
   const srNote = doc.createElement('span');
   srNote.className = 'gof-sr-only';
-  srNote.textContent = ' (opens in a new tab)';
+  srNote.textContent = t('btnOpensInNewTabSr', ' (opens in a new tab)');
 
   link.appendChild(label);
   link.appendChild(createExternalIconSvg(doc));

@@ -1,4 +1,5 @@
 import { getExtensionUrl } from '../browser-api.ts';
+import { t } from '../i18n.ts';
 import type {
   DataSourceLicenseEntry,
   LibraryLicenseEntry,
@@ -159,12 +160,18 @@ function createLicenseDetails(doc: Document, ownerName: string, licenseText: str
   details.className = 'gof-license-details';
 
   const summary = doc.createElement('summary');
-  summary.textContent = 'View full license text';
-  summary.setAttribute('aria-label', `View full license text for ${ownerName}`);
+  summary.textContent = t('legalViewFullLicense', 'View full license text');
+  summary.setAttribute(
+    'aria-label',
+    t('legalViewFullLicenseAria', 'View full license text for $1', [ownerName]),
+  );
 
   const pre = doc.createElement('pre');
   pre.className = 'gof-license-text';
-  pre.textContent = licenseText.trim().length > 0 ? licenseText : 'License text unavailable.';
+  pre.textContent =
+    licenseText.trim().length > 0
+      ? licenseText
+      : t('legalLicenseUnavailable', 'License text unavailable.');
 
   details.append(summary, pre);
   return details;
@@ -191,7 +198,7 @@ function renderDisclaimersSection(
 ): HTMLElement {
   const section = doc.createElement('section');
   section.className = 'gof-legal-section';
-  section.appendChild(createSectionHeading(doc, 'Disclaimers'));
+  section.appendChild(createSectionHeading(doc, t('legalHeadingDisclaimers', 'Disclaimers')));
 
   const list = doc.createElement('ul');
   list.className = 'gof-disclaimer-list';
@@ -203,12 +210,12 @@ function renderDisclaimersSection(
   if (isSafeHttpsUrl(repositoryUrl)) {
     const repoItem = doc.createElement('li');
     const repoLabel = doc.createElement('span');
-    repoLabel.textContent = 'Source code & issues: ';
+    repoLabel.textContent = t('legalSourceCodeLabel', 'Source code & issues: ');
     const repoLink = createSafeLink(
       doc,
       repositoryUrl,
-      'GitHub Repository (azocloud/good-old-finder)',
-      'Good Old Finder GitHub repository (opens in new tab)',
+      t('legalGithubRepoText', 'GitHub Repository (azocloud/good-old-finder)'),
+      t('legalGithubRepoAria', 'Good Old Finder GitHub repository (opens in new tab)'),
     );
     repoItem.append(repoLabel, repoLink);
     list.appendChild(repoItem);
@@ -220,7 +227,9 @@ function renderDisclaimersSection(
 function renderDataSourcesSection(doc: Document, dataSources: DataSourceLicenseEntry[]): HTMLElement {
   const section = doc.createElement('section');
   section.className = 'gof-legal-section';
-  section.appendChild(createSectionHeading(doc, 'Data Sources & Attribution'));
+  section.appendChild(
+    createSectionHeading(doc, t('legalHeadingDataSources', 'Data Sources & Attribution')),
+  );
 
   const list = doc.createElement('ul');
   list.className = 'gof-legal-list';
@@ -250,7 +259,12 @@ function renderDataSourcesSection(doc: Document, dataSources: DataSourceLicenseE
     linksRow.className = 'gof-legal-links';
     if (isSafeHttpsUrl(source.url)) {
       linksRow.appendChild(
-        createSafeLink(doc, source.url, 'Source', `Source for ${source.name} (opens in new tab)`),
+        createSafeLink(
+          doc,
+          source.url,
+          t('legalLinkSource', 'Source'),
+          t('legalLinkSourceAria', 'Source for $1 (opens in new tab)', [source.name]),
+        ),
       );
     }
     if (isSafeHttpsUrl(source.license_url)) {
@@ -258,8 +272,11 @@ function renderDataSourcesSection(doc: Document, dataSources: DataSourceLicenseE
         createSafeLink(
           doc,
           source.license_url,
-          `Official ${source.license}`,
-          `Official ${source.license} license for ${source.name} (opens in new tab)`,
+          t('legalLinkOfficialLicense', 'Official $1', [source.license]),
+          t('legalLinkOfficialLicenseAria', 'Official $1 license for $2 (opens in new tab)', [
+            source.license,
+            source.name,
+          ]),
         ),
       );
     }
@@ -278,7 +295,7 @@ function renderDataSourcesSection(doc: Document, dataSources: DataSourceLicenseE
 function renderProjectSection(doc: Document, project: ProjectLicenseInfo): HTMLElement {
   const section = doc.createElement('section');
   section.className = 'gof-legal-section';
-  section.appendChild(createSectionHeading(doc, 'Project License'));
+  section.appendChild(createSectionHeading(doc, t('legalHeadingProjectLicense', 'Project License')));
 
   const card = doc.createElement('div');
   card.className = 'gof-legal-card';
@@ -302,8 +319,8 @@ function renderProjectSection(doc: Document, project: ProjectLicenseInfo): HTMLE
       createSafeLink(
         doc,
         project.repository,
-        'Repository',
-        `Repository for ${project.name} (opens in new tab)`,
+        t('legalLinkRepository', 'Repository'),
+        t('legalLinkRepositoryAria', 'Repository for $1 (opens in new tab)', [project.name]),
       ),
     );
     card.appendChild(linksRow);
@@ -317,14 +334,16 @@ function renderProjectSection(doc: Document, project: ProjectLicenseInfo): HTMLE
 function renderLibrariesSection(doc: Document, libraries: LibraryLicenseEntry[]): HTMLElement {
   const section = doc.createElement('section');
   section.className = 'gof-legal-section';
-  section.appendChild(createSectionHeading(doc, 'Used Libraries'));
+  section.appendChild(createSectionHeading(doc, t('legalHeadingUsedLibraries', 'Used Libraries')));
 
   const details = doc.createElement('details');
   details.className = 'gof-libraries-details';
 
   const summary = doc.createElement('summary');
   summary.className = 'gof-libraries-summary';
-  summary.textContent = `Show used libraries (${libraries.length})`;
+  summary.textContent = t('legalShowUsedLibraries', 'Show used libraries ($1)', [
+    String(libraries.length),
+  ]);
   details.appendChild(summary);
 
   const list = doc.createElement('ul');
@@ -361,8 +380,8 @@ function renderLibrariesSection(doc: Document, libraries: LibraryLicenseEntry[])
         createSafeLink(
           doc,
           lib.repository,
-          'Repository',
-          `Repository for ${lib.name} (opens in new tab)`,
+          t('legalLinkRepository', 'Repository'),
+          t('legalLinkRepositoryAria', 'Repository for $1 (opens in new tab)', [lib.name]),
         ),
       );
     }
@@ -383,7 +402,9 @@ function renderThirdPartyServicesSection(
 ): HTMLElement {
   const section = doc.createElement('section');
   section.className = 'gof-legal-section';
-  section.appendChild(createSectionHeading(doc, 'Third-Party Services & Data Protection'));
+  section.appendChild(
+    createSectionHeading(doc, t('legalHeadingThirdParty', 'Third-Party Services & Data Protection')),
+  );
 
   const list = doc.createElement('ul');
   list.className = 'gof-legal-list';
@@ -413,7 +434,12 @@ function renderThirdPartyServicesSection(
     linksRow.className = 'gof-legal-links';
     if (isSafeHttpsUrl(service.url)) {
       linksRow.appendChild(
-        createSafeLink(doc, service.url, 'Website', `Website for ${service.name} (opens in new tab)`),
+        createSafeLink(
+          doc,
+          service.url,
+          t('legalLinkWebsite', 'Website'),
+          t('legalLinkWebsiteAria', 'Website for $1 (opens in new tab)', [service.name]),
+        ),
       );
     }
     if (isSafeHttpsUrl(service.privacy_policy_url)) {
@@ -421,8 +447,10 @@ function renderThirdPartyServicesSection(
         createSafeLink(
           doc,
           service.privacy_policy_url,
-          'Terms & Privacy Policy',
-          `Terms and Privacy Policy for ${service.name} (opens in new tab)`,
+          t('legalLinkTermsPrivacy', 'Terms & Privacy Policy'),
+          t('legalLinkTermsPrivacyAria', 'Terms and Privacy Policy for $1 (opens in new tab)', [
+            service.name,
+          ]),
         ),
       );
     }
@@ -465,7 +493,7 @@ export async function loadLegalNotices(
 
   const loading = doc.createElement('p');
   loading.className = 'gof-legal-loading';
-  loading.textContent = 'Loading license information…';
+  loading.textContent = t('legalLoading', 'Loading license information…');
   container.replaceChildren(loading);
 
   try {
@@ -477,7 +505,7 @@ export async function loadLegalNotices(
     const raw: unknown = await response.json();
     const bundle = validateLicensesBundle(raw);
     if (!bundle) {
-      throw new Error('Invalid license bundle format.');
+      throw new Error(t('legalErrorInvalidFormat', 'Invalid license bundle format.'));
     }
     renderLicensesBundle(container, bundle, doc);
     return bundle;
@@ -488,12 +516,19 @@ export async function loadLegalNotices(
 
     const title = doc.createElement('p');
     title.className = 'gof-legal-error-title';
-    title.textContent = 'Unable to load bundled license information.';
+    title.textContent = t('legalErrorTitle', 'Unable to load bundled license information.');
 
     const detail = doc.createElement('p');
     detail.className = 'gof-legal-error-detail';
-    const reason = error instanceof Error && error.message ? error.message : 'Unknown error.';
-    detail.textContent = `Please inspect LICENSE and NOTICE in the extension package (${reason}).`;
+    const reason =
+      error instanceof Error && error.message
+        ? error.message
+        : t('legalErrorUnknown', 'Unknown error.');
+    detail.textContent = t(
+      'legalErrorDetail',
+      'Please inspect LICENSE and NOTICE in the extension package ($1).',
+      [reason],
+    );
 
     alertBox.append(title, detail);
     container.replaceChildren(alertBox);

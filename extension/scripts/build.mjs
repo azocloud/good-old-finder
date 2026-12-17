@@ -68,6 +68,9 @@ async function buildTarget(target) {
   await cp(resolve(extensionRoot, 'assets', 'icons'), resolve(outDir, 'assets', 'icons'), {
     recursive: true,
   });
+  await cp(resolve(extensionRoot, '_locales'), resolve(outDir, '_locales'), {
+    recursive: true,
+  });
   await cp(
     resolve(repoRoot, 'data', 'steam_to_gog.json'),
     resolve(outDir, 'data', 'steam_to_gog.json'),
