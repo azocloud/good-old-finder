@@ -29,6 +29,7 @@ vi.mock('../src/data-store.ts', () => ({
 }));
 
 import { handleRuntimeMessage } from '../src/background.ts';
+import { registerMessageListener } from '../src/browser-api.ts';
 
 describe('handleRuntimeMessage (SET_PREFERENCES gogLanguage)', () => {
   beforeEach(() => {
@@ -64,5 +65,48 @@ describe('handleRuntimeMessage (SET_PREFERENCES gogLanguage)', () => {
 
     expect(await handleRuntimeMessage({ type: 'SET_PREFERENCES' })).toBeUndefined();
     expect(setSettingsMock).not.toHaveBeenCalled();
+  });
+
+  it('always responds via sendResponse when registerMessageListener handler returns undefined', async () => {
+    let listener:
+      | ((
+          message: unknown,
+          sender: Record<string, unknown>,
+          sendResponse: (response?: unknown) => void,
+        ) => boolean | Promise<unknown> | void)
+      | undefined;
+
+    const prevBrowser = globalThis.browser;
+    globalThis.browser = {
+      runtime: {
+        getURL: (p: string) => p,
+        sendMessage: vi.fn(),
+        onMessage: {
+          addListener: (cb) => {
+            listener = cb;
+          },
+        },
+      },
+      storage: {
+        local: {
+          get: vi.fn(),
+          set: vi.fn(),
+        },
+      },
+    };
+
+    try {
+      registerMessageListener(async () => undefined);
+      expect(listener).toBeDefined();
+
+      const response = await new Promise<unknown>((resolve) => {
+        const keepAlive = listener?.({ type: 'UNKNOWN' }, {}, (res) => resolve(res));
+        expect(keepAlive).toBe(true);
+      });
+
+      expect(response).toEqual({ ok: false, error: 'Unsupported extension request.' });
+    } finally {
+      globalThis.browser = prevBrowser;
+    }
   });
 });

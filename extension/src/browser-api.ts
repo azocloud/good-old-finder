@@ -140,6 +140,11 @@ export function registerMessageListener(
         const response = await handler(message, sender);
         if (response !== undefined) {
           sendResponse(response);
+        } else {
+          sendResponse({
+            ok: false,
+            error: 'Unsupported extension request.',
+          } satisfies RuntimeResponse);
         }
       } catch (error) {
         const messageText = error instanceof Error ? error.message : 'Unexpected extension error';

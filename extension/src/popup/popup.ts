@@ -83,8 +83,9 @@ export function initViewMode(doc: Document = document): boolean {
 }
 
 export function applyThemePreference(theme: ThemePreference, doc: Document = document): void {
+  const safeTheme: ThemePreference = isThemePreference(theme) ? theme : 'system';
   const metaContent =
-    theme === 'system' ? 'light dark' : theme === 'high-contrast' ? 'dark' : theme;
+    safeTheme === 'system' ? 'light dark' : safeTheme === 'high-contrast' ? 'dark' : safeTheme;
   let meta = doc.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
   if (!meta && doc.head) {
     meta = doc.createElement('meta');
@@ -95,24 +96,24 @@ export function applyThemePreference(theme: ThemePreference, doc: Document = doc
     meta.content = metaContent;
   }
 
-  if (theme === 'system') {
+  if (safeTheme === 'system') {
     delete doc.documentElement.dataset.theme;
   } else {
-    doc.documentElement.dataset.theme = theme;
+    doc.documentElement.dataset.theme = safeTheme;
   }
 
   const selectEl = doc.getElementById('theme-select');
   if (selectEl instanceof HTMLSelectElement) {
-    selectEl.value = theme;
+    selectEl.value = safeTheme;
   }
 
   const hintEl = doc.getElementById('theme-system-hint');
   if (hintEl) {
-    if (theme === 'system') {
+    if (safeTheme === 'system') {
       hintEl.textContent = `Follows OS preference (currently ${getSystemSchemeLabel(doc)}).`;
-    } else if (theme === 'high-contrast') {
+    } else if (safeTheme === 'high-contrast') {
       hintEl.textContent = 'Pinned to High Contrast theme (WCAG AAA contrast).';
-    } else if (theme === 'dark') {
+    } else if (safeTheme === 'dark') {
       hintEl.textContent = 'Pinned to Dark theme regardless of OS setting.';
     } else {
       hintEl.textContent = 'Pinned to Light theme regardless of OS setting.';
@@ -124,14 +125,15 @@ export function applyGogLanguagePreference(
   language: GogLanguage,
   doc: Document = document,
 ): void {
+  const safeLanguage: GogLanguage = isGogLanguage(language) ? language : 'en';
   const selectEl = doc.getElementById('gog-language-select');
   if (selectEl instanceof HTMLSelectElement) {
-    selectEl.value = language;
+    selectEl.value = safeLanguage;
   }
 
   const hintEl = doc.getElementById('gog-language-hint');
   if (hintEl) {
-    hintEl.textContent = `Changes only GOG store links on Steam pages (gog.com/${language}/game/...). Does not change extension UI language.`;
+    hintEl.textContent = `Changes only GOG store links on Steam pages (gog.com/${safeLanguage}/game/...). Does not change extension UI language.`;
   }
 }
 
@@ -357,12 +359,16 @@ export function renderStatus(status: ExtensionStatus, doc: Document = document):
     sourceEl.textContent = formatSource(status);
   }
 
-  currentTheme = status.theme;
-  writeCachedTheme(status.theme);
-  applyThemePreference(status.theme, doc);
+  const safeTheme: ThemePreference = isThemePreference(status.theme) ? status.theme : 'system';
+  currentTheme = safeTheme;
+  writeCachedTheme(safeTheme);
+  applyThemePreference(safeTheme, doc);
 
-  currentGogLanguage = status.gogLanguage;
-  applyGogLanguagePreference(status.gogLanguage, doc);
+  const safeGogLanguage: GogLanguage = isGogLanguage(status.gogLanguage)
+    ? status.gogLanguage
+    : 'en';
+  currentGogLanguage = safeGogLanguage;
+  applyGogLanguagePreference(safeGogLanguage, doc);
 }
 
 function setMessage(elementId: string, text: string, isError = false): void {
@@ -374,14 +380,43 @@ function setMessage(elementId: string, text: string, isError = false): void {
   msgEl.classList.toggle('is-error', isError);
 }
 
+const PREFERENCE_TIMEOUT_MS = 5_000;
+
+async function sendPreferenceRequest(
+  patch: Partial<ExtensionSettings>,
+): Promise<StatusResponse | undefined> {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      sendRuntimeMessage<StatusResponse | undefined>({
+        type: 'SET_PREFERENCES',
+        ...patch,
+      }),
+      new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => {
+          reject(new Error('Background worker did not respond. Please reload the extension.'));
+        }, PREFERENCE_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    if (timeoutId !== undefined) {
+      clearTimeout(timeoutId);
+    }
+  }
+}
+
 async function loadInitialStatus(): Promise<void> {
   try {
-    const response = await sendRuntimeMessage<StatusResponse>({ type: 'GET_STATUS' });
-    if (response.ok) {
+    const response = await sendRuntimeMessage<StatusResponse | undefined>({ type: 'GET_STATUS' });
+    if (response?.ok) {
       renderStatus(response.status);
       setMessage('status-message', '');
     } else {
-      setMessage('status-message', response.error, true);
+      setMessage(
+        'status-message',
+        response?.error ?? 'Unable to read extension status. Try reloading the extension.',
+        true,
+      );
     }
   } catch (error) {
     const text = error instanceof Error ? error.message : 'Unable to read extension status.';
@@ -396,8 +431,8 @@ async function handleRefresh(button: HTMLButtonElement): Promise<void> {
   setMessage('status-message', 'Rebuilding local index from remote dataset...');
 
   try {
-    const response = await sendRuntimeMessage<StatusResponse>({ type: 'REFRESH_DATA' });
-    if (response.ok) {
+    const response = await sendRuntimeMessage<StatusResponse | undefined>({ type: 'REFRESH_DATA' });
+    if (response?.ok) {
       renderStatus(response.status);
       if (response.refreshed) {
         setMessage('status-message', 'Index updated from remote dataset.');
@@ -405,7 +440,7 @@ async function handleRefresh(button: HTMLButtonElement): Promise<void> {
         setMessage('status-message', response.warning ?? 'Reloaded bundled local dataset.', true);
       }
     } else {
-      setMessage('status-message', response.error, true);
+      setMessage('status-message', response?.error ?? 'Refresh failed.', true);
     }
   } catch (error) {
     const text = error instanceof Error ? error.message : 'Refresh failed.';
@@ -427,16 +462,17 @@ async function updatePreference(
     control.disabled = true;
   }
   try {
-    const response = await sendRuntimeMessage<StatusResponse>({
-      type: 'SET_PREFERENCES',
-      ...patch,
-    });
-    if (response.ok) {
+    const response = await sendPreferenceRequest(patch);
+    if (response?.ok) {
       renderStatus(response.status);
       setMessage('settings-message', successText);
     } else {
       revert?.();
-      setMessage('settings-message', response.error, true);
+      setMessage(
+        'settings-message',
+        response?.error ?? 'Unable to update preference. Try reloading the extension.',
+        true,
+      );
     }
   } catch (error) {
     revert?.();

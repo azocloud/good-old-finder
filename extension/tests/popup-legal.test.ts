@@ -271,6 +271,30 @@ describe('popup accessible tabs and legal notices view', () => {
     applyGogLanguagePreference('zh', document);
     expect(langSelect.value).toBe('zh');
     expect(langHint.textContent).toContain('gog.com/zh/game/...');
+
+    // Falls back safely to 'en' if status omits gogLanguage (e.g. stale background worker)
+    applyGogLanguagePreference(undefined as unknown as 'en', document);
+    expect(langSelect.value).toBe('en');
+    expect(langHint.textContent).toContain('gog.com/en/game/...');
+
+    renderStatus(
+      {
+        indexedCount: 10,
+        potentialIndexedCount: 0,
+        includePotentialMatches: false,
+        autoUpdateCatalog: false,
+        enableReferralLinks: false,
+        theme: undefined as unknown as 'system',
+        gogLanguage: undefined as unknown as 'en',
+        generatedAt: null,
+        lastSyncAt: null,
+        source: 'bundled',
+        stale: false,
+      },
+      document,
+    );
+    expect(langSelect.value).toBe('en');
+    expect((document.getElementById('theme-select') as HTMLSelectElement).value).toBe('system');
   });
 
   it('shows warning icon when auto-updates are off and info icon when potential matches are off', () => {

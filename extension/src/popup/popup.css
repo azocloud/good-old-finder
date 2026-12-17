@@ -552,8 +552,13 @@ body {
   cursor: pointer;
 }
 
-.gof-select:hover {
+.gof-select:hover:not(:disabled) {
   border-color: var(--gof-accent-indicator);
+}
+
+.gof-select:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 .gof-select:focus-visible {
