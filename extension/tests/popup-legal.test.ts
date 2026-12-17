@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  applyGogLanguagePreference,
   applyThemePreference,
   initPopupTabs,
   initTooltips,
@@ -234,6 +235,7 @@ describe('popup accessible tabs and legal notices view', () => {
     // Every settings control programmatically references its visible hint
     for (const [controlId, hintId] of [
       ['theme-select', 'theme-system-hint'],
+      ['gog-language-select', 'gog-language-hint'],
       ['auto-update-toggle', 'auto-update-hint'],
       ['include-potential-toggle', 'include-potential-hint'],
       ['referral-links-toggle', 'referral-links-hint'],
@@ -243,6 +245,32 @@ describe('popup accessible tabs and legal notices view', () => {
       expect(control?.getAttribute('aria-describedby')).toBe(hintId);
       expect(hint).not.toBeNull();
     }
+  });
+
+  it('offers all supported GOG link languages and updates hint without changing UI language', () => {
+    const langSelect = document.getElementById('gog-language-select') as HTMLSelectElement;
+    const langHint = document.getElementById('gog-language-hint') as HTMLElement;
+    expect(langSelect).not.toBeNull();
+    expect(langSelect.tagName).toBe('SELECT');
+    expect(Array.from(langSelect.options).map((option) => option.value)).toEqual([
+      'en',
+      'de',
+      'pl',
+      'fr',
+      'ru',
+      'zh',
+      'es',
+    ]);
+    expect(langSelect.value).toBe('en');
+
+    applyGogLanguagePreference('de', document);
+    expect(langSelect.value).toBe('de');
+    expect(langHint.textContent).toContain('gog.com/de/game/...');
+    expect(langHint.textContent).toContain('Does not change extension UI language');
+
+    applyGogLanguagePreference('zh', document);
+    expect(langSelect.value).toBe('zh');
+    expect(langHint.textContent).toContain('gog.com/zh/game/...');
   });
 
   it('shows warning icon when auto-updates are off and info icon when potential matches are off', () => {
@@ -255,6 +283,7 @@ describe('popup accessible tabs and legal notices view', () => {
       autoUpdateCatalog: false,
       enableReferralLinks: false,
       theme: 'system',
+      gogLanguage: 'en',
       generatedAt: '2026-12-11T20:55:00Z',
       lastSyncAt: '2026-12-11T20:55:00Z',
       source: 'bundled',
@@ -301,12 +330,15 @@ describe('popup accessible tabs and legal notices view', () => {
         autoUpdateCatalog: true,
         includePotentialMatches: true,
         potentialIndexedCount: 15,
+        gogLanguage: 'de',
       },
       document,
     );
     expect(autoUpdateWarning.hidden).toBe(true);
     expect(potentialInfo.hidden).toBe(true);
     expect(potentialCount.textContent).toBe('15');
+    expect((document.getElementById('gog-language-select') as HTMLSelectElement).value).toBe('de');
+    expect(document.getElementById('gog-language-hint')?.textContent).toContain('gog.com/de/game/...');
   });
 
   it('renders disclaimers (with GitHub repo link), third-party services, data sources, project license, libraries, and filters unsafe URLs', () => {

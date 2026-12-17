@@ -205,6 +205,7 @@ describe('data-store (IndexedDB)', () => {
     expect(statusOff.autoUpdateCatalog).toBe(false);
     expect(statusOff.enableReferralLinks).toBe(false);
     expect(statusOff.theme).toBe('system');
+    expect(statusOff.gogLanguage).toBe('en');
     expect(statusOff.potentialIndexedCount).toBe(0);
 
     await setSettings({ includePotentialMatches: true }, deps);
@@ -240,16 +241,57 @@ describe('data-store (IndexedDB)', () => {
     );
   });
 
+  it('rewrites lookupApp GOG URLs using the configured gogLanguage for primary and potential matches', async () => {
+    const { deps } = createTestDeps();
+
+    await setSettings({ gogLanguage: 'de', includePotentialMatches: true }, deps);
+
+    const germanPrimary = await lookupApp('292030', deps);
+    expect(germanPrimary?.url).toBe('https://www.gog.com/de/game/the_witcher_3_wild_hunt');
+
+    const germanPotential = await lookupApp('555555', deps);
+    expect(germanPotential?.url).toBe('https://www.gog.com/de/game/potential_match_game');
+
+    await setSettings({ gogLanguage: 'fr', enableReferralLinks: true }, deps);
+
+    const frenchTagged = await lookupApp('292030', deps);
+    expect(frenchTagged?.url).toBe(
+      'https://www.gog.com/fr/game/the_witcher_3_wild_hunt?utm_source=gof-good-old-finder-extension&utm_medium=referral',
+    );
+
+    const status = await getStatus(deps);
+    expect(status.gogLanguage).toBe('fr');
+  });
+
+  it('falls back to en when stored settings omit or contain an invalid gogLanguage', async () => {
+    const { deps } = createTestDeps({
+      initialStorage: {
+        [SETTINGS_STORAGE_KEY]: {
+          includePotentialMatches: false,
+          autoUpdateCatalog: false,
+          enableReferralLinks: false,
+          theme: 'dark',
+          gogLanguage: 'unsupported',
+        },
+      },
+    });
+
+    const settings = await getSettings(deps);
+    expect(settings.gogLanguage).toBe('en');
+    expect(settings.theme).toBe('dark');
+  });
+
   it('merges partial settings patches without clobbering other preferences', async () => {
     const { deps } = createTestDeps();
     await setSettings({ autoUpdateCatalog: true, enableReferralLinks: true }, deps);
-    await setSettings({ theme: 'high-contrast' }, deps);
+    await setSettings({ theme: 'high-contrast', gogLanguage: 'es' }, deps);
 
     expect(await getSettings(deps)).toEqual({
       includePotentialMatches: false,
       autoUpdateCatalog: true,
       enableReferralLinks: true,
       theme: 'high-contrast',
+      gogLanguage: 'es',
     });
   });
 
