@@ -123,6 +123,12 @@ describe('built extension manifests and assets', () => {
       expect(packageJson.version).toBe(baseManifest.version);
 
       expect(manifest.manifest_version).toBe(3);
+      expect(manifest.default_locale).toBe('en');
+      expect(manifest.name).toBe('__MSG_extName__');
+      expect(manifest.description).toBe('__MSG_extDescription__');
+      expect((manifest.action as { default_title?: unknown } | undefined)?.default_title).toBe(
+        '__MSG_extName__',
+      );
       expect(manifest.permissions).toEqual(['storage']);
       expect(manifest.host_permissions).toEqual([
         'https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/*',
@@ -165,6 +171,39 @@ describe('built extension manifests and assets', () => {
         const iconPath = resolve(distDir, 'assets', 'icons', `icon-${size}.png`);
         expect(existsSync(iconPath)).toBe(true);
         expect(readPngDimensions(iconPath)).toEqual({ width: size, height: size });
+      }
+
+      const locales = ['en', 'de', 'es', 'fr'] as const;
+      const manifestMsgKeys = Array.from(
+        JSON.stringify(manifest).matchAll(/__MSG_([a-zA-Z0-9_@]+)__/g),
+        (match) => match[1] as string,
+      );
+      expect(manifestMsgKeys.length).toBeGreaterThan(0);
+
+      let enKeys: string[] | null = null;
+      for (const locale of locales) {
+        const messagesPath = resolve(distDir, '_locales', locale, 'messages.json');
+        expect(existsSync(messagesPath)).toBe(true);
+        const catalog = JSON.parse(readFileSync(messagesPath, 'utf8')) as Record<
+          string,
+          { message?: unknown; placeholders?: Record<string, { content?: unknown }> }
+        >;
+        const keys = Object.keys(catalog).sort();
+        expect(keys.length).toBeGreaterThan(0);
+        for (const key of keys) {
+          expect(key).toMatch(/^[a-zA-Z0-9_@]+$/);
+          const entry = catalog[key];
+          expect(typeof entry?.message).toBe('string');
+          expect((entry?.message as string).trim().length).toBeGreaterThan(0);
+        }
+        for (const msgKey of manifestMsgKeys) {
+          expect(catalog[msgKey]).toBeDefined();
+        }
+        if (enKeys === null) {
+          enKeys = keys;
+        } else {
+          expect(keys).toEqual(enKeys);
+        }
       }
 
       const dataPath = resolve(distDir, 'data', 'steam_to_gog.json');
