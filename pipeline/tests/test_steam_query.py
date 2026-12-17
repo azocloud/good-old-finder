@@ -484,3 +484,18 @@ def test_update_unmatched_retry_hydrates_gog_catalog_metadata(tmp_path: Path) ->
         assert verifiers["release_date"]["available"] is True
         assert verifiers["features"]["available"] is True
         assert verifiers["price"]["available"] is True
+
+
+@respx.mock
+def test_gog_catalog_page_uses_store_release_date_order() -> None:
+    seen_orders: list[str] = []
+
+    def _catalog(request: httpx.Request) -> httpx.Response:
+        seen_orders.append(request.url.params.get("order", ""))
+        return httpx.Response(200, json={"pages": 1, "products": []})
+
+    respx.get("https://catalog.gog.com/v1/catalog").mock(side_effect=_catalog)
+    with _make_fast_http() as http:
+        GogClient(http).fetch_catalog_page(page=1)
+
+    assert seen_orders == ["desc:storeReleaseDate"]

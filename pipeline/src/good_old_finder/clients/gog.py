@@ -14,6 +14,7 @@ from good_old_finder.search.steam_query import strip_search_edition_suffix
 
 GOG_CATALOG_URL = "https://catalog.gog.com/v1/catalog"
 GOG_PRODUCT_URL = "https://api.gog.com/products/{gog_id}"
+DEFAULT_CATALOG_ORDER = "desc:storeReleaseDate"
 
 
 def _normalize_image_url(url: str | None) -> str | None:
@@ -189,14 +190,17 @@ class GogClient:
         self._http = http
 
     def fetch_catalog_page(
-        self, page: int = 1, limit: int = 48
+        self,
+        page: int = 1,
+        limit: int = 48,
+        order: str = DEFAULT_CATALOG_ORDER,
     ) -> tuple[list[GogCatalogItem], int]:
         """Fetch a single GOG catalog page, returning (items, total_pages)."""
         params: dict[str, str | int] = {
             "limit": limit,
             "page": page,
             "productType": "in:game,pack",
-            "order": "desc:releaseDate",
+            "order": order,
         }
         resp = self._http.get(GOG_CATALOG_URL, params=params)
         payload: dict[str, Any] = resp.json()
