@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-15T14:14:37Z",
+  "generated_at": "2026-12-17T13:09:26Z",
   "matches": {
     "1313": {
       "gog_id": "1207660343",
@@ -3005,6 +3005,10 @@
     "269990": {
       "gog_id": "2039415713",
       "url": "https://www.gog.com/en/game/infinite_space_iii_sea_of_stars"
+    },
+    "270110": {
+      "gog_id": "1676307569",
+      "url": "https://www.gog.com/en/game/block_story"
     },
     "270610": {
       "gog_id": "1469845437",
@@ -16974,6 +16978,10 @@
       "gog_id": "1950350062",
       "url": "https://www.gog.com/en/game/the_expanse_a_telltale_series_deluxe_edition"
     },
+    "1708770": {
+      "gog_id": "1179639798",
+      "url": "https://www.gog.com/en/game/30_birds"
+    },
     "1709550": {
       "gog_id": "1471706990",
       "url": "https://www.gog.com/en/game/schizm"
@@ -23026,6 +23034,10 @@
       "gog_id": "1122195133",
       "url": "https://www.gog.com/en/game/holy_valkyrie_exstia_ts"
     },
+    "3509590": {
+      "gog_id": "2110506858",
+      "url": "https://www.gog.com/en/game/rogue_stradale"
+    },
     "3511540": {
       "gog_id": "1650599038",
       "url": "https://www.gog.com/en/game/veil_of_ashes"
@@ -23454,6 +23466,10 @@
       "gog_id": "2089271583",
       "url": "https://www.gog.com/en/game/shelterra_the_skyworld"
     },
+    "4818880": {
+      "gog_id": "1565043253",
+      "url": "https://www.gog.com/en/game/sakura_no_uta_to_dance_over_the_cherry_blossoms"
+    },
     "4887870": {
       "gog_id": "1598625800",
       "url": "https://www.gog.com/en/game/cat_chess_supporter_cat_edition"
@@ -23461,6 +23477,10 @@
     "4961100": {
       "gog_id": "2083551243",
       "url": "https://www.gog.com/en/game/alphadia_f"
+    },
+    "5636180": {
+      "gog_id": "1998038420",
+      "url": "https://www.gog.com/en/game/tainted_grail_a_king_foretold"
     }
   }
 }
