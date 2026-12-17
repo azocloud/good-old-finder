@@ -4,7 +4,7 @@ import {
   type DatasetMeta,
   type IdbDatasetStore,
 } from './idb-store.ts';
-import { formatGogButtonUrl, isSafeGogUrl } from './steam-parser.ts';
+import { formatGogButtonUrl, isGogLanguage, isSafeGogUrl } from './steam-parser.ts';
 import type {
   DataSource,
   ExtensionSettings,
@@ -28,6 +28,7 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   autoUpdateCatalog: false,
   enableReferralLinks: false,
   theme: 'system',
+  gogLanguage: 'en',
 };
 
 const APP_ID_RE = /^[1-9]\d*$/;
@@ -88,6 +89,7 @@ function normalizeSettings(raw: unknown): ExtensionSettings {
         ? raw.enableReferralLinks
         : DEFAULT_SETTINGS.enableReferralLinks,
     theme: isThemePreference(raw.theme) ? raw.theme : DEFAULT_SETTINGS.theme,
+    gogLanguage: isGogLanguage(raw.gogLanguage) ? raw.gogLanguage : DEFAULT_SETTINGS.gogLanguage,
   };
 }
 
@@ -281,7 +283,11 @@ export async function lookupApp(
 
   const primaryMatch = await deps.idbStore.getMatch('primary', appId);
   if (primaryMatch) {
-    const formattedUrl = formatGogButtonUrl(primaryMatch.url, settings.enableReferralLinks);
+    const formattedUrl = formatGogButtonUrl(
+      primaryMatch.url,
+      settings.enableReferralLinks,
+      settings.gogLanguage,
+    );
     if (formattedUrl) {
       return { ...primaryMatch, url: formattedUrl, tier: 'primary' };
     }
@@ -293,7 +299,11 @@ export async function lookupApp(
 
   const potentialMatch = await deps.idbStore.getMatch('potential', appId);
   if (potentialMatch) {
-    const formattedUrl = formatGogButtonUrl(potentialMatch.url, settings.enableReferralLinks);
+    const formattedUrl = formatGogButtonUrl(
+      potentialMatch.url,
+      settings.enableReferralLinks,
+      settings.gogLanguage,
+    );
     if (formattedUrl) {
       return { ...potentialMatch, url: formattedUrl, tier: 'potential' };
     }
@@ -313,6 +323,7 @@ function toExtensionStatus(
     autoUpdateCatalog: settings.autoUpdateCatalog,
     enableReferralLinks: settings.enableReferralLinks,
     theme: settings.theme,
+    gogLanguage: settings.gogLanguage,
     generatedAt: ensured.meta.generatedAt,
     lastSyncAt: ensured.meta.cachedAt,
     source: ensured.source,

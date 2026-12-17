@@ -1,7 +1,9 @@
 import { openExtensionTab, sendRuntimeMessage } from '../browser-api.ts';
+import { isGogLanguage } from '../steam-parser.ts';
 import type {
   ExtensionSettings,
   ExtensionStatus,
+  GogLanguage,
   StatusResponse,
   ThemePreference,
 } from '../types.ts';
@@ -16,6 +18,16 @@ const TAB_TITLES: Record<string, string> = {
   'tab-status': 'Status | Good Old Finder',
   'tab-settings': 'Settings | Good Old Finder',
   'tab-legal': 'Legal & Licenses | Good Old Finder',
+};
+
+const GOG_LANGUAGE_LABELS: Record<GogLanguage, string> = {
+  en: 'English (en)',
+  de: 'German (de)',
+  pl: 'Polish (pl)',
+  fr: 'French (fr)',
+  ru: 'Russian (ru)',
+  zh: 'Chinese (zh)',
+  es: 'Spanish (es)',
 };
 
 function isThemePreference(value: unknown): value is ThemePreference {
@@ -105,6 +117,21 @@ export function applyThemePreference(theme: ThemePreference, doc: Document = doc
     } else {
       hintEl.textContent = 'Pinned to Light theme regardless of OS setting.';
     }
+  }
+}
+
+export function applyGogLanguagePreference(
+  language: GogLanguage,
+  doc: Document = document,
+): void {
+  const selectEl = doc.getElementById('gog-language-select');
+  if (selectEl instanceof HTMLSelectElement) {
+    selectEl.value = language;
+  }
+
+  const hintEl = doc.getElementById('gog-language-hint');
+  if (hintEl) {
+    hintEl.textContent = `Changes only GOG store links on Steam pages (gog.com/${language}/game/...). Does not change extension UI language.`;
   }
 }
 
@@ -333,6 +360,9 @@ export function renderStatus(status: ExtensionStatus, doc: Document = document):
   currentTheme = status.theme;
   writeCachedTheme(status.theme);
   applyThemePreference(status.theme, doc);
+
+  currentGogLanguage = status.gogLanguage;
+  applyGogLanguagePreference(status.gogLanguage, doc);
 }
 
 function setMessage(elementId: string, text: string, isError = false): void {
@@ -420,6 +450,7 @@ async function updatePreference(
 }
 
 let currentTheme: ThemePreference = readCachedTheme();
+let currentGogLanguage: GogLanguage = 'en';
 if (typeof document !== 'undefined') {
   applyThemePreference(currentTheme);
 }
@@ -427,6 +458,7 @@ if (typeof document !== 'undefined') {
 document.addEventListener('DOMContentLoaded', () => {
   initViewMode(document);
   applyThemePreference(currentTheme);
+  applyGogLanguagePreference(currentGogLanguage);
   initTooltips(document);
 
   const openTabBtn = document.getElementById('open-tab-btn');
@@ -507,6 +539,28 @@ document.addEventListener('DOMContentLoaded', () => {
           currentTheme = prevTheme;
           writeCachedTheme(prevTheme);
           applyThemePreference(prevTheme);
+        },
+      );
+    });
+  }
+
+  const gogLanguageSelect = document.getElementById('gog-language-select');
+  if (gogLanguageSelect instanceof HTMLSelectElement) {
+    gogLanguageSelect.addEventListener('change', () => {
+      if (!isGogLanguage(gogLanguageSelect.value)) {
+        return;
+      }
+      const prevLanguage = currentGogLanguage;
+      const nextLanguage = gogLanguageSelect.value;
+      currentGogLanguage = nextLanguage;
+      applyGogLanguagePreference(nextLanguage);
+      void updatePreference(
+        { gogLanguage: nextLanguage },
+        `GOG link language set to ${GOG_LANGUAGE_LABELS[nextLanguage]}.`,
+        gogLanguageSelect,
+        () => {
+          currentGogLanguage = prevLanguage;
+          applyGogLanguagePreference(prevLanguage);
         },
       );
     });

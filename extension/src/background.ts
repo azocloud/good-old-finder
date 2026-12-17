@@ -1,5 +1,6 @@
 import { registerInstalledListener, registerMessageListener } from './browser-api.ts';
 import { getStatus, lookupApp, refreshDataset, reseedFromBundle, setSettings } from './data-store.ts';
+import { isGogLanguage } from './steam-parser.ts';
 import type { ExtensionSettings, RuntimeRequest, RuntimeResponse, ThemePreference } from './types.ts';
 
 function isThemePreference(value: unknown): value is ThemePreference {
@@ -17,6 +18,7 @@ function isRuntimeRequest(value: unknown): value is RuntimeRequest {
     autoUpdateCatalog?: unknown;
     enableReferralLinks?: unknown;
     theme?: unknown;
+    gogLanguage?: unknown;
   };
   if (msg.type === 'GET_STATUS' || msg.type === 'REFRESH_DATA') {
     return true;
@@ -29,7 +31,8 @@ function isRuntimeRequest(value: unknown): value is RuntimeRequest {
     const hasAutoUpdate = msg.autoUpdateCatalog !== undefined;
     const hasReferral = msg.enableReferralLinks !== undefined;
     const hasTheme = msg.theme !== undefined;
-    if (!hasPotential && !hasAutoUpdate && !hasReferral && !hasTheme) {
+    const hasGogLanguage = msg.gogLanguage !== undefined;
+    if (!hasPotential && !hasAutoUpdate && !hasReferral && !hasTheme && !hasGogLanguage) {
       return false;
     }
     if (hasPotential && typeof msg.includePotentialMatches !== 'boolean') {
@@ -42,6 +45,9 @@ function isRuntimeRequest(value: unknown): value is RuntimeRequest {
       return false;
     }
     if (hasTheme && !isThemePreference(msg.theme)) {
+      return false;
+    }
+    if (hasGogLanguage && !isGogLanguage(msg.gogLanguage)) {
       return false;
     }
     return true;
@@ -87,6 +93,9 @@ export async function handleRuntimeMessage(
       }
       if (message.theme !== undefined) {
         patch.theme = message.theme;
+      }
+      if (message.gogLanguage !== undefined) {
+        patch.gogLanguage = message.gogLanguage;
       }
       await setSettings(patch);
       const status = await getStatus();

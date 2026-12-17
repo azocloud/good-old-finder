@@ -14,11 +14,14 @@ export interface SteamToGogData {
 
 export type ThemePreference = 'system' | 'light' | 'dark' | 'high-contrast';
 
+export type GogLanguage = 'en' | 'de' | 'pl' | 'fr' | 'ru' | 'zh' | 'es';
+
 export interface ExtensionSettings {
   includePotentialMatches: boolean;
   autoUpdateCatalog: boolean;
   enableReferralLinks: boolean;
   theme: ThemePreference;
+  gogLanguage: GogLanguage;
 }
 
 export type DataSource = 'cache' | 'bundled' | 'remote';
@@ -30,6 +33,7 @@ export interface ExtensionStatus {
   autoUpdateCatalog: boolean;
   enableReferralLinks: boolean;
   theme: ThemePreference;
+  gogLanguage: GogLanguage;
   generatedAt: string | null;
   lastSyncAt: string | null;
   source: DataSource | 'uninitialized';
@@ -46,6 +50,7 @@ export type RuntimeRequest =
       autoUpdateCatalog?: boolean;
       enableReferralLinks?: boolean;
       theme?: ThemePreference;
+      gogLanguage?: GogLanguage;
     };
 
 export type LookupAppResponse =

@@ -139,6 +139,24 @@
       </div>
 
       <div class="gof-preference">
+        <div class="gof-select-row">
+          <label class="gof-select-label" for="gog-language-select">GOG link language</label>
+          <select id="gog-language-select" name="gof-gog-language" class="gof-select" aria-describedby="gog-language-hint">
+            <option value="en" selected>English (en)</option>
+            <option value="de">German (de)</option>
+            <option value="pl">Polish (pl)</option>
+            <option value="fr">French (fr)</option>
+            <option value="ru">Russian (ru)</option>
+            <option value="zh">Chinese (zh)</option>
+            <option value="es">Spanish (es)</option>
+          </select>
+        </div>
+        <p id="gog-language-hint" class="gof-setting-hint">
+          Changes only GOG store links on Steam pages (gog.com/en/game/...). Does not change extension UI language.
+        </p>
+      </div>
+
+      <div class="gof-preference">
         <label class="gof-toggle-label" for="auto-update-toggle">
           <input type="checkbox" id="auto-update-toggle" class="gof-toggle-input" aria-describedby="auto-update-hint">
           <span>Automatic catalog updates</span>
