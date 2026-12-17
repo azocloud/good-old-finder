@@ -71,7 +71,7 @@
    - Committed JSON files under `data/` contain only IDs, titles/URLs where specified by contract, timestamps, match status/scores, and retry schedules. See [data-contracts.md](./data-contracts.md) and [licenses-and-data.md](./licenses-and-data.md).
 
 3. **Weekly Incremental Updates, Probabilistic Retry Queue & Matched Rechecking**
-   - Rather than re-crawling all Steam/GOG titles every week, `gog_catalog_cache.json` tracks already-processed GOG IDs and `unmatched_gog.json` schedules dynamic retries (`min(50, 1 + Exp(mean = 2^(c-1)))` weeks) drained by a weekly priority queue (`--retry-batch-size`, default `100`, with a 6-day cooldown guard).
+   - Rather than re-crawling all Steam/GOG titles every week, `gog_catalog_cache.json` tracks already-processed GOG IDs and `unmatched_gog.json` schedules dynamic retries (`min(50, 1 + Exp(mean = 2^(c-1)))` weeks) drained by a weekly priority queue that tops up each `update` run to an exact total `--batch-size` (default `100`: new GOG games first, then soonest unmatched entries by `next_check_at ASC`).
    - Existing matched entries can also be periodically re-verified in bounded batches via `recheck-matched` using position-independent, inverse-score weighted random sampling (`(1 - score + 0.01)^p`) with configurable score bounds and decision-model exclusions.
 
 4. **Human-in-the-Loop Determinism**

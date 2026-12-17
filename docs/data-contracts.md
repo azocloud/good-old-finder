@@ -104,9 +104,9 @@ Tracks GOG games that did not yet match a Steam game, using descending-importanc
     $$\Delta t = \min\!\Big(50,\; 1 + \text{Exp}\big(\text{mean} = 2^{\text{check\_count} - 1}\big)\Big) \quad \text{(weeks)}$$
   - Constants: `RETRY_MIN_WEEKS = 1.0`, `RETRY_MAX_WEEKS = 50.0`, `RETRY_GROWTH_BASE = 2.0`.
   - Every unmatched entry waits at least **1 week** and at most **50 weeks** (guaranteeing re-evaluation within a year while naturally spreading retries over time as `check_count` grows).
-- Weekly priority-queue batch selection (`update --retry-batch-size N`, default `100`):
-  - Eligible entries are those with `last_checked_at <= now - 6 days` (preventing same-week double-checks) or explicitly already due (`next_check_at <= now`, e.g., queued by `sync-missing`), ordered by `next_check_at ASC` and capped at `retry_batch_size`.
-  - Overdue entries sort to the top automatically; any remaining slots in the batch are filled smoothly with the next soonest entries.
+- Weekly priority-queue batch selection (`update --batch-size N` / `--retry-batch-size N`, default `100`):
+  - `update` treats `--batch-size` as the **exact total budget** for the run (new GOG releases first, then topped up with remaining slots `batch_size - new_games` from `unmatched_gog.json`, never exceeding `batch_size` and always filling up to `batch_size` unless fewer total games are available).
+  - Unmatched retries prioritize entries past the 6-day cooldown (`last_checked_at <= now - 6 days`) or explicitly already due (`next_check_at <= now`, e.g., queued by `sync-missing`) ordered by `next_check_at ASC`, and top up any still-unfilled slots from the remaining entries in `unmatched_gog.json` ordered by `next_check_at ASC` (excluding entries already processed in the same run).
 
 ---
 
