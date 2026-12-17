@@ -310,6 +310,9 @@ def test_orchestrator_recheck_matched_updates_cache_preserves_sync_state_and_log
     store.save_all(cache, UnmatchedGogData(), SteamToGogData(), overrides=overrides)
 
     # Mock live GOG + Steam APIs for 101 (remains matched) and 102 (becomes unmatched).
+    respx.get("https://catalog.gog.com/v1/catalog").mock(
+        return_value=httpx.Response(200, json={"pages": 1, "products": []})
+    )
     respx.get("https://api.gog.com/products/101").mock(
         return_value=httpx.Response(
             200,
@@ -372,6 +375,14 @@ def test_orchestrator_recheck_matched_updates_cache_preserves_sync_state_and_log
         "https://store.steampowered.com/api/storesearch/",
         params={"term": "false positive classic", "l": "english", "cc": "US"},
     ).mock(return_value=httpx.Response(200, json={"items": []}))
+    respx.get(
+        "https://store.steampowered.com/api/storesearch/",
+        params={"term": "game 102", "l": "english", "cc": "US"},
+    ).mock(return_value=httpx.Response(200, json={"items": []}))
+    respx.get(
+        "https://store.steampowered.com/api/appdetails",
+        params={"appids": "999999", "l": "english", "cc": "US"},
+    ).mock(return_value=httpx.Response(200, json={"999999": {"success": False}}))
 
     log_path = tmp_path / DEFAULT_MATCH_LOG_FILENAME
     ref_now = datetime(2026, 12, 17, 12, 0, tzinfo=UTC)
@@ -424,6 +435,9 @@ def test_orchestrator_recheck_matched_decision_model_and_quota_checkpoint(tmp_pa
     )
     store.save_all(cache, UnmatchedGogData(), SteamToGogData())
 
+    respx.get("https://catalog.gog.com/v1/catalog").mock(
+        return_value=httpx.Response(200, json={"pages": 1, "products": []})
+    )
     for gog_id, title, appid in [("201", "Alpha Game", 111), ("202", "Beta Game", 222)]:
         respx.get(f"https://api.gog.com/products/{gog_id}").mock(
             return_value=httpx.Response(
@@ -571,6 +585,9 @@ def test_cli_recheck_matched_and_validation(tmp_path: Path) -> None:
     )
     store.save_all(cache, UnmatchedGogData(), SteamToGogData())
 
+    respx.get("https://catalog.gog.com/v1/catalog").mock(
+        return_value=httpx.Response(200, json={"pages": 1, "products": []})
+    )
     respx.get("https://api.gog.com/products/301").mock(
         return_value=httpx.Response(
             200,
