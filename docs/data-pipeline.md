@@ -8,7 +8,7 @@ The Python `>=3.12` data pipeline (`good_old_finder`, managed with `uv`) builds 
 
 ### Stage 1: Candidate Retrieval
 - **Initial Seeding (`seed`)**: Uses a local-only copy of `kolioaris/steam-games` (`all.parquet` via Polars or `all_appid_name.csv`). The `local_index` builds a minimal inverted token/trigram index and reranks with `rapidfuzz` using **only `appid` and `name`** to return the top-K (default 5) Steam candidates.
-- **Weekly Incremental Update (`update`)**: Queries the live Steam public search API (`storesearch`, top 5) only for **newly seen GOG IDs** and the **most urgent retry batch** (`--retry-batch-size`, default `100`) in `data/unmatched_gog.json`.
+- **Weekly Incremental Update (`update`)**: Queries the live Steam public search API (`storesearch`, top 5, with progressive edition/bundle/subtitle/GOG-slug fallback queries) only for **newly seen GOG IDs** and the **most urgent retry batch** (`--retry-batch-size`, default `100`) in `data/unmatched_gog.json`. Unmatched retries and `verify-pending` backfill hydrate transient GOG metadata from `catalog.gog.com` so all 10 verifiers remain active.
 - **Periodic Matched-Game Recheck (`recheck-matched`)**: Pre-selects a score-weighted random batch (`--batch-size`, default `100`) of already matched games from `data/gog_catalog_cache.json` and re-verifies each game one by one against live GOG and Steam APIs (optionally with `--with-decision-model`).
 
 ### Stage 2: Transient Detail Fetching
@@ -160,7 +160,7 @@ The JSON below represents the **logical input handed to any decision model** whe
   "questions": {
     "best_candidate": {
       "type": "choice",
-      "instructions": "Select the single Steam candidate that is the exact same video game as the GOG game, or 'none' if none of the candidates is the same game. When `attached_images` are provided, use them to compare cover/header/screenshot artwork carefully even when aspect ratios or screenshot orders differ.",
+      "instructions": "Select the single Steam candidate that is the same video game as the GOG game, or 'none' if none of the candidates is the same game. Full-game editions or bundles on GOG (such as Deluxe, Digital Deluxe, Complete, Ultimate, GOTY, Gold, Platinum, Definitive, Enhanced, or Anthology editions that include the base game) SHOULD match the corresponding base game's Steam AppID, because Steam sells those editions as store bundles on the base game page rather than separate AppIDs. Standalone DLCs, supporter/upgrade packs, skin/item packs, demos, soundtracks, artbooks, and sequels MUST be rejected ('none'). When `attached_images` are provided, use them to compare cover/header/screenshot artwork carefully even when aspect ratios or screenshot orders differ.",
       "criteria": {
         "none": "None of the Steam candidates is the same video game as the GOG game.",
         "app_292030": "Steam AppID 292030: The Witcher 3: Wild Hunt (heuristic score 0.76)",
@@ -169,9 +169,9 @@ The JSON below represents the **logical input handed to any decision model** whe
     },
     "is_match": {
       "type": "noul",
-      "instructions": "Is the best matching Steam candidate genuinely the same video game as the GOG game (not a sequel, DLC, soundtrack, demo, or unrelated game)? When `attached_images` are provided, verify visual artwork consistency even across different aspect ratios or screenshot orders.",
+      "instructions": "Is the best matching Steam candidate genuinely the same video game as the GOG game? Full-game editions or bundles on GOG (Deluxe, Digital Deluxe, Complete, Ultimate, GOTY, Gold, Platinum, Definitive, Enhanced, Anthology) count as a match to the Steam base game AppID, whereas standalone DLCs, upgrade/skin/item packs, demos, soundtracks, artbooks, sequels, or unrelated games do NOT. When `attached_images` are provided, verify visual artwork consistency even across different aspect ratios or screenshot orders.",
       "criteria": {
-        "true": "Yes, the selected Steam candidate is genuinely the exact same video game.",
+        "true": "Yes, the selected Steam candidate is genuinely the same video game.",
         "false": "No, none of the Steam candidates is the same video game as the GOG game."
       }
     }

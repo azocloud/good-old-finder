@@ -35,7 +35,7 @@ Single primary lookup file served to and bundled with the browser extension.
 
 - `version`: integer (`1`).
 - `generated_at`: UTC ISO-8601 timestamp (`YYYY-MM-DDTHH:MM:SSZ`).
-- `matches`: object keyed by Steam `app_id` string, sorted numerically (`int(appid)` ascending).
+- `matches`: object keyed by Steam `app_id` string, sorted numerically (`int(appid)` ascending). When multiple GOG catalog entries map to the same Steam `app_id` (e.g., Standard vs. Deluxe/Ultimate editions), full-game entries outrank non-base artifacts (demos/upgrades/DLCs) and standard/base GOG editions receive a `+0.15` preference bonus over special/bundle editions while sole special editions remain linked normally.
   - `gog_id`: string GOG product ID.
   - `url`: validated `https://www.gog.com/...` or `https://gog.com/...` store URL.
 
