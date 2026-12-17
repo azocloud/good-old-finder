@@ -198,7 +198,7 @@ cd pipeline && uv run gof-pipeline seed \
 ## 3. Weekly Updates (Incremental, No Dataset Required)
 
 Weekly `update` does **not** use `data/all.parquet` (which becomes stale over time). Instead it:
-1. Scans the GOG catalog newest-first (`desc:releaseDate`) and **stops automatically once it sees `3` consecutive prior-known GOG games** from earlier runs (`known_streak_stop=3`, or a zero-new page) — never re-downloading the full GOG catalog.
+1. Scans the GOG catalog ordered by GOG store release date newest-first (`desc:storeReleaseDate`, so newly added classic games and `releaseDate: null` bundles land on page 1 instead of behind future placeholders) and **stops automatically once it sees `3` consecutive prior-known GOG games** from earlier runs (`known_streak_stop=3`, or a zero-new page) — never re-downloading the full GOG catalog.
 2. Uses the live Steam Store Search API (`storesearch`) + App Details API (`appdetails`) for newly added GOG games and the most urgent priority-queue batch in `data/unmatched_gog.json` (probabilistic `min(50, 1 + Exp(mean = 2^(c-1)))` weeks schedule, 6-day cooldown guard, configurable via `--retry-batch-size`, default `100`).
 3. When `--with-decision-model` is passed, also backfills any cached entries with `decision_verified: false`, while skipping entries already verified in prior weeks.
 

@@ -13,7 +13,7 @@ The Python `>=3.12` data pipeline (`good_old_finder`, managed with `uv`) builds 
 
 ### Stage 2: Transient Detail Fetching
 For the GOG game and its top-K Steam candidates, full details are fetched **transiently in memory** from official public APIs:
-- **GOG Catalog API**: `https://catalog.gog.com/v1/catalog?limit=48&page={page}&productType=in:game,pack&order=desc:releaseDate`
+- **GOG Catalog API**: `https://catalog.gog.com/v1/catalog?limit=48&page={page}&productType=in:game,pack&order=desc:storeReleaseDate`
 - **GOG Product API**: `https://api.gog.com/products/{gog_id}?expand=description,screenshots` (resolving `{formatter}` in screenshot URLs to `ggvgm`)
 - **Steam Store Search API**: `https://store.steampowered.com/api/storesearch/?term={query}&l=english&cc=US`
 - **Steam App Details API**: `https://store.steampowered.com/api/appdetails?appids={appid}&l=english&cc=US`
@@ -220,7 +220,7 @@ Because `update` only checks new GOG releases and unmatched retries, `recheck-ma
   - Checkpoints atomically after every finished game (`--checkpoint-every 1`), writes `match_log.sqlite3` audit entries (`run_type="recheck-matched"`), handles `Ctrl+C`/`SIGTERM`/API-quota (`--decision-rpd`) stops cleanly, and leaves `sync_state.in_progress_run` untouched so interrupted `seed`/`update` runs remain resumable.
 
 ### Weekly `update` Watermark Early-Stop
-`update` scans the GOG catalog ordered newest-first (`desc:releaseDate`) and never re-downloads the entire catalog once caught up:
+`update` scans the GOG catalog ordered by GOG store addition date newest-first (`desc:storeReleaseDate`, rather than original historical `releaseDate`, so newly added classic games and bundles with `releaseDate: null` appear at the top of page 1 instead of behind upcoming placeholders) and never re-downloads the entire catalog once caught up:
 - Each GOG catalog entry checks whether its `first_seen_at` timestamp predates `in_progress_run.started_at` (ignoring games already processed earlier within the **same** interrupted run).
 - When `max_pages` is unset, scanning stops immediately (`reached_watermark = True`) as soon as it sees **`known_streak_stop = 3` consecutive prior-known GOG games** (or finishes a page containing zero new games and at least one prior-known game).
 - Once the watermark or final page is reached, `in_progress_run.catalog_done` is set to `true` and saved so any subsequent resume jumps straight to due unmatched retries and `--with-decision-model` backfill without re-scanning catalog pages.
