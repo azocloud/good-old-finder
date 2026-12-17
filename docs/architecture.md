@@ -70,8 +70,9 @@
    - Full third-party game details (descriptions, screenshots, pricing, reviews, tags, developers, platforms, features, supported languages) are fetched transiently in memory for verification and immediately discarded.
    - Committed JSON files under `data/` contain only IDs, titles/URLs where specified by contract, timestamps, match status/scores, and retry schedules. See [data-contracts.md](./data-contracts.md) and [licenses-and-data.md](./licenses-and-data.md).
 
-3. **Weekly Incremental Updates with Probabilistic Retry Queue**
+3. **Weekly Incremental Updates, Probabilistic Retry Queue & Matched Rechecking**
    - Rather than re-crawling all Steam/GOG titles every week, `gog_catalog_cache.json` tracks already-processed GOG IDs and `unmatched_gog.json` schedules dynamic retries (`min(50, 1 + Exp(mean = 2^(c-1)))` weeks) drained by a weekly priority queue (`--retry-batch-size`, default `100`, with a 6-day cooldown guard).
+   - Existing matched entries can also be periodically re-verified in bounded batches via `recheck-matched` using position-independent, inverse-score weighted random sampling (`(1 - score + 0.01)^p`) with configurable score bounds and decision-model exclusions.
 
 4. **Human-in-the-Loop Determinism**
    - Edge cases (editions, bundles, false positives, regional variants) are resolved deterministically via `data/manual_overrides.json` without modifying matcher heuristics or re-running API scrapes.

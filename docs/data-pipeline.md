@@ -9,6 +9,7 @@ The Python `>=3.12` data pipeline (`good_old_finder`, managed with `uv`) builds 
 ### Stage 1: Candidate Retrieval
 - **Initial Seeding (`seed`)**: Uses a local-only copy of `kolioaris/steam-games` (`all.parquet` via Polars or `all_appid_name.csv`). The `local_index` builds a minimal inverted token/trigram index and reranks with `rapidfuzz` using **only `appid` and `name`** to return the top-K (default 5) Steam candidates.
 - **Weekly Incremental Update (`update`)**: Queries the live Steam public search API (`storesearch`, top 5) only for **newly seen GOG IDs** and the **most urgent retry batch** (`--retry-batch-size`, default `100`) in `data/unmatched_gog.json`.
+- **Periodic Matched-Game Recheck (`recheck-matched`)**: Pre-selects a score-weighted random batch (`--batch-size`, default `100`) of already matched games from `data/gog_catalog_cache.json` and re-verifies each game one by one against live GOG and Steam APIs (optionally with `--with-decision-model`).
 
 ### Stage 2: Transient Detail Fetching
 For the GOG game and its top-K Steam candidates, full details are fetched **transiently in memory** from official public APIs:
@@ -199,6 +200,25 @@ To avoid wasteful re-crawling and ensure long runs survive interruptions without
    - Entries must satisfy `last_checked_at <= now - 6 days` (protecting against same-week double-checks) or be explicitly already due (`next_check_at <= now`, such as entries queued by `sync-missing`).
    - Overdue entries sort to the top automatically; free slots up to `--retry-batch-size` are smoothly filled with the next soonest entries.
 
+### Score-Weighted Recheck of Existing Matched Games (`recheck-matched`)
+
+Because `update` only checks new GOG releases and unmatched retries, `recheck-matched` periodically audits already matched games in `data/gog_catalog_cache.json` against fresh live GOG & Steam API data (with optional `--with-decision-model`):
+
+- **Eligibility Filters:**
+  - Selects cached entries with `status == "matched"` (add `--include-potential` to also include `potential_match` entries), skipping human-pinned `manual_overrides.json` entries (`force_match` / `force_exclude_gog`).
+  - Filters by cached `match_score` range `[--min-score, --max-score]` (default **`[0.00, 0.95]`**, covering all non-auto-accept matches below `AUTO_ACCEPT_SCORE = 0.95`; pass `--max-score 1.0` to include auto-accepted scores too).
+  - Supports `--exclude-decision-model` (repeatable or comma-separated, e.g. `--exclude-decision-model gemini/gemini-decision-2 --exclude-decision-model hf/d3-mini`) to skip entries already verified (`decision_verified: true`) by specific models. Aliases resolve to canonical stored names (`hf/d3-mini` and `d3-mini` both match cached `vllm-sr/d3-mini`), and sentinel values like `auto_high_score` are also supported.
+- **Inverse-Score Weight Function (`storage/recheck_sampler.py`):**
+  - Each eligible entry receives a strictly positive sampling weight based solely on its cached `match_score`:
+    $$w(s) = (1 - \operatorname{clamp}(s, 0, 1) + 0.01)^p \quad (\text{default } p = 3.0\text{ via }\texttt{--weight-power})$$
+  - Lower-confidence matches have dramatically higher selection probability than near-`0.95` matches (e.g., at $p=3.0$, a `0.50` match is ~100x more likely to be picked than a `0.90` match and ~600x more likely than a `0.95` match; `--weight-power 0.0` samples uniformly).
+- **Position-Independent Pre-Selection (Efraimidis–Spirakis Sampling Without Replacement):**
+  - Before making any API call, every eligible game across the entire `gog_catalog_cache.json` draws an independent exponential priority key $E_i = -\ln(U_i) / w(s_i)$ with $U_i \sim \text{Uniform}(0, 1]$.
+  - Taking the `batch_size` smallest keys is mathematically identical to sequential weighted sampling without replacement and guarantees **zero positional bias** — entries near the end of the cache have the exact same selection probability as identical-score entries at the start.
+- **Sequential Live Verification & Safe State:**
+  - Each pre-selected game is then re-checked 1 by 1 via live GOG product details + Steam `storesearch` + `appdetails`, with atomic per-game checkpointing (`--checkpoint-every 1`), `match_log.sqlite3` audit logging (`run_type="recheck-matched"`), and clean `Ctrl+C`/`SIGTERM`/API-quota (`--decision-rpd`) stops.
+  - Leaves `sync_state.in_progress_run` untouched so interrupted `seed`/`update` runs remain resumable.
+
 ### Weekly `update` Watermark Early-Stop
 `update` scans the GOG catalog ordered newest-first (`desc:releaseDate`) and never re-downloads the entire catalog once caught up:
 - Each GOG catalog entry checks whether its `first_seen_at` timestamp predates `in_progress_run.started_at` (ignoring games already processed earlier within the **same** interrupted run).
@@ -232,7 +252,7 @@ Every write to `data/*.json` uses atomic file replacement and passes through a *
 
 ### Local-Only SQLite Match Audit Log (`match_log.sqlite3`)
 
-By default, `seed`, `update`, `verify-pending`, `demo`, and `match-one` append structured per-game diagnostics to `<data_dir>/match_log.sqlite3` (`<output_dir>/match_log.sqlite3` for `demo`). Pass `--log-file PATH` to override the path or `--no-log-file` to disable audit logging.
+By default, `seed`, `update`, `verify-pending`, `recheck-matched`, `demo`, and `match-one` append structured per-game diagnostics to `<data_dir>/match_log.sqlite3` (`<output_dir>/match_log.sqlite3` for `demo`). Pass `--log-file PATH` to override the path or `--no-log-file` to disable audit logging.
 
 - **Local-only & gitignored:** Excluded via `data/match_log.sqlite3*` and `*.sqlite3*` so it is never committed.
 - **SQLite WAL & $O(\log N)$ lookup:** Uses SQLite WAL mode with indexes on `gog_id`, `steam_appid`, and `placement` for instant $O(\log N)$ lookup by GOG ID without reading the whole log file.
@@ -244,7 +264,7 @@ By default, `seed`, `update`, `verify-pending`, `demo`, and `match-one` append s
 
 Run from `pipeline/` via `uv run gof-pipeline <subcommand>` (note: `--data-dir` and `inspect-log`'s `--log-file` default to `data` and `data/match_log.sqlite3` relative to the current working directory, so pass `--data-dir ../data` / `--log-file ../data/match_log.sqlite3` when running inside `pipeline/`):
 
-Shared decision model options accepted by `demo`, `seed`, `update`, `verify-pending` (always enabled), and `match-one`:
+Shared decision model options accepted by `demo`, `seed`, `update`, `verify-pending` (always enabled), `recheck-matched`, and `match-one`:
 - `--decision-model SPEC` (alias `--decision-model-id`, default `hf/d3-mini`) — `<provider>/<model>` specifier (e.g., `hf/d3-mini`, `hf/vllm-sr/d3-mini`, `gemini/gemini-decision-2`).
 - `--decision-threshold FLOAT` (default `0.55`) — Minimum `noul` probability to accept a primary match.
 - `--verify-low-score / --no-verify-low-score` (default enabled) — Also query the decision model on `< 0.20` heuristic scores to populate `steam_to_gog_potential.json`.
@@ -257,13 +277,14 @@ Commands:
 - `seed --dataset PATH [--data-dir data] [--max-pages INT] [--limit INT] [--no-images] [--with-decision-model] [DECISION OPTIONS] [--checkpoint-every INT] [--resume|--fresh] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Initial bulk match against a local `kolioaris/steam-games` dataset. Checkpoints every `N` games (`--checkpoint-every`, default `1`) and resumes from `sync_state.in_progress_run` by default (`--resume`; pass `--fresh` to restart from page `1`). *(Never run automatically without explicit intent.)*
 - `update [--data-dir data] [--max-pages INT] [--limit INT] [--retry-batch-size INT] [--no-images] [--with-decision-model] [DECISION OPTIONS] [--checkpoint-every INT] [--resume|--fresh] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Weekly incremental update for new GOG catalog entries (stopping early at `known_streak_stop=3` prior-known games), priority-queue unmatched retries (up to `--retry-batch-size`, default `100`), and (with `--with-decision-model`) unverified cache backfill. Resumes from `sync_state.in_progress_run` by default (`--resume`; pass `--fresh` to restart).
 - `verify-pending [--data-dir data] [--limit INT] [--no-images] [DECISION OPTIONS] [--checkpoint-every INT] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Run the selected decision model verifier on cached games that have `decision_verified=false`, checkpointing every `N` games (default `1`).
+- `recheck-matched [--data-dir data] [--batch-size INT] [--min-score FLOAT] [--max-score FLOAT] [--exclude-decision-model STR ...] [--include-potential|--no-include-potential] [--weight-power FLOAT] [--seed INT] [--no-images] [--with-decision-model] [DECISION OPTIONS] [--checkpoint-every INT] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Pre-select a position-independent, inverse-score weighted random batch of already matched cached games (default `--batch-size 100`, score range `[0.0, 0.95]`, weight power `3.0`) and re-verify each one against live GOG & Steam APIs (with optional decision model and per-game atomic checkpointing).
 - `sync-missing [--data-dir data] [--max-pages INT] [-v|--verbose] [-q|--quiet]` — Audit GOG catalog index pages (`catalog.gog.com` only) and queue any GOG IDs absent from `gog_catalog_cache.json`, `unmatched_gog.json`, and `manual_overrides.json` into `unmatched_gog.json` (`check_count=1`, immediately due) for the next `update` run, leaving `gog_catalog_cache.json` and `sync_state.in_progress_run` untouched. Also available via `make pipeline-sync-missing`.
 - `apply-overrides [--data-dir data] [-v|--verbose] [-q|--quiet]` — Deterministically regenerate `steam_to_gog.json` and `steam_to_gog_potential.json` from `gog_catalog_cache.json` + `manual_overrides.json`.
 - `match-one GOG_ID [--dataset PATH] [--no-images] [--with-decision-model] [DECISION OPTIONS] [--log-file PATH] [--no-log-file] [-v|--verbose] [-q|--quiet]` — Match or inspect a single GOG product ID against Steam and print the verifier breakdown.
 - `inspect-log [GOG_ID] [--steam-appid INT] [--placement STR] [--run-type STR] [--log-file PATH] [--limit INT] [--json|--pretty]` — Query `<data_dir>/match_log.sqlite3` using indexed lookups (`O(log N)` by `GOG_ID`, `--steam-appid`, or `--placement` in `steam_to_gog`, `steam_to_gog_potential`, `unmatched_gog`, `excluded`; also filterable by `--run-type` and `--limit`). Defaults `--log-file` to `data/match_log.sqlite3` relative to CWD (pass `--log-file ../data/match_log.sqlite3` from `pipeline/`, or use `make pipeline-inspect-log GOG_ID=<id>` from the repo root).
 - `gpu-info` — Print PyTorch/Transformers availability, ROCm HIP vs CUDA backend, and visible GPU device names (zero model downloads).
 
-All pipeline commands print live Rich progress bars (on interactive terminals) and step-by-step per-game match logs by default (`--verbose` / `-v` adds candidate shortlists, verifier breakdowns, and checkpoint notices; `--quiet` / `-q` suppresses intermediate logs for cron jobs). Interrupting `seed`, `update`, `verify-pending`, or `sync-missing` with `Ctrl+C` or `SIGTERM` flushes the latest atomic checkpoint, prints how to resume/continue, and exits with status `130`.
+All pipeline commands print live Rich progress bars (on interactive terminals) and step-by-step per-game match logs by default (`--verbose` / `-v` adds candidate shortlists, verifier breakdowns, and checkpoint notices; `--quiet` / `-q` suppresses intermediate logs for cron jobs). Interrupting `seed`, `update`, `verify-pending`, `recheck-matched`, or `sync-missing` with `Ctrl+C` or `SIGTERM` flushes the latest atomic checkpoint, prints how to resume/continue, and exits with status `130`.
 
 ---
 

@@ -286,6 +286,45 @@ make pipeline-verify-pending-gemini DECISION_RPM=200 DECISION_TPM=50000 DECISION
 # cd pipeline && uv run gof-pipeline verify-pending --data-dir ../data --decision-model gemini/gemini-decision-2 --decision-rpm 200 --decision-tpm 50000 --decision-rpd 10000
 ```
 
+#### Optional: Recheck Existing Matched Games (`recheck-matched`)
+
+To periodically audit already matched games in `data/gog_catalog_cache.json` against fresh live GOG & Steam API data (with lower-scoring matches weighted much more heavily than high-scoring matches, using position-independent Efraimidis–Spirakis weighted sampling without replacement across the full cache):
+
+```bash
+# Heuristics only (defaults: batch_size=100, score=[0.0, 0.95], weight_power=3.0):
+make pipeline-recheck-matched
+make pipeline-recheck-matched RECHECK_BATCH_SIZE=50 RECHECK_MIN_SCORE=0.5 RECHECK_MAX_SCORE=0.85
+
+# With local HF decision model (CPU or GPU):
+make pipeline-recheck-matched-decision RECHECK_BATCH_SIZE=100
+make pipeline-recheck-matched-decision-gpu RECHECK_BATCH_SIZE=100 RECHECK_EXCLUDE_MODELS=gemini/gemini-decision-2
+
+# With Gemini Decisions API, skipping games already verified by Gemini or auto_high_score:
+export GEMINI_API_KEY="your-gemini-api-key"
+make pipeline-recheck-matched-decision-gemini \
+  RECHECK_BATCH_SIZE=100 \
+  RECHECK_MIN_SCORE=0.4 \
+  RECHECK_MAX_SCORE=0.85 \
+  RECHECK_EXCLUDE_MODELS=gemini/gemini-decision-2,auto_high_score \
+  DECISION_RPD=1000
+
+# Direct CLI (repeatable --exclude-decision-model, optional --include-potential / --seed):
+cd pipeline && uv run gof-pipeline recheck-matched \
+  --data-dir ../data \
+  --batch-size 100 \
+  --min-score 0.5 \
+  --max-score 0.85 \
+  --exclude-decision-model gemini/gemini-decision-2 \
+  --exclude-decision-model hf/d3-mini \
+  --with-decision-model \
+  --decision-model gemini/gemini-decision-2
+```
+
+> [!TIP]
+> - The entire batch is pre-selected across all eligible entries in `data/gog_catalog_cache.json` before any API call is made, so games near the end of the cache have the exact same selection probability as identical-score games at the beginning.
+> - `--exclude-decision-model` normalizes model aliases (`hf/d3-mini` and `d3-mini` match cached `vllm-sr/d3-mini`) and accepts either repeated flags or comma-separated values.
+> - Progress is checkpointed atomically after every finished game (`--checkpoint-every 1`), audit entries are written to `data/match_log.sqlite3` with `run_type="recheck-matched"`, and `sync_state.in_progress_run` is never modified.
+
 #### Optional: Audit & Queue Missing GOG Catalog Entries (`sync-missing`)
 
 If an interrupted `seed` or historical gap left older GOG catalog titles missing from `data/gog_catalog_cache.json`, run `sync-missing` to scan the GOG catalog index (`catalog.gog.com` only; no `/products/{id}` or Steam API calls) and queue any missing GOG IDs into `data/unmatched_gog.json` as immediately due without modifying `data/gog_catalog_cache.json` or `sync_state.in_progress_run`:
@@ -370,12 +409,12 @@ On the next `update` run (`make pipeline-update` or `make pipeline-update-decisi
 
 ## 5. Inspecting Match Decisions (`match_log.sqlite3` & `inspect-log`)
 
-By default, `seed`, `update`, `verify-pending`, `demo`, and `match-one` automatically append a structured per-game audit log to `<data_dir>/match_log.sqlite3` (for `demo`, `<output_dir>/match_log.sqlite3`).
+By default, `seed`, `update`, `verify-pending`, `recheck-matched`, `demo`, and `match-one` automatically append a structured per-game audit log to `<data_dir>/match_log.sqlite3` (for `demo`, `<output_dir>/match_log.sqlite3`).
 
 - **Local-only & gitignored:** Excluded from Git via `data/match_log.sqlite3*` and `*.sqlite3*` (including WAL/SHM files) so it is never committed.
 - **SQLite WAL & $O(\log N)$ lookup:** Uses SQLite WAL mode with indexes on `gog_id`, `steam_appid`, and `placement` for instant $O(\log N)$ lookup by GOG ID without reading the whole log file.
 - **Pipeline-generated diagnostics only:** Enforces the same forbidden-key guard as `data/*.json` (no third-party descriptions, images, prices, reviews, etc.) and records: candidate shortlist, all **10** individual verifier scores/details per candidate, combined scores, decision model verdict (`choice_key`, candidate probabilities, `noul` confidence, image count / text-only fallback), exact `decision_band`, `placement` (`steam_to_gog`, `steam_to_gog_potential`, `unmatched_gog`, `excluded`), timestamps, `next_check_at`, and per-game duration.
-- **Override or disable logging:** Pass `--log-file PATH` to write to a custom SQLite path or `--no-log-file` to disable audit logging on `seed`, `update`, `verify-pending`, `demo`, and `match-one`.
+- **Override or disable logging:** Pass `--log-file PATH` to write to a custom SQLite path or `--no-log-file` to disable audit logging on `seed`, `update`, `verify-pending`, `recheck-matched`, `demo`, and `match-one`.
 
 ### Querying the Audit Log (`inspect-log`)
 
@@ -391,6 +430,7 @@ cd pipeline && uv run gof-pipeline inspect-log 1207664643 --log-file ../data/mat
 # Filter by Steam App ID, placement, or run type, or emit JSON:
 cd pipeline && uv run gof-pipeline inspect-log --steam-appid 292030 --log-file ../data/match_log.sqlite3
 cd pipeline && uv run gof-pipeline inspect-log --placement steam_to_gog_potential --limit 10 --log-file ../data/match_log.sqlite3
+cd pipeline && uv run gof-pipeline inspect-log --run-type recheck-matched --limit 10 --log-file ../data/match_log.sqlite3
 cd pipeline && uv run gof-pipeline inspect-log 1207664643 --json --log-file ../data/match_log.sqlite3
 ```
 

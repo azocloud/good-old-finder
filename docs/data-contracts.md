@@ -158,11 +158,11 @@ Minimal catalog index used for weekly incremental updates so previously processe
 
 ## 5. Local-Only Match Audit Log (`<data_dir>/match_log.sqlite3`)
 
-By default, `seed`, `update`, `verify-pending`, `demo`, and `match-one` write a structured per-game audit trail to `<data_dir>/match_log.sqlite3` (or `<output_dir>/match_log.sqlite3` for `demo`; configurable via `--log-file PATH` or disabled with `--no-log-file`).
+By default, `seed`, `update`, `verify-pending`, `recheck-matched`, `demo`, and `match-one` write a structured per-game audit trail to `<data_dir>/match_log.sqlite3` (or `<output_dir>/match_log.sqlite3` for `demo`; configurable via `--log-file PATH` or disabled with `--no-log-file`).
 
 - **Never committed / local-only:** Excluded from Git via `data/match_log.sqlite3*` and `*.sqlite3*` (including WAL/SHM sidecar files) so it is never staged or redistributed.
 - **SQLite WAL & $O(\log N)$ indexed lookups:** Opened in SQLite WAL mode (`PRAGMA journal_mode=WAL`) with indexes on `gog_id`, `steam_appid`, and `placement` for instant $O(\log N)$ lookup by GOG ID (via `gof-pipeline inspect-log`) without scanning the entire log file.
 - **Strict pipeline-diagnostics-only invariant:** Passes the same runtime forbidden-key guard before serialization and stores **only** pipeline-generated diagnostics — **never** third-party descriptions, images, prices, reviews, tags, or developer/publisher lists:
-  - Run & identity metadata: `logged_at` timestamp, `run_type` (`seed`, `update`, `verify-pending`, `demo`, `match-one`), `gog_id`, `gog_title`, `gog_url`, `search_mode`, and per-game `duration_ms`.
+  - Run & identity metadata: `logged_at` timestamp, `run_type` (`seed`, `update`, `verify-pending`, `recheck-matched`, `demo`, `match-one`), `gog_id`, `gog_title`, `gog_url`, `search_mode`, and per-game `duration_ms`.
   - Routing & outcome: `placement` (`steam_to_gog`, `steam_to_gog_potential`, `unmatched_gog`, `excluded`), `matched`, `match_tier`, `steam_appid`, `combined_score`, `decision_band` (`no_candidates`, `heuristic_only`, `auto_high_score`, `band_b_uncertain`, `band_c_low_score`, `band_c_skipped`), `decision_verified`, `decision_model`, `decision_confidence`, `manual_status`, `next_check_at`, `reason`, and `candidate_count`.
   - Structured diagnostics payload (`payload_json`): candidate shortlist, all **10** individual verifier scores and details per candidate (stored as `{name, score, available, details}` lists), selected verifiers, decision model verdict (`choice_key`, candidate `choice_probabilities`, `noul` confidence/probability, `images_sent` count, and `text_only_fallback` flag), `excluded_steam_candidates`, and `steam_details_missing`.
