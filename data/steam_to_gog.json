@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-17T14:33:10Z",
+  "generated_at": "2026-12-17T15:51:31Z",
   "matches": {
     "1313": {
       "gog_id": "1207660343",
@@ -14210,6 +14210,10 @@
       "gog_id": "1410636168",
       "url": "https://www.gog.com/en/game/first_racer"
     },
+    "1366590": {
+      "gog_id": "1138778887",
+      "url": "https://www.gog.com/en/game/study_steady"
+    },
     "1367160": {
       "gog_id": "1465732730",
       "url": "https://www.gog.com/en/game/wetlands"
@@ -16926,6 +16930,10 @@
       "gog_id": "1807870850",
       "url": "https://www.gog.com/en/game/hail_to_the_rainbow"
     },
+    "1699480": {
+      "gog_id": "1264010457",
+      "url": "https://www.gog.com/en/game/kletka"
+    },
     "1700300": {
       "gog_id": "1924007385",
       "url": "https://www.gog.com/en/game/world_warfare_economics"
@@ -18717,6 +18725,10 @@
     "2008420": {
       "gog_id": "2035081143",
       "url": "https://www.gog.com/en/game/flashback_2"
+    },
+    "2008750": {
+      "gog_id": "1154804755",
+      "url": "https://www.gog.com/en/game/wing_commander_iv_the_price_of_freedom_30th_anniversary_edition"
     },
     "2009860": {
       "gog_id": "2081458325",
@@ -20623,8 +20635,8 @@
       "url": "https://www.gog.com/en/game/shantytown"
     },
     "2436870": {
-      "gog_id": "2064423652",
-      "url": "https://www.gog.com/en/game/sigilfarer_bundle"
+      "gog_id": "1088623297",
+      "url": "https://www.gog.com/en/game/sigilfarer"
     },
     "2438090": {
       "gog_id": "1719273768",
@@ -21457,6 +21469,10 @@
     "2712550": {
       "gog_id": "1327002601",
       "url": "https://www.gog.com/en/game/the_shell_part_ii_purgatorio"
+    },
+    "2713120": {
+      "gog_id": "1135844628",
+      "url": "https://www.gog.com/en/game/furyball_rogue_revenge"
     },
     "2714600": {
       "gog_id": "1377032007",
@@ -22858,6 +22874,10 @@
       "gog_id": "1824838352",
       "url": "https://www.gog.com/en/game/jaleco_sports_goal"
     },
+    "3399120": {
+      "gog_id": "1154313281",
+      "url": "https://www.gog.com/en/game/jaleco_sports_goal_two"
+    },
     "3399900": {
       "gog_id": "1542193913",
       "url": "https://www.gog.com/en/game/hellslave_ii_judgment_of_the_archon"
@@ -23322,6 +23342,10 @@
       "gog_id": "2120510293",
       "url": "https://www.gog.com/en/game/heavenly_island"
     },
+    "3782910": {
+      "gog_id": "1093142706",
+      "url": "https://www.gog.com/en/game/goblin_nest"
+    },
     "3783210": {
       "gog_id": "1790237640",
       "url": "https://www.gog.com/en/game/60_minutes_to_extinction_escape_room"
@@ -23422,6 +23446,14 @@
       "gog_id": "1127187147",
       "url": "https://www.gog.com/en/game/avernum_4_greed_and_glory"
     },
+    "3883050": {
+      "gog_id": "1146209589",
+      "url": "https://www.gog.com/en/game/monkeys"
+    },
+    "3886200": {
+      "gog_id": "1113044635",
+      "url": "https://www.gog.com/en/game/brokenlore_dont_lie_digital_deluxe_bundle"
+    },
     "3888420": {
       "gog_id": "1994955151",
       "url": "https://www.gog.com/en/game/kumarn_the_wandering_spirit"
@@ -23454,6 +23486,10 @@
       "gog_id": "1397903409",
       "url": "https://www.gog.com/en/game/swipepi"
     },
+    "3944610": {
+      "gog_id": "1109245127",
+      "url": "https://www.gog.com/en/game/i_have_known_you"
+    },
     "3946810": {
       "gog_id": "2042584692",
       "url": "https://www.gog.com/en/game/the_seven_days_i_spent_with_you"
@@ -23470,6 +23506,14 @@
       "gog_id": "1901045068",
       "url": "https://www.gog.com/en/game/alchemortis"
     },
+    "4057050": {
+      "gog_id": "1109872905",
+      "url": "https://www.gog.com/en/game/heroines_through_my_lens"
+    },
+    "4139440": {
+      "gog_id": "1169152159",
+      "url": "https://www.gog.com/en/game/botlings"
+    },
     "4163030": {
       "gog_id": "1097605061",
       "url": "https://www.gog.com/en/game/cat_chess"
@@ -23481,6 +23525,14 @@
     "4271160": {
       "gog_id": "1666341340",
       "url": "https://www.gog.com/en/game/zero_stress_king_idle_defense"
+    },
+    "4553370": {
+      "gog_id": "1106360719",
+      "url": "https://www.gog.com/en/game/sombras_negative_frames"
+    },
+    "4626180": {
+      "gog_id": "1126603301",
+      "url": "https://www.gog.com/en/game/interns"
     },
     "4770220": {
       "gog_id": "2089271583",
