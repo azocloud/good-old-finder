@@ -1,5 +1,16 @@
 """Atomic persistence and minimal-cache enforcement for data/*.json."""
 
+from good_old_finder.storage.recheck_sampler import (
+    DEFAULT_RECHECK_BATCH_SIZE,
+    DEFAULT_RECHECK_MAX_SCORE,
+    DEFAULT_RECHECK_MIN_SCORE,
+    DEFAULT_RECHECK_WEIGHT_POWER,
+    RECHECK_WEIGHT_EPSILON,
+    RecheckSelection,
+    compute_recheck_weight,
+    normalize_excluded_decision_models,
+    select_matched_recheck_batch,
+)
 from good_old_finder.storage.retry_schedule import (
     DEFAULT_RETRY_BATCH_SIZE,
     RETRY_GROWTH_BASE,
@@ -22,20 +33,29 @@ from good_old_finder.storage.store import (
 )
 
 __all__ = [
+    "DEFAULT_RECHECK_BATCH_SIZE",
+    "DEFAULT_RECHECK_MAX_SCORE",
+    "DEFAULT_RECHECK_MIN_SCORE",
+    "DEFAULT_RECHECK_WEIGHT_POWER",
     "DEFAULT_RETRY_BATCH_SIZE",
     "DataStore",
     "FORBIDDEN_PERSISTENCE_KEYS",
     "ForbiddenMetadataError",
+    "RECHECK_WEIGHT_EPSILON",
     "RETRY_GROWTH_BASE",
     "RETRY_MAX_WEEKS",
     "RETRY_MIN_COOLDOWN_DAYS",
     "RETRY_MIN_WEEKS",
+    "RecheckSelection",
     "apply_overrides_and_build_output",
     "apply_overrides_and_build_outputs",
     "assert_no_forbidden_keys",
     "compute_next_check_at",
+    "compute_recheck_weight",
     "load_json_model",
+    "normalize_excluded_decision_models",
     "sample_retry_wait_weeks",
     "save_json_atomic",
+    "select_matched_recheck_batch",
     "select_unmatched_retry_batch",
 ]
