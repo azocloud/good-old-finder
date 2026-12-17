@@ -302,6 +302,15 @@ class PipelineOrchestrator:
             missing_details=missing_details, next_check_at=next_check_at,
         )
 
+    def _hydrate_stub(self, gog_id: str, title: str, url: str) -> GogCatalogItem:
+        """Hydrate a minimal cached entry via catalog.gog.com so all 10 verifiers work."""
+        fetch_fn = getattr(self.gog, "fetch_catalog_item", None)
+        if callable(fetch_fn):
+            hydrated = fetch_fn(gog_id, title)
+            if isinstance(hydrated, GogCatalogItem):
+                return hydrated
+        return GogCatalogItem(gog_id=gog_id, title=title, url=url)
+
     def _status_line(self, summary: RunSummary, current_title: str = "") -> str:
         counts = (
             f"matched={summary.matched} potential={summary.potential_matched} "
@@ -532,12 +541,14 @@ class PipelineOrchestrator:
                     hit_limit = True
                     break
                 entry = cache.games[gog_id]
-                stub = GogCatalogItem(gog_id=entry.gog_id, title=entry.title, url=entry.url)
+                stub = self._hydrate_stub(entry.gog_id, entry.title, entry.url)
+                extra_appids = [entry.steam_appid] if entry.steam_appid is not None else None
                 before = summary.processed
                 bar.set_status(self._status_line(summary, stub.title))
                 self._process_item(
                     stub, cache, unmatched, overrides, excluded_steam,
                     use_live_search, ref_now, summary, run_type=run_type,
+                    extra_candidate_appids=extra_appids,
                 )
                 if (
                     summary.processed > before
@@ -724,9 +735,7 @@ class PipelineOrchestrator:
                             hit_limit = True
                             break
                         entry = unmatched.entries[gog_id]
-                        stub = GogCatalogItem(
-                            gog_id=entry.gog_id, title=entry.title, url=entry.url
-                        )
+                        stub = self._hydrate_stub(entry.gog_id, entry.title, entry.url)
                         before_processed = summary.processed
                         processed_ids.add(gog_id)
                         retry_bar.set_status(self._status_line(summary, stub.title))

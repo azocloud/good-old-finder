@@ -348,18 +348,28 @@ def build_d3_request(
         "best_candidate": {
             "type": "choice",
             "instructions": (
-                "Select the single Steam candidate that is the exact same video game as the "
-                "GOG game, or 'none' if none of the candidates is the same game. "
-                "When `attached_images` are provided, use them to compare cover/header/screenshot "
-                "artwork carefully even when aspect ratios or screenshot orders differ."
+                "Select the single Steam candidate that is the same video game as the GOG game, "
+                "or 'none' if none of the candidates is the same game. "
+                "Full-game editions or bundles on GOG (such as Deluxe, Digital Deluxe, Complete, "
+                "Ultimate, GOTY, Gold, Platinum, Definitive, Enhanced, or Anthology editions "
+                "that include the base game) SHOULD match the corresponding base game's Steam "
+                "AppID, because Steam sells those editions as store bundles on the base game "
+                "page rather than separate AppIDs. Standalone DLCs, supporter/upgrade packs, "
+                "skin/item packs, demos, soundtracks, artbooks, and sequels MUST be rejected "
+                "('none'). When `attached_images` are provided, use them to compare "
+                "cover/header/screenshot artwork carefully even when aspect ratios or screenshot "
+                "orders differ."
             ),
             "criteria": choice_criteria,
         },
         "is_match": {
             "type": "noul",
             "instructions": (
-                "Is the best matching Steam candidate genuinely the same video game as the "
-                "GOG game (not a sequel, DLC, soundtrack, demo, or unrelated game)? "
+                "Is the best matching Steam candidate genuinely the same video game as the GOG "
+                "game? Full-game editions or bundles on GOG (Deluxe, Digital Deluxe, Complete, "
+                "Ultimate, GOTY, Gold, Platinum, Definitive, Enhanced, Anthology) count as a "
+                "match to the Steam base game AppID, whereas standalone DLCs, upgrade/skin/item "
+                "packs, demos, soundtracks, artbooks, sequels, or unrelated games do NOT. "
                 "When `attached_images` are provided, verify visual artwork consistency "
                 "even across different aspect ratios or screenshot orders."
             ),

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import tempfile
 from datetime import datetime
 from pathlib import Path
@@ -65,6 +66,41 @@ FORBIDDEN_PERSISTENCE_KEYS: frozenset[str] = frozenset(
 
 class ForbiddenMetadataError(ValueError):
     """Raised when serialized data/*.json contains forbidden third-party metadata keys."""
+
+
+_NON_BASE_TITLE_RE = re.compile(
+    r"\b("
+    r"demo|prologue|playtest|trial|beta|upgrade|soundtrack|ost|artbook|"
+    r"season\s+pass|dlcs?|expansion|item\s+set|skin\s+pack|skins"
+    r")\b",
+    re.IGNORECASE,
+)
+_SPECIAL_EDITION_TITLE_RE = re.compile(
+    r"(?:\+|\b("
+    r"deluxe|ultimate|complete|goty|game\s+of\s+the\s+year|gold|platinum|"
+    r"definitive|enhanced|anniversary|collector'?s|special|premium|starter|"
+    r"royal|anthology|trilogy|collection|bundle|pack|edition|supporter|director'?s\s+cut"
+    r")\b)",
+    re.IGNORECASE,
+)
+BASE_EDITION_COLLISION_BONUS: float = 0.15
+
+
+def _steam_collision_rank(title: str, score: float) -> tuple[int, float, float]:
+    """Rank colliding GOG entries mapped to the same Steam AppID.
+
+    1. Non-base artifacts (demos, upgrades, DLCs, soundtracks, artbooks) always lose to
+       full-game releases.
+    2. Among full-game releases, standard/base GOG editions get a +0.15 effective score
+       bonus over special/bundle editions (Deluxe, Ultimate, Complete, GOTY, etc.), so
+       Steam links to the standard GOG edition when both exist while still allowing a
+       much higher-scoring special edition (e.g. a distinct remake) or sole edition to win.
+    """
+    if _NON_BASE_TITLE_RE.search(title):
+        return (0, score, score)
+    is_special = bool(_SPECIAL_EDITION_TITLE_RE.search(title))
+    effective_score = score if is_special else (score + BASE_EDITION_COLLISION_BONUS)
+    return (1, effective_score, score)
 
 
 def assert_no_forbidden_keys(payload: Any, path: str = "$") -> None:
@@ -141,8 +177,8 @@ def apply_overrides_and_build_outputs(
     excluded_steam = set(overrides.force_exclude_steam.keys())
     generated_at = utc_now_iso(now)
 
-    # Track best automated match per Steam appid (highest match_score wins on collision).
-    best_by_steam: dict[str, tuple[float, SteamToGogEntry]] = {}
+    # Track best automated match per Steam appid (prefer standard base GOG edition on collision).
+    best_by_steam: dict[str, tuple[tuple[int, float, float], SteamToGogEntry]] = {}
     for gog_id, game in cache.games.items():
         if gog_id in excluded_gog or gog_id in overrides.force_match:
             continue
@@ -152,10 +188,11 @@ def apply_overrides_and_build_outputs(
         if steam_key in excluded_steam:
             continue
         score = game.match_score if game.match_score is not None else 0.0
+        rank = _steam_collision_rank(game.title, score)
         entry = SteamToGogEntry(gog_id=gog_id, url=game.url)
         existing = best_by_steam.get(steam_key)
-        if existing is None or score > existing[0]:
-            best_by_steam[steam_key] = (score, entry)
+        if existing is None or rank > existing[0]:
+            best_by_steam[steam_key] = (rank, entry)
 
     matches: dict[str, SteamToGogEntry] = {
         steam_key: entry for steam_key, (_, entry) in best_by_steam.items()
@@ -178,7 +215,7 @@ def apply_overrides_and_build_outputs(
     )
 
     # Potential matches: only entries with status == "potential_match" not present in primary.
-    best_potential_by_steam: dict[str, tuple[float, SteamToGogEntry]] = {}
+    best_potential_by_steam: dict[str, tuple[tuple[int, float, float], SteamToGogEntry]] = {}
     for gog_id, game in cache.games.items():
         if gog_id in excluded_gog or gog_id in overrides.force_match:
             continue
@@ -192,10 +229,11 @@ def apply_overrides_and_build_outputs(
             if game.decision_confidence is not None
             else (game.match_score if game.match_score is not None else 0.0)
         )
+        rank = _steam_collision_rank(game.title, rank_score)
         entry = SteamToGogEntry(gog_id=gog_id, url=game.url)
         existing_pot = best_potential_by_steam.get(steam_key)
-        if existing_pot is None or rank_score > existing_pot[0]:
-            best_potential_by_steam[steam_key] = (rank_score, entry)
+        if existing_pot is None or rank > existing_pot[0]:
+            best_potential_by_steam[steam_key] = (rank, entry)
 
     potential_matches = {
         steam_key: entry

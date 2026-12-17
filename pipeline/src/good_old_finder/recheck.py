@@ -8,7 +8,6 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from good_old_finder.matchers.decision_rate_limiter import DecisionQuotaExhaustedError
-from good_old_finder.models import GogCatalogItem
 from good_old_finder.storage.recheck_sampler import (
     DEFAULT_RECHECK_BATCH_SIZE,
     DEFAULT_RECHECK_MAX_SCORE,
@@ -103,10 +102,7 @@ def run_recheck_matched(
                 prev_status = entry.status
                 prev_appid = entry.steam_appid
                 prev_score = entry.match_score
-                hydrated = orch.gog.fetch_catalog_item(entry.gog_id, entry.title)
-                stub = hydrated or GogCatalogItem(
-                    gog_id=entry.gog_id, title=entry.title, url=entry.url
-                )
+                stub = orch._hydrate_stub(entry.gog_id, entry.title, entry.url)
                 extra_appids = [entry.steam_appid] if entry.steam_appid is not None else None
                 bar.set_status(orch._status_line(summary, stub.title))
                 orch._process_item(
