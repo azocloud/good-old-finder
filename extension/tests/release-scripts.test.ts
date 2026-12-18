@@ -46,7 +46,7 @@ describe('check-release-version.mjs', () => {
     const outputFile = join(dir, 'github_output.txt');
     const summaryFile = join(dir, 'github_summary.md');
 
-    const stdout = execFileSync(process.execPath, [checkVersionScript, '--tag', 'v0.1.0'], {
+    const stdout = execFileSync(process.execPath, [checkVersionScript, '--tag', 'v0.2.0'], {
       env: {
         ...process.env,
         GITHUB_OUTPUT: outputFile,
@@ -55,13 +55,13 @@ describe('check-release-version.mjs', () => {
       encoding: 'utf8',
     });
 
-    expect(stdout).toContain('matches extension version "0.1.0"');
+    expect(stdout).toContain('matches extension version "0.2.0"');
     const outputs = parseGithubOutputs(readFileSync(outputFile, 'utf8'));
     expect(outputs).toEqual({
       should_release: 'true',
-      version: '0.1.0',
-      tag: 'v0.1.0',
-      normalized_tag: '0.1.0',
+      version: '0.2.0',
+      tag: 'v0.2.0',
+      normalized_tag: '0.2.0',
       package_in_sync: 'true',
     });
     expect(readFileSync(summaryFile, 'utf8')).toContain('proceeding with build, signing, and release');
@@ -74,7 +74,7 @@ describe('check-release-version.mjs', () => {
     execFileSync(process.execPath, [checkVersionScript], {
       env: {
         ...process.env,
-        GITHUB_REF_NAME: '0.1.0',
+        GITHUB_REF_NAME: '0.2.0',
         GITHUB_OUTPUT: outputFile,
       },
       encoding: 'utf8',
@@ -82,7 +82,7 @@ describe('check-release-version.mjs', () => {
 
     const outputs = parseGithubOutputs(readFileSync(outputFile, 'utf8'));
     expect(outputs.should_release).toBe('true');
-    expect(outputs.normalized_tag).toBe('0.1.0');
+    expect(outputs.normalized_tag).toBe('0.2.0');
   });
 
   it('skips cleanly (exit 0, should_release=false) when tag version does not match', () => {
@@ -90,7 +90,7 @@ describe('check-release-version.mjs', () => {
     const outputFile = join(dir, 'github_output.txt');
     const summaryFile = join(dir, 'github_summary.md');
 
-    const stdout = execFileSync(process.execPath, [checkVersionScript, '--tag', 'v0.2.0'], {
+    const stdout = execFileSync(process.execPath, [checkVersionScript, '--tag', 'v0.3.0'], {
       env: {
         ...process.env,
         GITHUB_OUTPUT: outputFile,
@@ -99,11 +99,11 @@ describe('check-release-version.mjs', () => {
       encoding: 'utf8',
     });
 
-    expect(stdout).toContain('Skipping release: pushed tag "v0.2.0"');
+    expect(stdout).toContain('Skipping release: pushed tag "v0.3.0"');
     const outputs = parseGithubOutputs(readFileSync(outputFile, 'utf8'));
     expect(outputs.should_release).toBe('false');
-    expect(outputs.version).toBe('0.1.0');
-    expect(outputs.normalized_tag).toBe('0.2.0');
+    expect(outputs.version).toBe('0.2.0');
+    expect(outputs.normalized_tag).toBe('0.3.0');
     expect(readFileSync(summaryFile, 'utf8')).toContain('Skipped cleanly');
   });
 
@@ -111,7 +111,7 @@ describe('check-release-version.mjs', () => {
     const dir = makeTempDir();
     const outputFile = join(dir, 'github_output.txt');
 
-    for (const tag of ['vv0.1.0', 'data-2026-12-12']) {
+    for (const tag of ['vv0.2.0', 'data-2026-12-12']) {
       writeFileSync(outputFile, '', 'utf8');
       execFileSync(process.execPath, [checkVersionScript, '--tag', tag], {
         env: {

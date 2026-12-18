@@ -1,6 +1,6 @@
 {
   "name": "good-old-finder-extension",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Cross-browser Manifest V3 extension showing GOG store links on Steam game pages",
   "type": "module",

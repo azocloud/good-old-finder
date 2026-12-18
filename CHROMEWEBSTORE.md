@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Good Old Finder
 
-> Last Updated: 2026-12-11
+> Last Updated: 2026-12-18
 
 ## Store Listing
 
@@ -61,8 +61,8 @@ English
 
 | Permission | Type | Justification |
 |------------|------|---------------|
-| `storage` | permissions | Stores the Steam-to-GOG game mapping table, optional potential-matches preference, and last sync timestamp locally in `storage.local` so lookups work instantly and offline without re-downloading the catalog on every page load. |
-| `https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/*` | host_permissions | Allows the extension to download updated versions of the static `data/steam_to_gog.json` (and optional `data/steam_to_gog_potential.json` if enabled) catalog files on a 24-hour refresh cycle or when the user clicks "Refresh" in the popup. |
+| `storage` | permissions | Stores user preferences (theme, GOG link language, optional features) locally in `storage.local` while the game catalog is cached locally in IndexedDB so lookups work instantly and offline without network access. |
+| `https://cdn.jsdelivr.net/*` | optional_host_permissions | Not requested at install time. Requested at runtime only when the user manually clicks "Refresh Data" or enables "Automatic catalog updates" in Settings, allowing the extension to fetch updated `data/steam_to_gog.json` (and `data/steam_to_gog_potential.json`) catalog snapshots from jsDelivr CDN. |
 
 ## Privacy & Data Use
 
@@ -117,7 +117,8 @@ https://github.com/azocloud/good-old-finder
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.1.0 | 2026-12-11 | Initial Chrome & Firefox MV3 release | Draft |
+| 0.2.0 | 2026-12-18 | Move jsDelivr CDN to `optional_host_permissions` (prompted only on manual refresh or enabling automatic catalog updates), add GOG link language setting, add automatic i18n localization (`en`, `de`, `es`, `fr`), and include `google-genai` in the bundled license manifest | Draft |
+| 0.1.0 | 2026-12-11 | Initial Chrome & Firefox MV3 release | Published |
 
 ## Review Notes
 
