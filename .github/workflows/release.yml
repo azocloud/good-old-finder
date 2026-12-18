@@ -25,12 +25,13 @@ jobs:
       package_in_sync: ${{ steps.check.outputs.package_in_sync }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '24.14.0'
+          package-manager-cache: false
 
       - name: Compare pushed tag against extension version
         id: check
@@ -53,10 +54,10 @@ jobs:
       firefox_download_url: ${{ steps.firefox_meta.outputs.firefox_download_url }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '24.14.0'
           cache: 'npm'
@@ -79,10 +80,22 @@ jobs:
             echo "CI never mutates repository versions. Please keep both files in sync before tagging."
             exit 1
           fi
-          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+          TRIMMED_ISSUER="$(printf '%s' "$AMO_JWT_ISSUER" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          TRIMMED_SECRET="$(printf '%s' "$AMO_JWT_SECRET" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          if [ -z "$TRIMMED_ISSUER" ] || [ -z "$TRIMMED_SECRET" ]; then
             echo "Error: AMO_JWT_ISSUER and AMO_JWT_SECRET repository secrets must be configured."
             echo "See docs/PUBLISHING.md for step-by-step setup instructions."
             exit 1
+          fi
+          if [ "$TRIMMED_ISSUER" = "$TRIMMED_SECRET" ]; then
+            echo "Error: AMO_JWT_ISSUER and AMO_JWT_SECRET must not be identical."
+            exit 1
+          fi
+          if [ "$AMO_JWT_ISSUER" != "$TRIMMED_ISSUER" ]; then
+            echo "::warning::AMO_JWT_ISSUER contains leading/trailing whitespace or line breaks; it will be trimmed before signing."
+          fi
+          if [ "$AMO_JWT_SECRET" != "$TRIMMED_SECRET" ]; then
+            echo "::warning::AMO_JWT_SECRET contains leading/trailing whitespace or line breaks; it will be trimmed before signing."
           fi
 
       - name: Install extension dependencies
@@ -147,6 +160,9 @@ jobs:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
+          WEB_EXT_API_KEY="$(printf '%s' "$WEB_EXT_API_KEY" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          WEB_EXT_API_SECRET="$(printf '%s' "$WEB_EXT_API_SECRET" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          export WEB_EXT_API_KEY WEB_EXT_API_SECRET
           mkdir -p /tmp/signed-firefox
           extension/node_modules/.bin/web-ext sign \
             --channel=unlisted \
@@ -165,7 +181,7 @@ jobs:
           cp "${xpis[0]}" /tmp/release-artifacts/good-old-finder-firefox.xpi
 
       - name: Preserve signed release artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: extension-release-${{ needs.version-gate.outputs.version }}
           path: /tmp/release-artifacts/
@@ -231,14 +247,15 @@ jobs:
       contents: write
     steps:
       - name: Checkout main branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '24.14.0'
+          package-manager-cache: false
 
       - name: Update extension/updates.json manifest
         env:
