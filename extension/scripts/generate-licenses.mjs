@@ -11,7 +11,7 @@ const THIRD_PARTY_SERVICES = [
   {
     name: 'jsDelivr CDN (Prospect One)',
     purpose:
-      'Optional delivery of static game-index JSON files (when you click Refresh Data or opt into automatic catalog updates) and Firefox self-hosted extension update checks.',
+      'Optional delivery of static game-index JSON files (when you click Refresh Data or enable automatic catalog updates). The Firefox version also uses jsDelivr to check for extension updates.',
     data_protection:
       'Automatic catalog updates are disabled by default. When contacted, jsDelivr processes standard HTTP connection metadata (such as IP address, user agent, and requested static file path) to serve cached files. Good Old Finder never sends visited Steam pages, browsing history, or user identifiers.',
     url: 'https://www.jsdelivr.com/',
