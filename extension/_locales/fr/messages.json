@@ -527,6 +527,18 @@
     "message": "L'actualisation distante a échoué ou a renvoyé des données invalides ; le jeu de données local inclus a été rechargé.",
     "description": "Warning returned when remote refresh fails and bundled data is restored."
   },
+  "warningRemotePermissionMissing": {
+    "message": "L'autorisation d'accéder au CDN jsDelivr est requise pour récupérer les mises à jour distantes du catalogue.",
+    "description": "Warning returned when a remote refresh is attempted without jsDelivr host permission."
+  },
+  "msgPermissionDeniedRefresh": {
+    "message": "L'accès au CDN jsDelivr n'a pas été accordé. Actualisation des données annulée.",
+    "description": "Error message shown when the user denies optional jsDelivr permission on manual Refresh Data."
+  },
+  "msgPermissionDeniedAutoUpdate": {
+    "message": "L'accès au CDN jsDelivr n'a pas été accordé. Les mises à jour automatiques du catalogue restent désactivées.",
+    "description": "Error message shown when the user denies optional jsDelivr permission when enabling automatic catalog updates."
+  },
   "errorUnsupportedRequest": {
     "message": "Requête de l'extension non prise en charge.",
     "description": "Error returned by the background listener for unrecognized messages."

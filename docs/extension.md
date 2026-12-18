@@ -35,7 +35,7 @@ All source files live under `extension/src/`:
 ## 2. Manifests & Permissions
 
 Base and browser-specific manifests live in `extension/manifests/`:
-- `base.json` — Shared MV3 metadata, `permissions: ["storage"]`, `host_permissions: ["https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/*"]`, content script on `https://store.steampowered.com/app/*`.
+- `base.json` — Shared MV3 metadata, `permissions: ["storage"]`, `optional_host_permissions: ["https://cdn.jsdelivr.net/*"]` (requested at runtime only when the user manually clicks **Refresh Data** or enables **Automatic catalog updates**, never at install time), content script on `https://store.steampowered.com/app/*`.
 - `chrome.json` — Chrome MV3 `background.service_worker` configuration.
 - `firefox.json` — Firefox MV3 `background.scripts` configuration + `browser_specific_settings.gecko` (`id`: `good-old-finder@azocloud.github.io`, `strict_min_version`: `"140.0"`, `update_url`: `"https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/extension/updates.json"`, `data_collection_permissions`: `{ "required": ["none"] }`) and `browser_specific_settings.gecko_android` (`strict_min_version`: `"142.0"`).
 

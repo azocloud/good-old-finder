@@ -1,4 +1,13 @@
-import { openExtensionTab, sendRuntimeMessage } from '../browser-api.ts';
+import {
+  openExtensionTab,
+  requestRemoteCatalogPermission,
+  sendRuntimeMessage,
+} from '../browser-api.ts';
+import {
+  clearPendingPermissionAction,
+  setPendingPermissionAction,
+  type PendingPermissionAction,
+} from '../data-store.ts';
 import { applyI18nToDocument, t } from '../i18n.ts';
 import { isGogLanguage } from '../steam-parser.ts';
 import type {
@@ -489,9 +498,67 @@ async function loadInitialStatus(): Promise<void> {
   }
 }
 
-async function handleRefresh(button: HTMLButtonElement): Promise<void> {
+async function safeSetPendingAction(
+  action: PendingPermissionAction,
+  setter: (action: PendingPermissionAction) => Promise<void> = setPendingPermissionAction,
+): Promise<void> {
+  try {
+    await setter(action);
+  } catch {
+    // Ignore storage errors outside extension runtime.
+  }
+}
+
+async function safeClearPendingAction(
+  clearer: () => Promise<void> = clearPendingPermissionAction,
+): Promise<void> {
+  try {
+    await clearer();
+  } catch {
+    // Ignore storage errors outside extension runtime.
+  }
+}
+
+export async function handleRefresh(
+  button: HTMLButtonElement,
+  deps: {
+    requestPermission?: () => Promise<boolean>;
+    setPendingAction?: (action: PendingPermissionAction) => Promise<void>;
+    clearPendingAction?: () => Promise<void>;
+    sendMessage?: typeof sendRuntimeMessage;
+  } = {},
+): Promise<void> {
+  const requestPermission = deps.requestPermission ?? requestRemoteCatalogPermission;
+  const sendMsg = deps.sendMessage ?? sendRuntimeMessage;
+
+  // Must invoke permissions.request synchronously first to preserve user gesture in Chrome & Firefox.
+  const permissionPromise = requestPermission();
+  void safeSetPendingAction('refresh', deps.setPendingAction);
+
   button.disabled = true;
   button.setAttribute('aria-busy', 'true');
+
+  let granted = false;
+  try {
+    granted = await permissionPromise;
+  } finally {
+    void safeClearPendingAction(deps.clearPendingAction);
+  }
+
+  if (!granted) {
+    button.disabled = false;
+    button.setAttribute('aria-busy', 'false');
+    setMessage(
+      'status-message',
+      t(
+        'msgPermissionDeniedRefresh',
+        'Access to jsDelivr CDN was not granted. Data refresh cancelled.',
+      ),
+      true,
+    );
+    return;
+  }
+
   button.textContent = t('btnRefreshing', 'Refreshing...');
   setMessage(
     'status-message',
@@ -499,7 +566,7 @@ async function handleRefresh(button: HTMLButtonElement): Promise<void> {
   );
 
   try {
-    const response = await sendRuntimeMessage<StatusResponse | undefined>({ type: 'REFRESH_DATA' });
+    const response = await sendMsg<StatusResponse | undefined>({ type: 'REFRESH_DATA' });
     if (response?.ok) {
       renderStatus(response.status);
       if (response.refreshed) {
@@ -525,6 +592,59 @@ async function handleRefresh(button: HTMLButtonElement): Promise<void> {
     button.setAttribute('aria-busy', 'false');
     button.textContent = t('btnRefreshData', 'Refresh Data');
   }
+}
+
+export async function handleAutoUpdateChange(
+  autoUpdateToggle: HTMLInputElement,
+  deps: {
+    requestPermission?: () => Promise<boolean>;
+    setPendingAction?: (action: PendingPermissionAction) => Promise<void>;
+    clearPendingAction?: () => Promise<void>;
+    updatePref?: typeof updatePreference;
+  } = {},
+): Promise<void> {
+  const enabled = autoUpdateToggle.checked;
+  const updatePref = deps.updatePref ?? updatePreference;
+
+  if (enabled) {
+    const requestPermission = deps.requestPermission ?? requestRemoteCatalogPermission;
+    // Must invoke permissions.request synchronously first to preserve user gesture in Chrome & Firefox.
+    const permissionPromise = requestPermission();
+    void safeSetPendingAction('enable_auto_update', deps.setPendingAction);
+    autoUpdateToggle.disabled = true;
+
+    let granted = false;
+    try {
+      granted = await permissionPromise;
+    } finally {
+      void safeClearPendingAction(deps.clearPendingAction);
+    }
+
+    if (!granted) {
+      autoUpdateToggle.checked = false;
+      autoUpdateToggle.disabled = false;
+      setMessage(
+        'settings-message',
+        t(
+          'msgPermissionDeniedAutoUpdate',
+          'Access to jsDelivr CDN was not granted. Automatic catalog updates remain disabled.',
+        ),
+        true,
+      );
+      return;
+    }
+  }
+
+  await updatePref(
+    { autoUpdateCatalog: enabled },
+    enabled
+      ? t('msgAutoUpdateEnabled', 'Automatic catalog updates enabled.')
+      : t('msgAutoUpdateDisabled', 'Automatic catalog updates disabled.'),
+    autoUpdateToggle,
+    () => {
+      autoUpdateToggle.checked = !enabled;
+    },
+  );
 }
 
 async function updatePreference(
@@ -689,17 +809,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const autoUpdateToggle = document.getElementById('auto-update-toggle');
   if (autoUpdateToggle instanceof HTMLInputElement) {
     autoUpdateToggle.addEventListener('change', () => {
-      const enabled = autoUpdateToggle.checked;
-      void updatePreference(
-        { autoUpdateCatalog: enabled },
-        enabled
-          ? t('msgAutoUpdateEnabled', 'Automatic catalog updates enabled.')
-          : t('msgAutoUpdateDisabled', 'Automatic catalog updates disabled.'),
-        autoUpdateToggle,
-        () => {
-          autoUpdateToggle.checked = !enabled;
-        },
-      );
+      void handleAutoUpdateChange(autoUpdateToggle);
     });
   }
 

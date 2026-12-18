@@ -1,4 +1,10 @@
-import { getExtensionUrl, getExtensionVersion, storageGet, storageSet } from './browser-api.ts';
+import {
+  getExtensionUrl,
+  getExtensionVersion,
+  hasRemoteCatalogPermission,
+  storageGet,
+  storageSet,
+} from './browser-api.ts';
 import { t } from './i18n.ts';
 import {
   createIndexedDbStore,
@@ -22,7 +28,11 @@ export const REMOTE_POTENTIAL_DATA_URL =
 export const BUNDLED_DATA_PATH = 'data/steam_to_gog.json';
 export const BUNDLED_POTENTIAL_DATA_PATH = 'data/steam_to_gog_potential.json';
 export const SETTINGS_STORAGE_KEY = 'gof_settings';
+export const PENDING_PERMISSION_ACTION_KEY = 'gof_pending_permission_action';
+export const PENDING_PERMISSION_TTL_MS = 5 * 60 * 1000;
 export const DEFAULT_TTL_MS = 24 * 60 * 60 * 1000;
+
+export type PendingPermissionAction = 'refresh' | 'enable_auto_update';
 
 export const DEFAULT_SETTINGS: ExtensionSettings = {
   includePotentialMatches: false,
@@ -45,6 +55,7 @@ export interface DataStoreDeps {
   storageSet: (items: Record<string, unknown>) => Promise<void>;
   getExtensionUrl: (path: string) => string;
   getExtensionVersion: () => string;
+  hasRemotePermission: () => Promise<boolean>;
   fetchFn: typeof fetch;
   now: () => number;
   idbStore: IdbDatasetStore;
@@ -57,6 +68,7 @@ const defaultDeps: DataStoreDeps = {
   storageSet,
   getExtensionUrl,
   getExtensionVersion,
+  hasRemotePermission: hasRemoteCatalogPermission,
   fetchFn: (input, init) => globalThis.fetch(input, init),
   now: () => Date.now(),
   idbStore: defaultIdbStore,
@@ -203,6 +215,47 @@ export async function setSettings(
   return normalized;
 }
 
+export async function setPendingPermissionAction(
+  action: PendingPermissionAction,
+  deps: DataStoreDeps = defaultDeps,
+): Promise<void> {
+  await deps.storageSet({
+    [PENDING_PERMISSION_ACTION_KEY]: {
+      action,
+      createdAt: deps.now(),
+    },
+  });
+}
+
+export async function clearPendingPermissionAction(
+  deps: DataStoreDeps = defaultDeps,
+): Promise<void> {
+  await deps.storageSet({ [PENDING_PERMISSION_ACTION_KEY]: null });
+}
+
+export async function consumePendingPermissionAction(
+  deps: DataStoreDeps = defaultDeps,
+): Promise<PendingPermissionAction | null> {
+  const storedRaw = await deps.storageGet([PENDING_PERMISSION_ACTION_KEY]);
+  const entry = storedRaw[PENDING_PERMISSION_ACTION_KEY];
+  if (!isPlainObject(entry)) {
+    return null;
+  }
+  await clearPendingPermissionAction(deps);
+  const action = entry.action;
+  const createdAt = entry.createdAt;
+  if (
+    (action !== 'refresh' && action !== 'enable_auto_update') ||
+    typeof createdAt !== 'number'
+  ) {
+    return null;
+  }
+  if (deps.now() - createdAt > PENDING_PERMISSION_TTL_MS) {
+    return null;
+  }
+  return action;
+}
+
 export async function reseedFromBundle(deps: DataStoreDeps = defaultDeps): Promise<DatasetMeta> {
   return serializeWrite(async () => {
     const { primary, potential } = await loadBundledDatasets(deps);
@@ -234,6 +287,14 @@ export async function ensureDatabase(
 
   const stale = isCacheStale(meta.cachedAt, deps.now(), ttlMs);
   if (!allowAutoRefresh || !stale) {
+    return {
+      meta,
+      source: meta.source === 'bundled' ? 'bundled' : 'cache',
+      stale: false,
+    };
+  }
+
+  if (!(await deps.hasRemotePermission())) {
     return {
       meta,
       source: meta.source === 'bundled' ? 'bundled' : 'cache',
@@ -333,7 +394,10 @@ function toExtensionStatus(
 }
 
 export async function getStatus(deps: DataStoreDeps = defaultDeps): Promise<ExtensionStatus> {
-  const settings = await getSettings(deps);
+  let settings = await getSettings(deps);
+  if (settings.autoUpdateCatalog && !(await deps.hasRemotePermission())) {
+    settings = await setSettings({ autoUpdateCatalog: false }, deps);
+  }
   const ensured = await ensureDatabase({ allowAutoRefresh: settings.autoUpdateCatalog }, deps);
   return toExtensionStatus(ensured, settings);
 }
@@ -341,7 +405,22 @@ export async function getStatus(deps: DataStoreDeps = defaultDeps): Promise<Exte
 export async function refreshDataset(
   deps: DataStoreDeps = defaultDeps,
 ): Promise<{ status: ExtensionStatus; refreshed: boolean; warning?: string }> {
-  const settings = await getSettings(deps);
+  let settings = await getSettings(deps);
+  if (!(await deps.hasRemotePermission())) {
+    if (settings.autoUpdateCatalog) {
+      settings = await setSettings({ autoUpdateCatalog: false }, deps);
+    }
+    const ensured = await ensureDatabase({ allowAutoRefresh: false }, deps);
+    return {
+      status: toExtensionStatus(ensured, settings),
+      refreshed: false,
+      warning: t(
+        'warningRemotePermissionMissing',
+        'Permission for jsDelivr CDN is required to fetch remote catalog updates.',
+      ),
+    };
+  }
+
   const currentVersion = deps.getExtensionVersion();
 
   let refreshed = false;

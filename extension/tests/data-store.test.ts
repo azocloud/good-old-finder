@@ -71,6 +71,7 @@ function createTestDeps(options: {
   idbStore?: InMemoryIdbStore;
   extensionVersion?: string;
   nowMs?: number;
+  hasRemotePermission?: boolean;
   remoteResponse?: () => Promise<Response>;
   bundledResponse?: () => Promise<Response>;
   potentialRemoteResponse?: () => Promise<Response>;
@@ -84,6 +85,7 @@ function createTestDeps(options: {
   const idbStore = options.idbStore ?? createInMemoryIdbStore();
   const nowMs = options.nowMs ?? Date.parse('2026-12-11T13:00:00Z');
   const extensionVersion = options.extensionVersion ?? '0.1.0';
+  const hasRemotePermission = options.hasRemotePermission ?? true;
 
   const deps: DataStoreDeps = {
     async storageGet(keys) {
@@ -103,6 +105,9 @@ function createTestDeps(options: {
     },
     getExtensionVersion() {
       return extensionVersion;
+    },
+    async hasRemotePermission() {
+      return hasRemotePermission;
     },
     async fetchFn(input) {
       const url = typeof input === 'string' ? input : input.toString();
@@ -377,5 +382,46 @@ describe('data-store (IndexedDB)', () => {
     expect(REMOTE_POTENTIAL_DATA_URL).toBe(
       'https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/data/steam_to_gog_potential.json',
     );
+  });
+
+  it('skips remote auto-refresh, disables stale autoUpdateCatalog, and preserves IndexedDB when jsDelivr permission is missing', async () => {
+    const sharedIdb = createInMemoryIdbStore();
+    const seedTime = Date.parse('2026-12-11T12:00:00Z');
+    const { deps: seedDeps } = createTestDeps({ idbStore: sharedIdb, nowMs: seedTime });
+    await reseedFromBundle(seedDeps);
+
+    const expiredNow = seedTime + DEFAULT_TTL_MS + 60_000;
+    const { deps, store } = createTestDeps({
+      idbStore: sharedIdb,
+      nowMs: expiredNow,
+      hasRemotePermission: false,
+      initialStorage: {
+        [SETTINGS_STORAGE_KEY]: {
+          ...DEFAULT_SETTINGS,
+          autoUpdateCatalog: true,
+        },
+      },
+      remoteResponse: async () => {
+        throw new Error('Should not hit network when jsDelivr optional permission is not granted');
+      },
+    });
+
+    // ensureDatabase never hits remote without permission even when allowAutoRefresh is true.
+    const ensured = await ensureDatabase({ allowAutoRefresh: true }, deps);
+    expect(ensured.source).toBe('bundled');
+
+    // getStatus reconciles autoUpdateCatalog back to false when permission was revoked.
+    const status = await getStatus(deps);
+    expect(status.autoUpdateCatalog).toBe(false);
+    expect((store[SETTINGS_STORAGE_KEY] as { autoUpdateCatalog: boolean }).autoUpdateCatalog).toBe(
+      false,
+    );
+
+    // refreshDataset preserves existing IndexedDB and returns a permission warning.
+    const deletesBefore = sharedIdb.getDeleteCount();
+    const refreshResult = await refreshDataset(deps);
+    expect(refreshResult.refreshed).toBe(false);
+    expect(refreshResult.warning).toContain('jsDelivr CDN');
+    expect(sharedIdb.getDeleteCount()).toBe(deletesBefore);
   });
 });

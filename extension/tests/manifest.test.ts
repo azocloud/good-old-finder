@@ -130,9 +130,8 @@ describe('built extension manifests and assets', () => {
         '__MSG_extName__',
       );
       expect(manifest.permissions).toEqual(['storage']);
-      expect(manifest.host_permissions).toEqual([
-        'https://cdn.jsdelivr.net/gh/azocloud/good-old-finder@main/*',
-      ]);
+      expect(manifest.host_permissions).toBeUndefined();
+      expect(manifest.optional_host_permissions).toEqual(['https://cdn.jsdelivr.net/*']);
 
       if (target === 'chrome') {
         expect(manifest.background).toEqual({ service_worker: 'background.js' });

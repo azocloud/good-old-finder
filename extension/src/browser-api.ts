@@ -44,6 +44,25 @@ export interface BrowserTabs {
   create(createProperties: { url: string }): Promise<unknown> | void;
 }
 
+export const REMOTE_CATALOG_ORIGINS = ['https://cdn.jsdelivr.net/*'] as const;
+
+export interface PermissionsQuery {
+  permissions?: string[];
+  origins?: string[];
+}
+
+export interface PermissionsEvent {
+  addListener(callback: (permissions: PermissionsQuery) => void): void;
+}
+
+export interface BrowserPermissions {
+  contains(permissions: PermissionsQuery): Promise<boolean> | boolean;
+  request(permissions: PermissionsQuery): Promise<boolean> | boolean;
+  remove?(permissions: PermissionsQuery): Promise<boolean> | boolean;
+  onAdded?: PermissionsEvent;
+  onRemoved?: PermissionsEvent;
+}
+
 export interface BrowserI18n {
   getMessage(messageName: string, substitutions?: string | string[]): string;
   getUILanguage?(): string;
@@ -55,6 +74,7 @@ export interface BrowserApi {
     local: StorageLocalArea;
   };
   tabs?: BrowserTabs;
+  permissions?: BrowserPermissions;
   i18n?: BrowserI18n;
 }
 
@@ -111,6 +131,78 @@ export function getExtensionVersion(): string {
     return typeof version === 'string' && version.trim().length > 0 ? version.trim() : '0.0.0';
   } catch {
     return '0.0.0';
+  }
+}
+
+export function includesRemoteCatalogOrigin(origins?: readonly string[]): boolean {
+  if (!Array.isArray(origins)) {
+    return false;
+  }
+  return origins.some(
+    (origin) =>
+      origin === '<all_urls>' ||
+      origin === 'https://*/*' ||
+      origin === '*://*/*' ||
+      origin === 'https://cdn.jsdelivr.net/*' ||
+      origin.startsWith('https://cdn.jsdelivr.net/'),
+  );
+}
+
+export async function hasRemoteCatalogPermission(): Promise<boolean> {
+  try {
+    const api = getBrowserApi();
+    if (!api.permissions || typeof api.permissions.contains !== 'function') {
+      return false;
+    }
+    return Boolean(
+      await api.permissions.contains({ origins: [...REMOTE_CATALOG_ORIGINS] }),
+    );
+  } catch {
+    return false;
+  }
+}
+
+export async function requestRemoteCatalogPermission(): Promise<boolean> {
+  try {
+    const api = getBrowserApi();
+    if (!api.permissions || typeof api.permissions.request !== 'function') {
+      return false;
+    }
+    // Must invoke permissions.request synchronously on the first turn to preserve the user gesture.
+    return Boolean(
+      await api.permissions.request({ origins: [...REMOTE_CATALOG_ORIGINS] }),
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function registerPermissionsListeners(handlers: {
+  onAdded?: (permissions: PermissionsQuery) => Promise<void> | void;
+  onRemoved?: (permissions: PermissionsQuery) => Promise<void> | void;
+}): void {
+  const api = getBrowserApi();
+  if (handlers.onAdded && api.permissions?.onAdded) {
+    api.permissions.onAdded.addListener((permissions) => {
+      void (async () => {
+        try {
+          await handlers.onAdded?.(permissions);
+        } catch {
+          // Ignore unexpected errors while handling permission grant events.
+        }
+      })();
+    });
+  }
+  if (handlers.onRemoved && api.permissions?.onRemoved) {
+    api.permissions.onRemoved.addListener((permissions) => {
+      void (async () => {
+        try {
+          await handlers.onRemoved?.(permissions);
+        } catch {
+          // Ignore unexpected errors while handling permission revocation events.
+        }
+      })();
+    });
   }
 }
 

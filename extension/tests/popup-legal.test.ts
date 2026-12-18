@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   applyGogLanguagePreference,
   applyThemePreference,
+  handleAutoUpdateChange,
+  handleRefresh,
   initPopupTabs,
   initTooltips,
   initViewMode,
@@ -477,5 +479,70 @@ describe('popup accessible tabs and legal notices view', () => {
     expect(container.querySelector('[role="alert"]')?.textContent).toContain(
       'Invalid license bundle format',
     );
+  });
+
+  it('requests optional jsDelivr permission synchronously on Refresh Data and Automatic catalog updates', async () => {
+    const refreshBtn = document.getElementById('refresh-btn') as HTMLButtonElement;
+    const statusMsg = document.getElementById('status-message') as HTMLElement;
+    const autoToggle = document.getElementById('auto-update-toggle') as HTMLInputElement;
+    const settingsMsg = document.getElementById('settings-message') as HTMLElement;
+
+    // 1. Denied on Refresh Data: does not send REFRESH_DATA and shows error.
+    const order: string[] = [];
+    const sendMessage = vi.fn(async () => ({ ok: true }));
+    await handleRefresh(refreshBtn, {
+      requestPermission: () => {
+        order.push('requestPermission');
+        return Promise.resolve(false);
+      },
+      setPendingAction: async () => {
+        order.push('setPendingAction');
+      },
+      clearPendingAction: async () => {
+        order.push('clearPendingAction');
+      },
+      sendMessage: sendMessage as never,
+    });
+    expect(order[0]).toBe('requestPermission');
+    expect(sendMessage).not.toHaveBeenCalled();
+    expect(refreshBtn.disabled).toBe(false);
+    expect(statusMsg.textContent).toContain('Access to jsDelivr CDN was not granted');
+    expect(statusMsg.classList.contains('is-error')).toBe(true);
+
+    // 2. Denied on enabling autoUpdateCatalog: reverts toggle and does not persist preference.
+    autoToggle.checked = true;
+    const updatePref = vi.fn(async (_patch: Record<string, unknown>) => {});
+    await handleAutoUpdateChange(autoToggle, {
+      requestPermission: async () => false,
+      setPendingAction: async () => {},
+      clearPendingAction: async () => {},
+      updatePref: updatePref as never,
+    });
+    expect(autoToggle.checked).toBe(false);
+    expect(autoToggle.disabled).toBe(false);
+    expect(updatePref).not.toHaveBeenCalled();
+    expect(settingsMsg.textContent).toContain('Automatic catalog updates remain disabled');
+
+    // 3. Granted on enabling autoUpdateCatalog: persists preference.
+    autoToggle.checked = true;
+    await handleAutoUpdateChange(autoToggle, {
+      requestPermission: async () => true,
+      setPendingAction: async () => {},
+      clearPendingAction: async () => {},
+      updatePref: updatePref as never,
+    });
+    expect(updatePref).toHaveBeenCalledTimes(1);
+    expect(updatePref.mock.calls[0]?.[0]).toEqual({ autoUpdateCatalog: true });
+
+    // 4. Disabling autoUpdateCatalog: does NOT request permission.
+    autoToggle.checked = false;
+    const requestOnDisable = vi.fn(async () => true);
+    await handleAutoUpdateChange(autoToggle, {
+      requestPermission: requestOnDisable,
+      updatePref: updatePref as never,
+    });
+    expect(requestOnDisable).not.toHaveBeenCalled();
+    expect(updatePref).toHaveBeenCalledTimes(2);
+    expect(updatePref.mock.calls[1]?.[0]).toEqual({ autoUpdateCatalog: false });
   });
 });

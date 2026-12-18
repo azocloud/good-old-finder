@@ -1,5 +1,19 @@
-import { registerInstalledListener, registerMessageListener } from './browser-api.ts';
-import { getStatus, lookupApp, refreshDataset, reseedFromBundle, setSettings } from './data-store.ts';
+import {
+  includesRemoteCatalogOrigin,
+  registerInstalledListener,
+  registerMessageListener,
+  registerPermissionsListeners,
+  type PermissionsQuery,
+} from './browser-api.ts';
+import {
+  clearPendingPermissionAction,
+  consumePendingPermissionAction,
+  getStatus,
+  lookupApp,
+  refreshDataset,
+  reseedFromBundle,
+  setSettings,
+} from './data-store.ts';
 import { isGogLanguage } from './steam-parser.ts';
 import type { ExtensionSettings, RuntimeRequest, RuntimeResponse, ThemePreference } from './types.ts';
 
@@ -72,6 +86,7 @@ export async function handleRuntimeMessage(
       return { ok: true, status };
     }
     case 'REFRESH_DATA': {
+      await clearPendingPermissionAction();
       const result = await refreshDataset();
       return {
         ok: true,
@@ -87,6 +102,7 @@ export async function handleRuntimeMessage(
       }
       if (message.autoUpdateCatalog !== undefined) {
         patch.autoUpdateCatalog = message.autoUpdateCatalog;
+        await clearPendingPermissionAction();
       }
       if (message.enableReferralLinks !== undefined) {
         patch.enableReferralLinks = message.enableReferralLinks;
@@ -104,11 +120,41 @@ export async function handleRuntimeMessage(
   }
 }
 
+export async function handlePermissionsRemoved(permissions: PermissionsQuery): Promise<void> {
+  if (includesRemoteCatalogOrigin(permissions.origins)) {
+    await setSettings({ autoUpdateCatalog: false });
+  }
+}
+
+export async function handlePermissionsAdded(
+  permissions: PermissionsQuery,
+  settleDelayMs = 250,
+): Promise<void> {
+  if (!includesRemoteCatalogOrigin(permissions.origins)) {
+    return;
+  }
+  if (settleDelayMs > 0) {
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, settleDelayMs);
+    });
+  }
+  const pending = await consumePendingPermissionAction();
+  if (pending === 'enable_auto_update') {
+    await setSettings({ autoUpdateCatalog: true });
+  } else if (pending === 'refresh') {
+    await refreshDataset();
+  }
+}
+
 if (globalThis.browser?.runtime || globalThis.chrome?.runtime) {
   registerMessageListener((message) => handleRuntimeMessage(message));
   registerInstalledListener(async (details) => {
     if (details.reason === 'install' || details.reason === 'update') {
       await reseedFromBundle();
     }
+  });
+  registerPermissionsListeners({
+    onAdded: (permissions) => handlePermissionsAdded(permissions),
+    onRemoved: (permissions) => handlePermissionsRemoved(permissions),
   });
 }

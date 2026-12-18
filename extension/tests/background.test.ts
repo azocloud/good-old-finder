@@ -15,27 +15,46 @@ const mockStatus: ExtensionStatus = {
   stale: false,
 };
 
-const { setSettingsMock, getStatusMock } = vi.hoisted(() => ({
+const {
+  setSettingsMock,
+  getStatusMock,
+  refreshDatasetMock,
+  clearPendingPermissionActionMock,
+  consumePendingPermissionActionMock,
+} = vi.hoisted(() => ({
   setSettingsMock: vi.fn(),
   getStatusMock: vi.fn(),
+  refreshDatasetMock: vi.fn(),
+  clearPendingPermissionActionMock: vi.fn(),
+  consumePendingPermissionActionMock: vi.fn(),
 }));
 
 vi.mock('../src/data-store.ts', () => ({
+  clearPendingPermissionAction: clearPendingPermissionActionMock,
+  consumePendingPermissionAction: consumePendingPermissionActionMock,
   getStatus: getStatusMock,
   lookupApp: vi.fn(),
-  refreshDataset: vi.fn(),
+  refreshDataset: refreshDatasetMock,
   reseedFromBundle: vi.fn(),
   setSettings: setSettingsMock,
 }));
 
-import { handleRuntimeMessage } from '../src/background.ts';
+import {
+  handlePermissionsAdded,
+  handlePermissionsRemoved,
+  handleRuntimeMessage,
+} from '../src/background.ts';
 import { registerMessageListener } from '../src/browser-api.ts';
 
 describe('handleRuntimeMessage (SET_PREFERENCES gogLanguage)', () => {
   beforeEach(() => {
     setSettingsMock.mockReset();
     getStatusMock.mockReset();
+    refreshDatasetMock.mockReset();
+    clearPendingPermissionActionMock.mockReset();
+    consumePendingPermissionActionMock.mockReset();
     getStatusMock.mockResolvedValue(mockStatus);
+    consumePendingPermissionActionMock.mockResolvedValue(null);
   });
 
   it('persists valid gogLanguage preference updates and returns updated status', async () => {
@@ -108,5 +127,28 @@ describe('handleRuntimeMessage (SET_PREFERENCES gogLanguage)', () => {
     } finally {
       globalThis.browser = prevBrowser;
     }
+  });
+
+  it('disables autoUpdateCatalog when jsDelivr optional host permission is removed', async () => {
+    await handlePermissionsRemoved({ origins: ['https://example.com/*'] });
+    expect(setSettingsMock).not.toHaveBeenCalled();
+
+    await handlePermissionsRemoved({ origins: ['https://cdn.jsdelivr.net/*'] });
+    expect(setSettingsMock).toHaveBeenCalledWith({ autoUpdateCatalog: false });
+  });
+
+  it('completes pending refresh or auto-update action when jsDelivr permission is granted after popup closes', async () => {
+    consumePendingPermissionActionMock.mockResolvedValueOnce('enable_auto_update');
+    await handlePermissionsAdded({ origins: ['https://cdn.jsdelivr.net/*'] }, 0);
+    expect(setSettingsMock).toHaveBeenCalledWith({ autoUpdateCatalog: true });
+
+    consumePendingPermissionActionMock.mockResolvedValueOnce('refresh');
+    await handlePermissionsAdded({ origins: ['https://cdn.jsdelivr.net/*'] }, 0);
+    expect(refreshDatasetMock).toHaveBeenCalledTimes(1);
+
+    // Unrelated origin does not consume pending actions.
+    consumePendingPermissionActionMock.mockResolvedValueOnce('refresh');
+    await handlePermissionsAdded({ origins: ['https://other.example/*'] }, 0);
+    expect(refreshDatasetMock).toHaveBeenCalledTimes(1);
   });
 });
