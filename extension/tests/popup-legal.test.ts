@@ -47,12 +47,24 @@ function createFixtureBundle(): LicensesBundle {
     ],
     third_party_services: [
       {
-        name: 'jsDelivr CDN (Prospect One)',
+        name: 'jsDelivr CDN',
+        badge: 'CDN',
         purpose: 'Optional delivery of static game-index JSON files and Firefox update manifests.',
         data_protection:
           'Automatic catalog updates are off by default; when contacted, jsDelivr processes standard HTTP connection metadata only.',
         url: 'https://www.jsdelivr.com/',
         privacy_policy_url: 'https://www.jsdelivr.com/terms',
+      },
+      {
+        name: 'GitHub Releases',
+        badge: 'Firefox Updates',
+        purpose:
+          'Delivers signed Firefox .xpi extension update packages from the latest GitHub Release after updates.json is fetched from jsDelivr.',
+        data_protection:
+          'Only contacted on Firefox when downloading an extension update; GitHub processes standard HTTP connection metadata under the GitHub Privacy Statement.',
+        url: 'https://github.com/azocloud/good-old-finder/releases',
+        privacy_policy_url:
+          'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
       },
     ],
     data_sources: [
@@ -412,8 +424,12 @@ describe('popup accessible tabs and legal notices view', () => {
     const text = container.textContent ?? '';
     expect(text).toContain('Valve Corporation (Steam)');
     expect(text).toContain('GOG sp. z o.o. (GOG.com)');
-    expect(text).toContain('jsDelivr CDN (Prospect One)');
+    expect(text).toContain('jsDelivr CDN');
+    expect(text).not.toContain('Prospect One');
     expect(text).toContain('Automatic catalog updates are off by default');
+    expect(text).toContain('GitHub Releases');
+    expect(text).toContain('Firefox Updates');
+    expect(text).toContain('GitHub Privacy Statement');
     expect(text).toContain('kolioaris/steam-games');
     expect(text).toContain('CC-BY-NC-4.0');
     expect(text).toContain('Attribution-NonCommercial 4.0 International');
@@ -443,11 +459,15 @@ describe('popup accessible tabs and legal notices view', () => {
     expect(preTexts.some((item) => item.includes('Attribution 4.0 International'))).toBe(true);
     expect(preTexts.some((item) => item.includes('Samuel Colvin'))).toBe(true);
 
-    const dataLicenseLinks = Array.from(container.querySelectorAll<HTMLAnchorElement>('a')).map(
+    const renderedLinks = Array.from(container.querySelectorAll<HTMLAnchorElement>('a')).map(
       (a) => a.getAttribute('href'),
     );
-    expect(dataLicenseLinks).toContain('https://github.com/azocloud/good-old-finder/tree/main/data');
-    expect(dataLicenseLinks).toContain('https://creativecommons.org/licenses/by/4.0/');
+    expect(renderedLinks).toContain('https://github.com/azocloud/good-old-finder/releases');
+    expect(renderedLinks).toContain(
+      'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
+    );
+    expect(renderedLinks).toContain('https://github.com/azocloud/good-old-finder/tree/main/data');
+    expect(renderedLinks).toContain('https://creativecommons.org/licenses/by/4.0/');
 
     // Every rendered anchor must be https: with noopener noreferrer; javascript: and http: URLs must NOT be rendered
     const anchors = Array.from(container.querySelectorAll('a'));

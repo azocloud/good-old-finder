@@ -92,6 +92,7 @@ function isThirdPartyServiceEntry(value: unknown): value is ThirdPartyServiceEnt
   }
   return (
     typeof value.name === 'string' &&
+    (value.badge === undefined || typeof value.badge === 'string') &&
     typeof value.purpose === 'string' &&
     typeof value.data_protection === 'string' &&
     typeof value.url === 'string' &&
@@ -497,7 +498,8 @@ function renderThirdPartyServicesSection(
     header.className = 'gof-legal-card-header';
     const name = doc.createElement('strong');
     name.textContent = service.name;
-    header.append(name, createBadge(doc, 'CDN'));
+    const badgeLabel = service.badge ?? 'CDN';
+    header.append(name, createBadge(doc, badgeLabel));
     item.appendChild(header);
 
     const purpose = doc.createElement('p');

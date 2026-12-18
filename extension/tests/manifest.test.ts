@@ -72,6 +72,7 @@ interface LicensesBundleContract {
   disclaimers: string[];
   third_party_services: Array<{
     name: string;
+    badge?: string;
     purpose: string;
     data_protection: string;
     url: string;
@@ -252,11 +253,24 @@ describe('built extension manifests and assets', () => {
       expect(licenses.disclaimers.join(' ')).toContain('Valve Corporation');
       expect(licenses.disclaimers.join(' ')).toContain('GOG');
 
-      const jsdelivr = licenses.third_party_services.find((s) => s.name.includes('jsDelivr'));
-      expect(jsdelivr).toBeDefined();
+      expect(licenses.third_party_services.map((s) => s.name)).toEqual([
+        'jsDelivr CDN',
+        'GitHub Releases',
+      ]);
+      const [jsdelivr, githubReleases] = licenses.third_party_services;
+      expect(jsdelivr?.badge).toBe('CDN');
       expect(jsdelivr?.url).toBe('https://www.jsdelivr.com/');
       expect(jsdelivr?.privacy_policy_url).toBe('https://www.jsdelivr.com/terms');
       expect(jsdelivr?.data_protection.length).toBeGreaterThan(0);
+
+      expect(githubReleases?.badge).toBe('Firefox Updates');
+      expect(githubReleases?.purpose).toContain('.xpi');
+      expect(githubReleases?.purpose).toContain('updates.json');
+      expect(githubReleases?.url).toBe('https://github.com/azocloud/good-old-finder/releases');
+      expect(githubReleases?.privacy_policy_url).toBe(
+        'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
+      );
+      expect(githubReleases?.data_protection).toContain('GitHub Privacy Statement');
 
       const steamGames = licenses.data_sources.find((d) => d.name === 'kolioaris/steam-games');
       expect(steamGames).toBeDefined();

@@ -102,6 +102,7 @@ export interface LibraryLicenseEntry {
 
 export interface ThirdPartyServiceEntry {
   name: string;
+  badge?: string;
   purpose: string;
   data_protection: string;
   url: string;

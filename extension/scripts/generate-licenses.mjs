@@ -9,13 +9,25 @@ const DISCLAIMERS = [
 
 const THIRD_PARTY_SERVICES = [
   {
-    name: 'jsDelivr CDN (Prospect One)',
+    name: 'jsDelivr CDN',
+    badge: 'CDN',
     purpose:
-      'Optional delivery of static game-index JSON files (when you click Refresh Data or enable automatic catalog updates). The Firefox version also uses jsDelivr to check for extension updates.',
+      'Optional delivery of static game-index JSON files (when you click Refresh Data or enable automatic catalog updates). The Firefox version also uses jsDelivr to fetch the update manifest (updates.json) when checking for extension updates.',
     data_protection:
       'Automatic catalog updates are disabled by default. When contacted, jsDelivr processes standard HTTP connection metadata (such as IP address, user agent, and requested static file path) to serve cached files. Good Old Finder never sends visited Steam pages, browsing history, or user identifiers.',
     url: 'https://www.jsdelivr.com/',
     privacy_policy_url: 'https://www.jsdelivr.com/terms',
+  },
+  {
+    name: 'GitHub Releases',
+    badge: 'Firefox Updates',
+    purpose:
+      'Delivers the signed Firefox extension package (.xpi) for automatic updates. While jsDelivr serves the update manifest (updates.json) to check for newer versions, Firefox downloads the actual extension update package directly from the latest GitHub Release.',
+    data_protection:
+      'Only contacted on Firefox when an extension update is available and downloaded (or if you manually download a release). When downloading the .xpi file, GitHub processes standard HTTP connection metadata (such as IP address, user agent, and requested release file path) under the GitHub Privacy Statement. Good Old Finder never sends visited Steam pages, browsing history, or user identifiers.',
+    url: 'https://github.com/azocloud/good-old-finder/releases',
+    privacy_policy_url:
+      'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
   },
 ];
 
