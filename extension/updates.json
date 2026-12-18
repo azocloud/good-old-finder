@@ -1,7 +1,18 @@
 {
   "addons": {
     "good-old-finder@azocloud.github.io": {
-      "updates": []
+      "updates": [
+        {
+          "version": "0.2.0",
+          "update_link": "https://github.com/azocloud/good-old-finder/releases/download/v0.2.0/good-old-finder-firefox.xpi",
+          "update_hash": "sha256:3d1548563e1bad273d3533f9bf42a3468d8603710653e9a51aa86625b6c75a14",
+          "applications": {
+            "gecko": {
+              "strict_min_version": "140.0"
+            }
+          }
+        }
+      ]
     }
   }
 }
