@@ -20,7 +20,7 @@ The GitHub Actions workflow in [`.github/workflows/release.yml`](../.github/work
    - Runs Mozilla's `web-ext` linter (`npm run lint:firefox` / `make lint-firefox`) with `--self-hosted --warnings-as-errors` against `extension/dist/firefox`.
    - Packages `extension/dist/chrome/` into `good-old-finder-chrome.zip` (with `manifest.json` at the archive root) for free, persistent Chrome installation via Developer Mode.
    - Creates a clean source archive from committed `HEAD` (containing `README.md` at the archive root promoted from [`extension/README.md`](../extension/README.md), `extension/` with original TypeScript sources under `extension/src/`, `data/steam_to_gog*.json`, and license texts `LICENSE`, `NOTICE`, `licenses/`, while excluding `Makefile`, repo root docs, CI workflows, the entire `pipeline/` directory, `node_modules/`, and `dist/`) and signs `extension/dist/firefox` through Mozilla AMO's free **`--channel=unlisted`** API via `web-ext sign` (`WEB_EXT_API_KEY` / `WEB_EXT_API_SECRET` env vars, `--upload-source-code`, `--amo-metadata extension/manifests/amo-metadata.json`, and `--approval-timeout=900000`), producing `good-old-finder-firefox.xpi`.
-   - Uploads `/tmp/release-artifacts/` via `actions/upload-artifact@v4` (`retention-days: 7`) immediately after signing so the signed `.xpi` is preserved even if a downstream step fails.
+   - Uploads `/tmp/release-artifacts/` via `actions/upload-artifact@v7` (`retention-days: 7`) immediately after signing so the signed `.xpi` is preserved even if a downstream step fails.
    - Creates (or updates) the GitHub Release for the matching tag and attaches the two artifacts using **stable, version-independent filenames**:
      - `good-old-finder-firefox.xpi`
      - `good-old-finder-chrome.zip`
@@ -100,6 +100,7 @@ If you enable branch protection or rulesets on `main` (such as requiring pull re
 | `build-and-release` fails on `package_in_sync` | `extension/package.json` and `extension/manifests/base.json` have different `version` values | Align both files, commit, and push a new matching tag. |
 | AMO error: *"Version X.Y.Z already exists"* | Mozilla AMO permanently reserves every uploaded version number (even if a prior run failed or was cancelled) | Bump `version` in `base.json` and `package.json` (e.g., `0.1.1`), commit, and tag `v0.1.1`. Never reuse a failed AMO version. |
 | `publish-updates` fails on `git push origin HEAD:main` | Branch protection or ruleset on `main` blocks direct pushes from `github-actions[bot]`, or `GITHUB_TOKEN` lacks write permission | Allow `github-actions[bot]` to bypass branch protection on `main` and ensure Actions `contents: write` is enabled in **Settings → Actions → General**. |
+| AMO error: `401 Unauthorized` — `"Error decoding signature."` | `AMO_JWT_ISSUER` was recognized by AMO, but HMAC-SHA256 verification against `AMO_JWT_SECRET` failed (mismatched/truncated secret, accidental whitespace/newline, or copied from a different key pair) | Re-copy the matching **JWT secret** (or revoke and generate a fresh key pair at [Mozilla Add-on Developer Hub](https://addons.mozilla.org/developers/addon/api/key/)) and update both `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` in GitHub Secrets. Because the upload was rejected before registration, the version number is **not** consumed on AMO. |
 | `web-ext sign` times out waiting for approval | AMO queued the submission for manual review (common on the very first submission of a new add-on ID) | Wait for Mozilla's review email; once approved, re-run or bump patch version to download/publish cleanly. |
 
 ---
@@ -108,7 +109,7 @@ If you enable branch protection or rulesets on `main` (such as requiring pull re
 
 Good Old Finder compiles TypeScript sources via `esbuild` (`bundle: true`, `minify: false`, `format: 'iife'`) and generates `dist/firefox/data/licenses.json` deterministically from committed project metadata. The workflow uploads a clean source ZIP via `--upload-source-code` (containing `README.md` at the archive root promoted from [`extension/README.md`](../extension/README.md), `extension/`, `data/steam_to_gog*.json`, and license text files `LICENSE`, `NOTICE`, `licenses/` — never `Makefile`, repo root docs, CI workflows, or `pipeline/`) so Mozilla reviewers can reproduce `extension/dist/firefox/` offline:
 
-- **Build environment:** Ubuntu 24.04 LTS with **Node.js `24.14.0`** and **npm `11.9.0`** (matching Mozilla's default reviewer environment; pinned via `volta` in `extension/package.json` for local dev and via `actions/setup-node@v4` in `.github/workflows/release.yml`). Output is platform-independent across ARM64 and x86_64.
+- **Build environment:** Ubuntu 24.04 LTS with **Node.js `24.14.0`** and **npm `11.9.0`** (matching Mozilla's default reviewer environment; pinned via `volta` in `extension/package.json` for local dev and via `actions/setup-node@v7` in `.github/workflows/release.yml`). Output is platform-independent across ARM64 and x86_64.
 - **Build commands from the extracted source archive root:**
   ```bash
   cd extension
