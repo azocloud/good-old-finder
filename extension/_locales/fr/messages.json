@@ -20,7 +20,7 @@
     "description": "Screen-reader suffix appended to external GOG button links."
   },
   "btnPotentialCaution": {
-    "message": "Correspondance GOG vérifiée par IA avec une confiance réduite — vérifiez l'édition sur GOG",
+    "message": "Correspondance GOG vérifiée par IA à fiabilité réduite — vérifiez l'édition sur GOG",
     "description": "Tooltip and aria-description warning for potential GOG matches."
   },
   "btnPotentialAriaLabel": {
@@ -40,7 +40,7 @@
     "description": "Accessible label for the popup navigation tab list."
   },
   "tabStatus": {
-    "message": "Statut",
+    "message": "État",
     "description": "Label for the Status tab."
   },
   "tabSettings": {
@@ -48,11 +48,11 @@
     "description": "Label for the Settings tab."
   },
   "tabLegal": {
-    "message": "Mentions & licences",
+    "message": "Mentions et licences",
     "description": "Label for the Legal & Licenses tab."
   },
   "pageTitleStatus": {
-    "message": "Statut | Good Old Finder",
+    "message": "État | Good Old Finder",
     "description": "Document title when Status tab is active."
   },
   "pageTitleSettings": {
@@ -60,7 +60,7 @@
     "description": "Document title when Settings tab is active."
   },
   "pageTitleLegal": {
-    "message": "Mentions & licences | Good Old Finder",
+    "message": "Mentions et licences | Good Old Finder",
     "description": "Document title when Legal & Licenses tab is active."
   },
   "statIndexedGames": {
@@ -72,7 +72,7 @@
     "description": "Accessible button label for the auto-update warning icon."
   },
   "tooltipAutoUpdateBody": {
-    "message": "Les mises à jour automatiques du catalogue sont désactivées. Activez-les dans Paramètres ou cliquez sur Actualiser les données pour récupérer les nouvelles correspondances GOG.",
+    "message": "Les mises à jour automatiques du catalogue sont désactivées. Activez-les dans Paramètres ou cliquez sur « Actualiser les données » pour récupérer des correspondances GOG plus récentes.",
     "description": "Tooltip text shown when automatic catalog updates are disabled."
   },
   "statPotentialMatches": {
@@ -84,7 +84,7 @@
     "description": "Accessible button label for the potential matches info icon."
   },
   "tooltipPotentialBody": {
-    "message": "Les correspondances potentielles sont désactivées. Activez-les dans Paramètres pour afficher également les correspondances GOG vérifiées par IA à confiance réduite.",
+    "message": "Les correspondances potentielles sont désactivées. Activez-les dans Paramètres pour afficher également les correspondances GOG vérifiées par IA à fiabilité réduite.",
     "description": "Tooltip text shown when potential matches are disabled."
   },
   "statDataGenerated": {
@@ -116,11 +116,11 @@
     "description": "Data source label for fresh local IndexedDB cache."
   },
   "sourceCacheStale": {
-    "message": "IndexedDB (obsolète)",
+    "message": "IndexedDB (périmé)",
     "description": "Data source label for stale local IndexedDB cache."
   },
   "sourceBundled": {
-    "message": "inclus localement",
+    "message": "Inclus localement",
     "description": "Data source label for bundled local dataset."
   },
   "sourceUninitialized": {
@@ -152,11 +152,11 @@
     "description": "Fallback status message when refresh fails."
   },
   "msgUnableToReadStatus": {
-    "message": "Impossible de lire le statut de l'extension.",
+    "message": "Impossible de lire l'état de l'extension.",
     "description": "Error message when reading extension status throws."
   },
   "msgUnableToReadStatusReload": {
-    "message": "Impossible de lire le statut de l'extension. Essayez de recharger l'extension.",
+    "message": "Impossible de lire l'état de l'extension. Essayez de recharger l'extension.",
     "description": "Error message when reading extension status returns an empty response."
   },
   "settingThemeLabel": {
@@ -188,7 +188,7 @@
     "description": "Name of light OS color scheme."
   },
   "themeHintSystemDefault": {
-    "message": "Suit le thème de couleurs de votre système.",
+    "message": "Suit le schéma de couleurs de votre système.",
     "description": "Static default hint under the theme selector."
   },
   "themeHintSystemActive": {
@@ -206,11 +206,11 @@
     "description": "Hint when High Contrast theme is selected."
   },
   "themeHintDark": {
-    "message": "Fixé sur le thème sombre indépendamment du système.",
+    "message": "Fixé sur le thème sombre indépendamment des paramètres du système.",
     "description": "Hint when Dark theme is selected."
   },
   "themeHintLight": {
-    "message": "Fixé sur le thème clair indépendamment du système.",
+    "message": "Fixé sur le thème clair indépendamment des paramètres du système.",
     "description": "Hint when Light theme is selected."
   },
   "msgThemeUpdated": {
@@ -256,7 +256,7 @@
     "description": "Spanish GOG link language option."
   },
   "gogLanguageHint": {
-    "message": "Modifie uniquement les liens GOG sur les pages Steam (gog.com/$LANG$/game/...). Ne change pas la langue de l'extension.",
+    "message": "Modifie uniquement les liens vers la boutique GOG sur les pages Steam (gog.com/$LANG$/game/...). Ne change pas la langue de l'extension.",
     "description": "Hint explaining that the GOG link language setting only affects GOG URLs.",
     "placeholders": {
       "lang": {
@@ -280,7 +280,7 @@
     "description": "Checkbox label for automatic 24-hour catalog updates."
   },
   "settingAutoUpdateHint": {
-    "message": "Désactivé par défaut pour la confidentialité. Si activé, vérifie jsDelivr toutes les 24 heures pour les listes de jeux mises à jour. L'actualisation manuelle fonctionne toujours.",
+    "message": "Désactivées par défaut par souci de confidentialité. Si cette option est activée, l'extension vérifie sur jsDelivr toutes les 24 heures si des listes de jeux mises à jour sont disponibles. L'actualisation manuelle fonctionne toujours.",
     "description": "Hint explaining automatic catalog updates."
   },
   "msgAutoUpdateEnabled": {
@@ -308,11 +308,11 @@
     "description": "Confirmation when potential matches are disabled."
   },
   "settingReferralLinksLabel": {
-    "message": "Ajouter un tag de provenance aux liens GOG",
+    "message": "Ajouter une balise de provenance aux liens GOG",
     "description": "Checkbox label for optional UTM referral parameter."
   },
   "settingReferralLinksHint": {
-    "message": "Désactivé par défaut. Strictement optionnel (aucun lien d'affiliation ni commission). Ajoute $TAG$ aux boutons GOG sur les pages Steam afin que GOG voie que les visites proviennent de cette extension.",
+    "message": "Désactivé par défaut. Strictement optionnel (aucun accord d'affiliation ni commission). Ajoute $TAG$ aux boutons GOG sur les pages Steam afin que GOG puisse voir que les visites proviennent de cette extension.",
     "description": "Hint explaining optional referral UTM parameters.",
     "placeholders": {
       "tag": {
@@ -322,11 +322,11 @@
     }
   },
   "msgReferralEnabled": {
-    "message": "Tags de provenance activés.",
+    "message": "Balises de provenance activées.",
     "description": "Confirmation when referral link tags are enabled."
   },
   "msgReferralDisabled": {
-    "message": "Tags de provenance désactivés.",
+    "message": "Balises de provenance désactivées.",
     "description": "Confirmation when referral link tags are disabled."
   },
   "privacyHeading": {
@@ -334,11 +334,11 @@
     "description": "Heading for the privacy info card in Settings."
   },
   "privacyParagraph1": {
-    "message": "Toutes les recherches d'identifiants Steam s'effectuent strictement en local sur votre appareil. Good Old Finder ne collecte ni ne transmet jamais votre historique de navigation, les URL Steam visitées ou vos données personnelles.",
+    "message": "Toutes les recherches d'identifiants d'application Steam (App ID) s'effectuent strictement en local sur votre appareil. Good Old Finder ne collecte ni ne transmet jamais votre historique de navigation, les URL Steam visitées ni vos données personnelles.",
     "description": "First privacy statement paragraph."
   },
   "privacyParagraph2": {
-    "message": "Aucune requête réseau en arrière-plan n'est effectuée, sauf si vous activez les mises à jour automatiques ci-dessus ou cliquez manuellement sur Actualiser les données.",
+    "message": "Aucune requête réseau en arrière-plan n'est effectuée, sauf si vous activez les mises à jour automatiques du catalogue ci-dessus ou cliquez manuellement sur « Actualiser les données ».",
     "description": "Second privacy statement paragraph."
   },
   "msgBackgroundTimeout": {
@@ -362,15 +362,15 @@
     "description": "Loading placeholder in the Legal & Licenses tab."
   },
   "legalHeadingDisclaimers": {
-    "message": "Avertissements",
+    "message": "Mentions légales",
     "description": "Section heading for disclaimers."
   },
   "legalHeadingThirdParty": {
-    "message": "Services tiers & protection des données",
+    "message": "Services tiers et protection des données",
     "description": "Section heading for third-party services."
   },
   "legalHeadingDataSources": {
-    "message": "Sources de données & attribution",
+    "message": "Sources de données et attribution",
     "description": "Section heading for data sources and attribution."
   },
   "legalHeadingProjectLicense": {
@@ -382,7 +382,7 @@
     "description": "Section heading for used libraries."
   },
   "legalSourceCodeLabel": {
-    "message": "Code source et problèmes : ",
+    "message": "Code source et signalements : ",
     "description": "Label preceding the GitHub repository link in Disclaimers."
   },
   "legalGithubRepoText": {
@@ -390,7 +390,7 @@
     "description": "Visible text for the GitHub repository link."
   },
   "legalGithubRepoAria": {
-    "message": "Dépôt GitHub Good Old Finder (s'ouvre dans un nouvel onglet)",
+    "message": "Dépôt GitHub de Good Old Finder (s'ouvre dans un nouvel onglet)",
     "description": "Accessible label for the GitHub repository link."
   },
   "legalLinkSource": {
@@ -398,7 +398,7 @@
     "description": "Link text to a data source homepage."
   },
   "legalLinkSourceAria": {
-    "message": "Source pour $NAME$ (s'ouvre dans un nouvel onglet)",
+    "message": "Source de $NAME$ (s'ouvre dans un nouvel onglet)",
     "description": "Accessible label for a data source link.",
     "placeholders": {
       "name": {
@@ -408,7 +408,7 @@
     }
   },
   "legalLinkOfficialLicense": {
-    "message": "$LICENSE$ officielle",
+    "message": "Licence $LICENSE$ officielle",
     "description": "Link text to an official license page.",
     "placeholders": {
       "license": {
@@ -418,7 +418,7 @@
     }
   },
   "legalLinkOfficialLicenseAria": {
-    "message": "Licence officielle $LICENSE$ pour $NAME$ (s'ouvre dans un nouvel onglet)",
+    "message": "Licence officielle $LICENSE$ de $NAME$ (s'ouvre dans un nouvel onglet)",
     "description": "Accessible label for an official license link.",
     "placeholders": {
       "license": {
@@ -436,7 +436,7 @@
     "description": "Link text to a repository."
   },
   "legalLinkRepositoryAria": {
-    "message": "Dépôt pour $NAME$ (s'ouvre dans un nouvel onglet)",
+    "message": "Dépôt de $NAME$ (s'ouvre dans un nouvel onglet)",
     "description": "Accessible label for a repository link.",
     "placeholders": {
       "name": {
@@ -450,7 +450,7 @@
     "description": "Link text to a third-party service website."
   },
   "legalLinkWebsiteAria": {
-    "message": "Site web pour $NAME$ (s'ouvre dans un nouvel onglet)",
+    "message": "Site web de $NAME$ (s'ouvre dans un nouvel onglet)",
     "description": "Accessible label for a third-party service website link.",
     "placeholders": {
       "name": {
@@ -460,11 +460,11 @@
     }
   },
   "legalLinkTermsPrivacy": {
-    "message": "Conditions & confidentialité",
+    "message": "Conditions et confidentialité",
     "description": "Link text to a third-party service terms and privacy policy."
   },
   "legalLinkTermsPrivacyAria": {
-    "message": "Conditions et politique de confidentialité pour $NAME$ (s'ouvre dans un nouvel onglet)",
+    "message": "Conditions et politique de confidentialité de $NAME$ (s'ouvre dans un nouvel onglet)",
     "description": "Accessible label for a third-party terms and privacy link.",
     "placeholders": {
       "name": {
@@ -478,7 +478,7 @@
     "description": "Disclosure summary to expand a full license text."
   },
   "legalViewFullLicenseAria": {
-    "message": "Afficher le texte complet de la licence pour $NAME$",
+    "message": "Afficher le texte complet de la licence de $NAME$",
     "description": "Accessible label for full license disclosure.",
     "placeholders": {
       "name": {
@@ -524,11 +524,11 @@
     "description": "Fallback error reason when no error message is available."
   },
   "warningRemoteRefreshFailed": {
-    "message": "L'actualisation distante a échoué ou a renvoyé des données invalides ; jeu de données local inclus rechargé.",
+    "message": "L'actualisation distante a échoué ou a renvoyé des données invalides ; le jeu de données local inclus a été rechargé.",
     "description": "Warning returned when remote refresh fails and bundled data is restored."
   },
   "errorUnsupportedRequest": {
-    "message": "Requête d'extension non prise en charge.",
+    "message": "Requête de l'extension non prise en charge.",
     "description": "Error returned by the background listener for unrecognized messages."
   },
   "errorUnexpected": {

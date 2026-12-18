@@ -16,15 +16,15 @@
     "description": "Potential match button label injected on Steam store pages."
   },
   "btnOpensInNewTabSr": {
-    "message": " (öffnet in neuem Tab)",
+    "message": " (wird in einem neuen Tab geöffnet)",
     "description": "Screen-reader suffix appended to external GOG button links."
   },
   "btnPotentialCaution": {
-    "message": "KI-geprüfter GOG-Treffer mit geringerer Sicherheit – Edition auf GOG prüfen",
+    "message": "KI-geprüfter GOG-Treffer mit geringerer Zuverlässigkeit – Edition auf GOG prüfen",
     "description": "Tooltip and aria-description warning for potential GOG matches."
   },
   "btnPotentialAriaLabel": {
-    "message": "Eventuell auf GOG (möglicher Treffer, öffnet in neuem Tab)",
+    "message": "Eventuell auf GOG (möglicher Treffer, wird in einem neuen Tab geöffnet)",
     "description": "Accessible label for potential GOG match button."
   },
   "skipToMainContent": {
@@ -32,7 +32,7 @@
     "description": "Skip navigation link in the popup."
   },
   "openInFullTab": {
-    "message": "In neuem Browser-Tab öffnen",
+    "message": "In einem vollständigen Browser-Tab öffnen",
     "description": "Button label and tooltip to open the popup in a full browser tab."
   },
   "tablistLabel": {
@@ -72,7 +72,7 @@
     "description": "Accessible button label for the auto-update warning icon."
   },
   "tooltipAutoUpdateBody": {
-    "message": "Automatische Katalog-Updates sind deaktiviert. Aktiviere sie in den Einstellungen oder klicke auf Daten aktualisieren, um neuere GOG-Treffer abzurufen.",
+    "message": "Automatische Katalog-Updates sind deaktiviert. Aktiviere sie in den Einstellungen oder klicke auf „Daten aktualisieren“, um neuere GOG-Treffer abzurufen.",
     "description": "Tooltip text shown when automatic catalog updates are disabled."
   },
   "statPotentialMatches": {
@@ -84,7 +84,7 @@
     "description": "Accessible button label for the potential matches info icon."
   },
   "tooltipPotentialBody": {
-    "message": "Mögliche Treffer sind deaktiviert. Aktiviere sie in den Einstellungen, um auch KI-geprüfte GOG-Treffer mit geringerer Sicherheit anzuzeigen.",
+    "message": "Mögliche Treffer sind deaktiviert. Aktiviere sie in den Einstellungen, um auch KI-geprüfte GOG-Treffer mit geringerer Zuverlässigkeit anzuzeigen.",
     "description": "Tooltip text shown when potential matches are disabled."
   },
   "statDataGenerated": {
@@ -92,7 +92,7 @@
     "description": "Label for dataset generation timestamp."
   },
   "statLastSync": {
-    "message": "Letzte Synchronisation",
+    "message": "Letzte Synchronisierung",
     "description": "Label for last local sync timestamp."
   },
   "statDataSource": {
@@ -108,7 +108,7 @@
     "description": "Fallback timestamp text when no sync has occurred."
   },
   "sourceRemote": {
-    "message": "Remote (jsDelivr)",
+    "message": "Online (jsDelivr)",
     "description": "Data source label for remote jsDelivr dataset."
   },
   "sourceCache": {
@@ -120,7 +120,7 @@
     "description": "Data source label for stale local IndexedDB cache."
   },
   "sourceBundled": {
-    "message": "lokal eingebunden",
+    "message": "Lokal integriert",
     "description": "Data source label for bundled local dataset."
   },
   "sourceUninitialized": {
@@ -132,19 +132,19 @@
     "description": "Button label to manually refresh the game index."
   },
   "btnRefreshing": {
-    "message": "Aktualisiere...",
+    "message": "Wird aktualisiert…",
     "description": "Button label while refreshing the game index."
   },
   "msgRebuildingIndex": {
-    "message": "Lokaler Index wird aus Remote-Datensatz neu aufgebaut...",
+    "message": "Lokaler Index wird aus dem Online-Datensatz neu aufgebaut…",
     "description": "Status message shown while refreshing from remote."
   },
   "msgIndexUpdatedRemote": {
-    "message": "Index aus Remote-Datensatz aktualisiert.",
+    "message": "Index aus dem Online-Datensatz aktualisiert.",
     "description": "Status message shown after a successful remote refresh."
   },
   "msgReloadedBundled": {
-    "message": "Lokal eingebundener Datensatz neu geladen.",
+    "message": "Integrierter lokaler Datensatz wurde neu geladen.",
     "description": "Fallback status message when bundled data is reloaded."
   },
   "msgRefreshFailed": {
@@ -152,11 +152,11 @@
     "description": "Fallback status message when refresh fails."
   },
   "msgUnableToReadStatus": {
-    "message": "Erweiterungsstatus konnte nicht gelesen werden.",
+    "message": "Der Status der Erweiterung konnte nicht gelesen werden.",
     "description": "Error message when reading extension status throws."
   },
   "msgUnableToReadStatusReload": {
-    "message": "Erweiterungsstatus konnte nicht gelesen werden. Lade die Erweiterung neu.",
+    "message": "Der Status der Erweiterung konnte nicht gelesen werden. Versuche, die Erweiterung neu zu laden.",
     "description": "Error message when reading extension status returns an empty response."
   },
   "settingThemeLabel": {
@@ -214,7 +214,7 @@
     "description": "Hint when Light theme is selected."
   },
   "msgThemeUpdated": {
-    "message": "Design auf $THEME$ gesetzt.",
+    "message": "Design auf „$THEME$“ gesetzt.",
     "description": "Confirmation message after changing the theme.",
     "placeholders": {
       "theme": {
@@ -256,7 +256,7 @@
     "description": "Spanish GOG link language option."
   },
   "gogLanguageHint": {
-    "message": "Ändert nur GOG-Store-Links auf Steam-Seiten (gog.com/$LANG$/game/...). Ändert nicht die Sprache der Erweiterung.",
+    "message": "Ändert nur die GOG-Store-Links auf Steam-Seiten (gog.com/$LANG$/game/...). Die Sprache der Erweiterung bleibt unverändert.",
     "description": "Hint explaining that the GOG link language setting only affects GOG URLs.",
     "placeholders": {
       "lang": {
@@ -292,7 +292,7 @@
     "description": "Confirmation when automatic catalog updates are disabled."
   },
   "settingIncludePotentialLabel": {
-    "message": "Mögliche Treffer einschließen",
+    "message": "Mögliche Treffer einbeziehen",
     "description": "Checkbox label for enabling potential AI-verified matches."
   },
   "settingIncludePotentialHint": {
@@ -312,7 +312,7 @@
     "description": "Checkbox label for optional UTM referral parameter."
   },
   "settingReferralLinksHint": {
-    "message": "Standardmäßig deaktiviert. Strikte Opt-in-Option (kein Affiliate-Programm, keine Provision). Hängt $TAG$ an GOG-Buttons auf Steam-Seiten an, damit GOG sieht, dass Besuche von dieser Erweiterung kommen.",
+    "message": "Standardmäßig deaktiviert. Rein optional (keine Affiliate-Partnerschaft, keine Provision). Hängt $TAG$ an GOG-Buttons auf Steam-Seiten an, damit GOG erkennen kann, dass Besuche von dieser Erweiterung stammen.",
     "description": "Hint explaining optional referral UTM parameters.",
     "placeholders": {
       "tag": {
@@ -338,7 +338,7 @@
     "description": "First privacy statement paragraph."
   },
   "privacyParagraph2": {
-    "message": "Es werden keine Netzwerkanfragen im Hintergrund gesendet, außer du aktivierst oben automatische Katalog-Updates oder klickst manuell auf Daten aktualisieren.",
+    "message": "Es werden keine Netzwerkanfragen im Hintergrund gesendet, es sei denn, du aktivierst oben automatische Katalog-Updates oder klickst manuell auf „Daten aktualisieren“.",
     "description": "Second privacy statement paragraph."
   },
   "msgBackgroundTimeout": {
@@ -350,11 +350,11 @@
     "description": "Fallback error when updating a preference throws."
   },
   "msgUnableToUpdatePrefReload": {
-    "message": "Einstellung konnte nicht aktualisiert werden. Lade die Erweiterung neu.",
+    "message": "Einstellung konnte nicht aktualisiert werden. Versuche, die Erweiterung neu zu laden.",
     "description": "Fallback error when updating a preference gets an empty response."
   },
   "footerDisclaimer": {
-    "message": "Nicht mit Valve (Steam) oder GOG verbunden.",
+    "message": "Steht in keinerlei Verbindung zu Valve (Steam) oder GOG.",
     "description": "Footer affiliation disclaimer."
   },
   "legalLoading": {
@@ -362,7 +362,7 @@
     "description": "Loading placeholder in the Legal & Licenses tab."
   },
   "legalHeadingDisclaimers": {
-    "message": "Hinweise",
+    "message": "Rechtliche Hinweise",
     "description": "Section heading for disclaimers."
   },
   "legalHeadingThirdParty": {
@@ -382,7 +382,7 @@
     "description": "Section heading for used libraries."
   },
   "legalSourceCodeLabel": {
-    "message": "Quellcode & Probleme: ",
+    "message": "Quellcode & Fehlerberichte: ",
     "description": "Label preceding the GitHub repository link in Disclaimers."
   },
   "legalGithubRepoText": {
@@ -390,7 +390,7 @@
     "description": "Visible text for the GitHub repository link."
   },
   "legalGithubRepoAria": {
-    "message": "Good Old Finder GitHub-Repository (öffnet in neuem Tab)",
+    "message": "GitHub-Repository von Good Old Finder (wird in einem neuen Tab geöffnet)",
     "description": "Accessible label for the GitHub repository link."
   },
   "legalLinkSource": {
@@ -398,7 +398,7 @@
     "description": "Link text to a data source homepage."
   },
   "legalLinkSourceAria": {
-    "message": "Quelle für $NAME$ (öffnet in neuem Tab)",
+    "message": "Quelle von $NAME$ (wird in einem neuen Tab geöffnet)",
     "description": "Accessible label for a data source link.",
     "placeholders": {
       "name": {
@@ -408,7 +408,7 @@
     }
   },
   "legalLinkOfficialLicense": {
-    "message": "Offizielle $LICENSE$",
+    "message": "Offizielle $LICENSE$-Lizenz",
     "description": "Link text to an official license page.",
     "placeholders": {
       "license": {
@@ -418,7 +418,7 @@
     }
   },
   "legalLinkOfficialLicenseAria": {
-    "message": "Offizielle $LICENSE$-Lizenz für $NAME$ (öffnet in neuem Tab)",
+    "message": "Offizielle $LICENSE$-Lizenz für $NAME$ (wird in einem neuen Tab geöffnet)",
     "description": "Accessible label for an official license link.",
     "placeholders": {
       "license": {
@@ -436,7 +436,7 @@
     "description": "Link text to a repository."
   },
   "legalLinkRepositoryAria": {
-    "message": "Repository für $NAME$ (öffnet in neuem Tab)",
+    "message": "Repository von $NAME$ (wird in einem neuen Tab geöffnet)",
     "description": "Accessible label for a repository link.",
     "placeholders": {
       "name": {
@@ -450,7 +450,7 @@
     "description": "Link text to a third-party service website."
   },
   "legalLinkWebsiteAria": {
-    "message": "Website für $NAME$ (öffnet in neuem Tab)",
+    "message": "Website von $NAME$ (wird in einem neuen Tab geöffnet)",
     "description": "Accessible label for a third-party service website link.",
     "placeholders": {
       "name": {
@@ -464,7 +464,7 @@
     "description": "Link text to a third-party service terms and privacy policy."
   },
   "legalLinkTermsPrivacyAria": {
-    "message": "Nutzungsbedingungen und Datenschutz für $NAME$ (öffnet in neuem Tab)",
+    "message": "Nutzungsbedingungen und Datenschutzerklärung von $NAME$ (wird in einem neuen Tab geöffnet)",
     "description": "Accessible label for a third-party terms and privacy link.",
     "placeholders": {
       "name": {
@@ -502,11 +502,11 @@
     }
   },
   "legalErrorTitle": {
-    "message": "Eingebundene Lizenzinformationen konnten nicht geladen werden.",
+    "message": "Integrierte Lizenzinformationen konnten nicht geladen werden.",
     "description": "Error heading when licenses.json fails to load."
   },
   "legalErrorDetail": {
-    "message": "Bitte prüfe LICENSE und NOTICE im Erweiterungspaket ($REASON$).",
+    "message": "Bitte sieh dir LICENSE und NOTICE im Erweiterungspaket an ($REASON$).",
     "description": "Error detail when licenses.json fails to load.",
     "placeholders": {
       "reason": {
@@ -516,7 +516,7 @@
     }
   },
   "legalErrorInvalidFormat": {
-    "message": "Ungültiges Lizenzpaket-Format.",
+    "message": "Ungültiges Format des Lizenzpakets.",
     "description": "Error reason when licenses.json fails validation."
   },
   "legalErrorUnknown": {
@@ -524,7 +524,7 @@
     "description": "Fallback error reason when no error message is available."
   },
   "warningRemoteRefreshFailed": {
-    "message": "Remote-Aktualisierung fehlgeschlagen oder ungültige Daten erhalten; lokal eingebundener Datensatz wurde neu geladen.",
+    "message": "Online-Aktualisierung fehlgeschlagen oder ungültige Daten erhalten; integrierter lokaler Datensatz wurde neu geladen.",
     "description": "Warning returned when remote refresh fails and bundled data is restored."
   },
   "errorUnsupportedRequest": {

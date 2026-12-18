@@ -144,10 +144,10 @@ describe('WebExtension i18n helper and _locales catalogs', () => {
     expect(document.getElementById('tab-legal')?.textContent).toBe('Rechtliches & Lizenzen');
     expect(document.getElementById('refresh-btn')?.textContent).toBe('Daten aktualisieren');
     expect(document.getElementById('open-tab-btn')?.getAttribute('aria-label')).toBe(
-      'In neuem Browser-Tab öffnen',
+      'In einem vollständigen Browser-Tab öffnen',
     );
     expect(document.querySelector('.gof-popup-footer p')?.textContent).toBe(
-      'Nicht mit Valve (Steam) oder GOG verbunden.',
+      'Steht in keinerlei Verbindung zu Valve (Steam) oder GOG.',
     );
 
     const referralHint = document.getElementById('referral-links-hint');

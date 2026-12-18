@@ -20,11 +20,11 @@
     "description": "Screen-reader suffix appended to external GOG button links."
   },
   "btnPotentialCaution": {
-    "message": "Coincidencia de GOG verificada por IA con menor confianza — comprueba la edición en GOG",
+    "message": "Coincidencia de GOG verificada por IA con menor fiabilidad: comprueba la edición en GOG",
     "description": "Tooltip and aria-description warning for potential GOG matches."
   },
   "btnPotentialAriaLabel": {
-    "message": "Posiblemente en GOG (coincidencia potencial, se abre en una pestaña nueva)",
+    "message": "Posiblemente en GOG (posible coincidencia, se abre en una pestaña nueva)",
     "description": "Accessible label for potential GOG match button."
   },
   "skipToMainContent": {
@@ -48,7 +48,7 @@
     "description": "Label for the Settings tab."
   },
   "tabLegal": {
-    "message": "Legal y licencias",
+    "message": "Aviso legal y licencias",
     "description": "Label for the Legal & Licenses tab."
   },
   "pageTitleStatus": {
@@ -60,7 +60,7 @@
     "description": "Document title when Settings tab is active."
   },
   "pageTitleLegal": {
-    "message": "Legal y licencias | Good Old Finder",
+    "message": "Aviso legal y licencias | Good Old Finder",
     "description": "Document title when Legal & Licenses tab is active."
   },
   "statIndexedGames": {
@@ -72,19 +72,19 @@
     "description": "Accessible button label for the auto-update warning icon."
   },
   "tooltipAutoUpdateBody": {
-    "message": "Las actualizaciones automáticas del catálogo están desactivadas. Actívalas en Ajustes o haz clic en Actualizar datos para obtener coincidencias de GOG más recientes.",
+    "message": "Las actualizaciones automáticas del catálogo están desactivadas. Actívalas en Ajustes o haz clic en «Actualizar datos» para obtener coincidencias de GOG más recientes.",
     "description": "Tooltip text shown when automatic catalog updates are disabled."
   },
   "statPotentialMatches": {
-    "message": "Coincidencias potenciales",
+    "message": "Posibles coincidencias",
     "description": "Label for the count of potential GOG matches."
   },
   "tooltipPotentialLabel": {
-    "message": "Las coincidencias potenciales están desactivadas",
+    "message": "Las posibles coincidencias están desactivadas",
     "description": "Accessible button label for the potential matches info icon."
   },
   "tooltipPotentialBody": {
-    "message": "Las coincidencias potenciales están desactivadas. Actívalas en Ajustes para mostrar también coincidencias de GOG verificadas por IA con menor confianza.",
+    "message": "Las posibles coincidencias están desactivadas. Actívalas en Ajustes para mostrar también coincidencias de GOG verificadas por IA con menor fiabilidad.",
     "description": "Tooltip text shown when potential matches are disabled."
   },
   "statDataGenerated": {
@@ -116,11 +116,11 @@
     "description": "Data source label for fresh local IndexedDB cache."
   },
   "sourceCacheStale": {
-    "message": "IndexedDB (obsoleto)",
+    "message": "IndexedDB (desactualizado)",
     "description": "Data source label for stale local IndexedDB cache."
   },
   "sourceBundled": {
-    "message": "incluido localmente",
+    "message": "Incluido localmente",
     "description": "Data source label for bundled local dataset."
   },
   "sourceUninitialized": {
@@ -206,11 +206,11 @@
     "description": "Hint when High Contrast theme is selected."
   },
   "themeHintDark": {
-    "message": "Fijado en el tema oscuro sin importar la configuración del sistema.",
+    "message": "Fijado en el tema oscuro independientemente de la configuración del sistema.",
     "description": "Hint when Dark theme is selected."
   },
   "themeHintLight": {
-    "message": "Fijado en el tema claro sin importar la configuración del sistema.",
+    "message": "Fijado en el tema claro independientemente de la configuración del sistema.",
     "description": "Hint when Light theme is selected."
   },
   "msgThemeUpdated": {
@@ -224,7 +224,7 @@
     }
   },
   "settingGogLanguageLabel": {
-    "message": "Idioma de enlaces GOG",
+    "message": "Idioma de enlaces de GOG",
     "description": "Label for the GOG external link language selector."
   },
   "gogLangEn": {
@@ -266,7 +266,7 @@
     }
   },
   "msgGogLanguageUpdated": {
-    "message": "Idioma de enlaces GOG establecido en $LANGUAGE$.",
+    "message": "Idioma de enlaces de GOG establecido en $LANGUAGE$.",
     "description": "Confirmation message after changing the GOG link language.",
     "placeholders": {
       "language": {
@@ -280,7 +280,7 @@
     "description": "Checkbox label for automatic 24-hour catalog updates."
   },
   "settingAutoUpdateHint": {
-    "message": "Desactivado por defecto por privacidad. Si se activa, comprueba jsDelivr cada 24 horas para obtener listas de juegos actualizadas. Actualizar datos manualmente siempre funciona.",
+    "message": "Desactivadas por defecto por privacidad. Si las activas, la extensión comprueba en jsDelivr cada 24 horas si hay listas de juegos actualizadas. Actualizar datos manualmente siempre funciona.",
     "description": "Hint explaining automatic catalog updates."
   },
   "msgAutoUpdateEnabled": {
@@ -292,27 +292,27 @@
     "description": "Confirmation when automatic catalog updates are disabled."
   },
   "settingIncludePotentialLabel": {
-    "message": "Incluir coincidencias potenciales",
+    "message": "Incluir posibles coincidencias",
     "description": "Checkbox label for enabling potential AI-verified matches."
   },
   "settingIncludePotentialHint": {
-    "message": "Activa coincidencias secundarias verificadas por IA recuperadas de puntuaciones heurísticas bajas.",
+    "message": "Activa las coincidencias secundarias verificadas por IA recuperadas a partir de puntuaciones heurísticas bajas.",
     "description": "Hint explaining potential matches."
   },
   "msgPotentialEnabled": {
-    "message": "Coincidencias potenciales activadas.",
+    "message": "Posibles coincidencias activadas.",
     "description": "Confirmation when potential matches are enabled."
   },
   "msgPotentialDisabled": {
-    "message": "Coincidencias potenciales desactivadas.",
+    "message": "Posibles coincidencias desactivadas.",
     "description": "Confirmation when potential matches are disabled."
   },
   "settingReferralLinksLabel": {
-    "message": "Añadir etiqueta de referencia a enlaces de GOG",
+    "message": "Añadir etiqueta de referencia a los enlaces de GOG",
     "description": "Checkbox label for optional UTM referral parameter."
   },
   "settingReferralLinksHint": {
-    "message": "Desactivado por defecto. Estrictamente opcional (sin acuerdo de afiliados ni comisión). Añade $TAG$ a los botones de GOG en las páginas de Steam para que GOG sepa que las visitas provienen de esta extensión.",
+    "message": "Desactivado por defecto. Estrictamente opcional (sin acuerdo de afiliación ni comisión). Añade $TAG$ a los botones de GOG en las páginas de Steam para que GOG sepa que las visitas provienen de esta extensión.",
     "description": "Hint explaining optional referral UTM parameters.",
     "placeholders": {
       "tag": {
@@ -334,11 +334,11 @@
     "description": "Heading for the privacy info card in Settings."
   },
   "privacyParagraph1": {
-    "message": "Todas las consultas de ID de aplicaciones de Steam ocurren estrictamente de forma local en tu dispositivo. Good Old Finder nunca recopila ni transmite tu historial de navegación, las URL de Steam visitadas ni datos personales.",
+    "message": "Todas las consultas de ID de aplicación de Steam se realizan estrictamente de forma local en tu dispositivo. Good Old Finder nunca recopila ni transmite tu historial de navegación, las URL de Steam visitadas ni datos personales.",
     "description": "First privacy statement paragraph."
   },
   "privacyParagraph2": {
-    "message": "No se realizan solicitudes de red en segundo plano a menos que actives las actualizaciones automáticas arriba o hagas clic manualmente en Actualizar datos.",
+    "message": "No se realizan solicitudes de red en segundo plano a menos que actives las actualizaciones automáticas del catálogo arriba o hagas clic manualmente en «Actualizar datos».",
     "description": "Second privacy statement paragraph."
   },
   "msgBackgroundTimeout": {
@@ -354,7 +354,7 @@
     "description": "Fallback error when updating a preference gets an empty response."
   },
   "footerDisclaimer": {
-    "message": "No afiliado a Valve (Steam) ni a GOG.",
+    "message": "Sin afiliación con Valve (Steam) ni con GOG.",
     "description": "Footer affiliation disclaimer."
   },
   "legalLoading": {
@@ -408,7 +408,7 @@
     }
   },
   "legalLinkOfficialLicense": {
-    "message": "$LICENSE$ oficial",
+    "message": "Licencia $LICENSE$ oficial",
     "description": "Link text to an official license page.",
     "placeholders": {
       "license": {
@@ -418,7 +418,7 @@
     }
   },
   "legalLinkOfficialLicenseAria": {
-    "message": "Licencia oficial $LICENSE$ para $NAME$ (se abre en una pestaña nueva)",
+    "message": "Licencia oficial $LICENSE$ de $NAME$ (se abre en una pestaña nueva)",
     "description": "Accessible label for an official license link.",
     "placeholders": {
       "license": {
@@ -528,7 +528,7 @@
     "description": "Warning returned when remote refresh fails and bundled data is restored."
   },
   "errorUnsupportedRequest": {
-    "message": "Solicitud de extensión no compatible.",
+    "message": "Solicitud de la extensión no admitida.",
     "description": "Error returned by the background listener for unrecognized messages."
   },
   "errorUnexpected": {
