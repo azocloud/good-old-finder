@@ -100,8 +100,8 @@ Tracks GOG games that did not yet match a Steam game, using descending-importanc
 ```
 
 - Dynamic probabilistic retry schedule (shifted exponential distribution capped at 50 weeks, written on every unmatched check during `seed`, `update`, `verify-pending`, and `demo`):
-  - For 1-indexed `check_count` after a failed check:
-    $$\Delta t = \min\!\Big(50,\; 1 + \text{Exp}\big(\text{mean} = 2^{\text{check\_count} - 1}\big)\Big) \quad \text{(weeks)}$$
+  - For 1-indexed `check_count` ($n$) after a failed check:
+    $$\Delta t = \min\Big(50, 1 + \text{Exp}\big(\text{mean} = 2^{n - 1}\big)\Big) \quad \text{(weeks)}$$
   - Constants: `RETRY_MIN_WEEKS = 1.0`, `RETRY_MAX_WEEKS = 50.0`, `RETRY_GROWTH_BASE = 2.0`.
   - Every unmatched entry waits at least **1 week** and at most **50 weeks** (guaranteeing re-evaluation within a year while naturally spreading retries over time as `check_count` grows).
 - Weekly priority-queue batch selection (`update --batch-size N` / `--retry-batch-size N`, default `100`):
