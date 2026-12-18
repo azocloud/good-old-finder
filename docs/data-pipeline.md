@@ -194,7 +194,7 @@ To avoid wasteful re-crawling and ensure long runs survive interruptions without
 2. Entries already marked `decision_verified: true` are **never re-run** through the decision model on future `--with-decision-model` runs. Entries previously added without `--with-decision-model` (`decision_verified: false`) are automatically backfilled on the next `update --with-decision-model` or `verify-pending` run.
 3. Unmatched GOG games are recorded in `data/unmatched_gog.json` with `check_count`, `last_checked_at`, and `next_check_at`.
 4. **Probabilistic Retry Scheduling (Write-Time):** Whenever a game finishes unmatched (during `seed`, `update`, `verify-pending`, or `demo`), `next_check_at` is sampled from a shifted exponential distribution capped at 50 weeks:
-   - $\Delta t = \min\big(50,\; 1 + \text{Exp}(\text{mean} = 2^{\text{check\_count} - 1})\big)$ weeks (`RETRY_MIN_WEEKS = 1.0`, `RETRY_MAX_WEEKS = 50.0`, `RETRY_GROWTH_BASE = 2.0`).
+   - $\Delta t = \min\big(50, 1 + \text{Exp}(\text{mean} = 2^{n - 1})\big)$ weeks, where $n$ is `check_count` (`RETRY_MIN_WEEKS = 1.0`, `RETRY_MAX_WEEKS = 50.0`, `RETRY_GROWTH_BASE = 2.0`).
    - Spreads retries organically across the year while guaranteeing every unmatched entry is re-checked within 50 weeks and progressively less often as `check_count` grows.
 5. **Exact Total Batch Filling (Read-Time):** During `update`, `--batch-size` (alias `--retry-batch-size`, default `100`; `0` skips processing) acts as the exact total game budget for the run:
    - New GOG catalog entries are processed first (stopping if `batch_size` is reached and saving `in_progress_run` so the next run picks up remaining new games).
