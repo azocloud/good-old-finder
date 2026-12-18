@@ -52,9 +52,10 @@ This repository contains **Good Old Finder**: an offline/weekly Python data pipe
 
 ## 3. Git & Commit Workflow
 
-- **Feature Branch Workflow:** Always work on a dedicated feature branch (e.g., `feat/...`, `fix/...`, `docs/...`) branched from `main`. Never commit unverified work directly to `main`.
-- **Conventional Commits:** Use conventional commit messages:
+- **Feature Branch Workflow (Never Commit on `main`):** Always work on a dedicated feature branch (e.g., `feat/...`, `fix/...`, `docs/...`) branched from the current state of `main`. **Never** commit directly on the `main` branch.
+- **Always Commit Your Work Automatically (Conventional Commits):** Once your changes are complete and verified, **always commit them automatically** on your feature branch without waiting to be asked, using Conventional Commits:
   - `feat: ...`, `fix: ...`, `docs: ...`, `test: ...`, `refactor: ...`, `chore: ...`, `build: ...`.
+- **Commit Only Agent-Authored Changes:** **Never** stage or commit changes that were not produced by you (e.g., pre-existing uncommitted edits or untracked files created by the user or someone else). Always inspect `git status` and explicitly stage only the exact files you created or modified for the task (avoid blind `git add -A` / `git add .`).
 
 ---
 
