@@ -19,12 +19,12 @@ When you visit a matching `store.steampowered.com/app/<id>` page, the extension 
 
 Use the buttons above to download the correct version for your browser.
 
-### Firefox (`>= 140.0`) — Direct Install & Auto-Updates
+### Firefox (`>= 140.0`): Direct Install with Auto-Updates
 1. Click **Install for Firefox** above (or download `good-old-finder-firefox.xpi`, open `about:addons`, click the gear icon, and choose **Install Add-on From File…**).
 2. Confirm the prompt to add **Good Old Finder**.
 3. The Mozilla-signed extension stays installed permanently across browser restarts and **updates automatically** via GitHub Releases (jsDelivr).
 
-### Chrome / Chromium — Permanent Developer Mode Install (Manual Updates)
+### Chrome / Chromium: Permanent Developer Mode Install (requires manual updates)
 1. Click **Download for Chrome** above (`good-old-finder-chrome.zip`) and extract it to a **permanent folder** on your computer (do not delete or move this folder after loading).
 2. Open `chrome://extensions/` and enable **Developer mode** (top right).
 3. Click **Load unpacked** and select the extracted folder (containing `manifest.json`).
@@ -57,7 +57,7 @@ make test
 make lint
 make check-file-limits
 
-# Build Chrome & Firefox Manifest V3 extension bundles
+# Build Chrome, Firefox Manifest V3 extension bundles
 make build-extension
 ```
 
@@ -88,7 +88,4 @@ See [docs/extension.md](docs/extension.md), [docs/PUBLISHING.md](docs/PUBLISHING
 ## Licenses & Data Policy Summary
 
 - **Project License & Notices:** Source code is licensed under the **MIT License** ([LICENSE](LICENSE)). Third-party attributions and independent project/trademark disclaimers live in [NOTICE](NOTICE), with verbatim official license texts committed offline at [licenses/CC-BY-NC-4.0.txt](licenses/CC-BY-NC-4.0.txt) (`kolioaris/steam-games`) and [licenses/APACHE-2.0.txt](licenses/APACHE-2.0.txt) (`vllm-sr/d3-mini`).
-- **Automated Extension License Bundle & Legal Tab:** `npm run build` / `make build-extension` automatically runs `extension/scripts/generate-licenses.mjs` (zero network calls) to generate `extension/dist/<target>/data/licenses.json`, which the popup renders in its **Legal & Licenses** tab.
-- **Strict Minimal-Cache / No-Redistribution Invariant:** Committed `data/*.json` files NEVER store descriptions, prices, screenshots, reviews, tags, or developer lists. A runtime storage guard rejects any forbidden field before writing, including in the local-only, gitignored `match_log.sqlite3` (`data/match_log.sqlite3*`, `*.sqlite3*`) audit log.
-- **Local-Only Dataset (`kolioaris/steam-games`):** Used only locally during `seed` for `(appid, name)` candidate lookup under **CC-BY-NC-4.0**. Datasets (`datasets/`, `*.parquet`, `*.csv`) are gitignored and MUST NEVER be committed or redistributed.
-- See [docs/licenses-and-data.md](docs/licenses-and-data.md) for full details.
+- **Strict Minimal-Cache and No-Redistribution Invariant:** Committed `data/*.json` files NEVER store descriptions, prices, screenshots, reviews, tags, or developer lists. A runtime storage guard rejects any forbidden field before writing, including in the local-only, gitignored `match_log.sqlite3` (`data/match_log.sqlite3*`, `*.sqlite3*`) audit log.
