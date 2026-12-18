@@ -75,6 +75,12 @@ const PIPELINE_LIBRARIES = {
     license: 'MIT',
     repository: 'https://github.com/fastapi/typer',
   },
+  'google-genai': {
+    version: '3.11.0',
+    scope: 'pipeline-runtime',
+    license: 'Apache-2.0',
+    repository: 'https://github.com/googleapis/python-genai',
+  },
   transformers: {
     version: '5.17.0',
     scope: 'pipeline-optional',

@@ -259,6 +259,7 @@ describe('built extension manifests and assets', () => {
       expect(scopes.has('pipeline-optional')).toBe(true);
       expect(licenses.libraries.some((lib) => lib.name === 'esbuild')).toBe(true);
       expect(licenses.libraries.some((lib) => lib.name === 'httpx')).toBe(true);
+      expect(licenses.libraries.some((lib) => lib.name === 'google-genai')).toBe(true);
       expect(licenses.libraries.some((lib) => lib.name === 'transformers')).toBe(true);
 
       for (const lib of licenses.libraries) {
