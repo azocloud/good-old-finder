@@ -22,7 +22,7 @@ Use the buttons above to download the correct version for your browser.
 ### Firefox (`>= 140.0`) — Direct Install & Auto-Updates
 1. Click **Install for Firefox** above (or download `good-old-finder-firefox.xpi`, open `about:addons`, click the gear icon, and choose **Install Add-on From File…**).
 2. Confirm the prompt to add **Good Old Finder**.
-3. The Mozilla-signed extension stays installed permanently across browser restarts and **updates automatically** via GitHub Releases.
+3. The Mozilla-signed extension stays installed permanently across browser restarts and **updates automatically** via GitHub Releases (jsDelivr).
 
 ### Chrome / Chromium — Permanent Developer Mode Install (Manual Updates)
 1. Click **Download for Chrome** above (`good-old-finder-chrome.zip`) and extract it to a **permanent folder** on your computer (do not delete or move this folder after loading).
