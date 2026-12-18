@@ -60,6 +60,15 @@ interface LicensesBundleContract {
     notice: string;
     license_text: string;
   };
+  data_license: {
+    name: string;
+    scope: string;
+    license: string;
+    url: string;
+    license_url: string;
+    attribution: string;
+    license_text: string;
+  };
   disclaimers: string[];
   third_party_services: Array<{
     name: string;
@@ -228,6 +237,16 @@ describe('built extension manifests and assets', () => {
       expect(licenses.project.license_text).toContain('Copyright (c) 2026 azocloud');
       expect(licenses.project.notice).toContain('kolioaris/steam-games');
       expect(licenses.project.notice).toContain('vllm-sr/d3-mini');
+      expect(licenses.project.notice).toContain('CC-BY-4.0');
+
+      expect(licenses.data_license.name).toContain('data/*.json');
+      expect(licenses.data_license.license).toBe('CC-BY-4.0');
+      expect(licenses.data_license.url).toBe('https://github.com/azocloud/good-old-finder/tree/main/data');
+      expect(licenses.data_license.license_url).toBe('https://creativecommons.org/licenses/by/4.0/');
+      expect(licenses.data_license.attribution).toContain('azocloud');
+      expect(licenses.data_license.license_text).toContain('Attribution 4.0 International');
+      expect(licenses.data_license.license_text).toContain('Creative Commons Corporation');
+      expect(licenses.data_license.license_text).not.toContain('Attribution-NonCommercial');
 
       expect(licenses.disclaimers.length).toBeGreaterThanOrEqual(1);
       expect(licenses.disclaimers.join(' ')).toContain('Valve Corporation');

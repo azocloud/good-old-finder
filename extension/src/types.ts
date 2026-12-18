@@ -71,6 +71,16 @@ export interface ProjectLicenseInfo {
   license_text: string;
 }
 
+export interface DataLicenseInfo {
+  name: string;
+  scope: string;
+  license: string;
+  url: string;
+  license_url: string;
+  attribution: string;
+  license_text: string;
+}
+
 export interface DataSourceLicenseEntry {
   name: string;
   role: string;
@@ -102,6 +112,7 @@ export interface LicensesBundle {
   version: number;
   generated_at: string;
   project: ProjectLicenseInfo;
+  data_license: DataLicenseInfo;
   disclaimers: string[];
   third_party_services: ThirdPartyServiceEntry[];
   data_sources: DataSourceLicenseEntry[];

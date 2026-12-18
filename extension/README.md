@@ -38,7 +38,7 @@ The source archive contains everything required to reproduce the build cleanly o
 - `README.md` (at the source archive root; stored at `extension/README.md` in Git) — these build instructions.
 - `extension/` — all TypeScript/HTML/CSS sources (`src/`), manifests (`manifests/`), custom PNG icons (`assets/icons/`), build scripts (`scripts/build.mjs`, `scripts/generate-licenses.mjs`), `package.json`, and `package-lock.json`.
 - `data/steam_to_gog.json` and `data/steam_to_gog_potential.json` — static Steam-to-GOG ID/URL lookup tables bundled into `dist/firefox/data/`.
-- `LICENSE`, `NOTICE`, and `licenses/` — project and data-source license texts bundled into `dist/firefox/data/licenses.json`.
+- `LICENSE`, `NOTICE`, and `licenses/` — project (MIT), custom data (CC BY 4.0), and data-source license texts bundled into `dist/firefox/data/licenses.json`.
 
 **Build steps performed by `npm run build:firefox` (`scripts/build.mjs`):**
 1. Compiles `src/background.ts`, `src/content.ts`, and `src/popup/popup.ts` with `esbuild` (`bundle: true`, `format: 'iife'`, `platform: 'browser'`, `target: ['firefox121']`, `minify: false`, `sourcemap: false`).

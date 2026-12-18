@@ -377,6 +377,10 @@
     "message": "Project License",
     "description": "Section heading for the project license."
   },
+  "legalHeadingDataLicense": {
+    "message": "Data License",
+    "description": "Section heading for the custom data license."
+  },
   "legalHeadingUsedLibraries": {
     "message": "Used Libraries",
     "description": "Section heading for used libraries."

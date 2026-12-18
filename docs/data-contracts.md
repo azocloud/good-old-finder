@@ -2,6 +2,8 @@
 
 All pipeline outputs, caches, and extension assets under `data/` MUST conform to the schemas and privacy/non-redistribution invariants defined in this document.
 
+> **Data License:** All committed JSON files under `data/` (`data/*.json`) are licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)** — see [../licenses/CC-BY-4.0.txt](../licenses/CC-BY-4.0.txt) and [licenses-and-data.md](./licenses-and-data.md).
+
 ## Strict No-Redistribution / Minimal-Cache Invariant
 
 Committed JSON files under `data/` MUST NOT store full third-party game metadata.

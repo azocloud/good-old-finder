@@ -1,6 +1,7 @@
 import { getExtensionUrl } from '../browser-api.ts';
 import { t } from '../i18n.ts';
 import type {
+  DataLicenseInfo,
   DataSourceLicenseEntry,
   LibraryLicenseEntry,
   LicensesBundle,
@@ -37,6 +38,21 @@ function isProjectLicenseInfo(value: unknown): value is ProjectLicenseInfo {
     typeof value.license === 'string' &&
     typeof value.repository === 'string' &&
     typeof value.notice === 'string' &&
+    typeof value.license_text === 'string'
+  );
+}
+
+function isDataLicenseInfo(value: unknown): value is DataLicenseInfo {
+  if (!isPlainObject(value)) {
+    return false;
+  }
+  return (
+    typeof value.name === 'string' &&
+    typeof value.scope === 'string' &&
+    typeof value.license === 'string' &&
+    typeof value.url === 'string' &&
+    typeof value.license_url === 'string' &&
+    typeof value.attribution === 'string' &&
     typeof value.license_text === 'string'
   );
 }
@@ -90,7 +106,11 @@ export function validateLicensesBundle(raw: unknown): LicensesBundle | null {
   if (typeof raw.version !== 'number' || typeof raw.generated_at !== 'string') {
     return null;
   }
-  if (!isProjectLicenseInfo(raw.project) || !isStringArray(raw.disclaimers)) {
+  if (
+    !isProjectLicenseInfo(raw.project) ||
+    !isDataLicenseInfo(raw.data_license) ||
+    !isStringArray(raw.disclaimers)
+  ) {
     return null;
   }
   if (
@@ -116,6 +136,7 @@ export function validateLicensesBundle(raw: unknown): LicensesBundle | null {
     version: raw.version,
     generated_at: raw.generated_at,
     project: raw.project,
+    data_license: raw.data_license,
     disclaimers: raw.disclaimers,
     third_party_services: raw.third_party_services,
     data_sources: raw.data_sources,
@@ -331,6 +352,65 @@ function renderProjectSection(doc: Document, project: ProjectLicenseInfo): HTMLE
   return section;
 }
 
+function renderDataLicenseSection(doc: Document, dataLicense: DataLicenseInfo): HTMLElement {
+  const section = doc.createElement('section');
+  section.className = 'gof-legal-section';
+  section.appendChild(createSectionHeading(doc, t('legalHeadingDataLicense', 'Data License')));
+
+  const card = doc.createElement('div');
+  card.className = 'gof-legal-card';
+
+  const header = doc.createElement('div');
+  header.className = 'gof-legal-card-header';
+  const name = doc.createElement('strong');
+  name.textContent = dataLicense.name;
+  header.append(name, createBadge(doc, dataLicense.license));
+  card.appendChild(header);
+
+  const scope = doc.createElement('p');
+  scope.className = 'gof-legal-role';
+  scope.textContent = dataLicense.scope;
+  card.appendChild(scope);
+
+  const attribution = doc.createElement('p');
+  attribution.className = 'gof-legal-attribution';
+  attribution.textContent = dataLicense.attribution;
+  card.appendChild(attribution);
+
+  const linksRow = doc.createElement('div');
+  linksRow.className = 'gof-legal-links';
+  if (isSafeHttpsUrl(dataLicense.url)) {
+    linksRow.appendChild(
+      createSafeLink(
+        doc,
+        dataLicense.url,
+        t('legalLinkSource', 'Source'),
+        t('legalLinkSourceAria', 'Source for $1 (opens in new tab)', [dataLicense.name]),
+      ),
+    );
+  }
+  if (isSafeHttpsUrl(dataLicense.license_url)) {
+    linksRow.appendChild(
+      createSafeLink(
+        doc,
+        dataLicense.license_url,
+        t('legalLinkOfficialLicense', 'Official $1', [dataLicense.license]),
+        t('legalLinkOfficialLicenseAria', 'Official $1 license for $2 (opens in new tab)', [
+          dataLicense.license,
+          dataLicense.name,
+        ]),
+      ),
+    );
+  }
+  if (linksRow.childElementCount > 0) {
+    card.appendChild(linksRow);
+  }
+
+  card.appendChild(createLicenseDetails(doc, dataLicense.name, dataLicense.license_text));
+  section.appendChild(card);
+  return section;
+}
+
 function renderLibrariesSection(doc: Document, libraries: LibraryLicenseEntry[]): HTMLElement {
   const section = doc.createElement('section');
   section.className = 'gof-legal-section';
@@ -477,6 +557,7 @@ export function renderLicensesBundle(
   fragment.appendChild(renderThirdPartyServicesSection(doc, bundle.third_party_services));
   fragment.appendChild(renderDataSourcesSection(doc, bundle.data_sources));
   fragment.appendChild(renderProjectSection(doc, bundle.project));
+  fragment.appendChild(renderDataLicenseSection(doc, bundle.data_license));
   fragment.appendChild(renderLibrariesSection(doc, bundle.libraries));
   container.replaceChildren(fragment);
 }

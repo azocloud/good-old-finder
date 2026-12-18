@@ -245,10 +245,11 @@ export async function generateLicensesBundle(
   extensionRoot,
   datasetPath = resolve(repoRoot, 'data', 'steam_to_gog.json'),
 ) {
-  const [projectLicense, noticeText, ccByNcText, apache2Text, extPkgRaw, generatedAt] =
+  const [projectLicense, noticeText, ccBy4Text, ccByNcText, apache2Text, extPkgRaw, generatedAt] =
     await Promise.all([
       readFile(resolve(repoRoot, 'LICENSE'), 'utf8'),
       readFile(resolve(repoRoot, 'NOTICE'), 'utf8'),
+      readFile(resolve(repoRoot, 'licenses', 'CC-BY-4.0.txt'), 'utf8'),
       readFile(resolve(repoRoot, 'licenses', 'CC-BY-NC-4.0.txt'), 'utf8'),
       readFile(resolve(repoRoot, 'licenses', 'APACHE-2.0.txt'), 'utf8'),
       readFile(resolve(extensionRoot, 'package.json'), 'utf8'),
@@ -265,6 +266,17 @@ export async function generateLicensesBundle(
       repository: 'https://github.com/azocloud/good-old-finder',
       notice: noticeText.trim(),
       license_text: projectLicense.trim(),
+    },
+    data_license: {
+      name: 'Good Old Finder Catalog Data (data/*.json)',
+      scope:
+        'All custom JSON files in the data/ directory (including steam_to_gog.json, steam_to_gog_potential.json, gog_catalog_cache.json, unmatched_gog.json, and manual_overrides.json).',
+      license: 'CC-BY-4.0',
+      url: 'https://github.com/azocloud/good-old-finder/tree/main/data',
+      license_url: 'https://creativecommons.org/licenses/by/4.0/',
+      attribution:
+        'Copyright (c) 2026 azocloud — Good Old Finder (https://github.com/azocloud/good-old-finder). Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).',
+      license_text: ccBy4Text.trim(),
     },
     disclaimers: DISCLAIMERS,
     third_party_services: THIRD_PARTY_SERVICES,

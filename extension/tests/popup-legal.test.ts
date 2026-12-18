@@ -32,6 +32,16 @@ function createFixtureBundle(): LicensesBundle {
       notice: 'Copyright (c) 2026 azocloud\nIndependent open-source project.',
       license_text: 'MIT License\n\nPermission is hereby granted, free of charge...',
     },
+    data_license: {
+      name: 'Good Old Finder Catalog Data (data/*.json)',
+      scope: 'All custom JSON files in the data/ directory.',
+      license: 'CC-BY-4.0',
+      url: 'https://github.com/azocloud/good-old-finder/tree/main/data',
+      license_url: 'https://creativecommons.org/licenses/by/4.0/',
+      attribution:
+        'Copyright (c) 2026 azocloud — Good Old Finder. Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).',
+      license_text: 'Attribution 4.0 International\n\nCreative Commons Corporation...',
+    },
     disclaimers: [
       'Good Old Finder is an independent, unofficial open-source project and is not affiliated with Valve Corporation (Steam) or GOG sp. z o.o. (GOG.com).',
     ],
@@ -381,6 +391,7 @@ describe('popup accessible tabs and legal notices view', () => {
       'Third-Party Services & Data Protection',
       'Data Sources & Attribution',
       'Project License',
+      'Data License',
       'Used Libraries',
     ]);
 
@@ -410,6 +421,9 @@ describe('popup accessible tabs and legal notices view', () => {
     expect(text).toContain('Apache-2.0');
     expect(text).toContain('Good Old Finder');
     expect(text).toContain('MIT License');
+    expect(text).toContain('Good Old Finder Catalog Data (data/*.json)');
+    expect(text).toContain('CC-BY-4.0');
+    expect(text).toContain('Attribution 4.0 International');
     expect(text).toContain('esbuild');
     expect(text).toContain('0.25.4');
     expect(text).toContain('extension-build');
@@ -419,14 +433,21 @@ describe('popup accessible tabs and legal notices view', () => {
 
     // Verbatim <pre class="gof-license-text"> blocks inside <details>
     const preBlocks = container.querySelectorAll('details > pre.gof-license-text');
-    expect(preBlocks.length).toBeGreaterThanOrEqual(5);
+    expect(preBlocks.length).toBeGreaterThanOrEqual(6);
     const preTexts = Array.from(preBlocks).map((el) => el.textContent ?? '');
     expect(preTexts.some((item) => item.includes('Attribution-NonCommercial 4.0 International'))).toBe(
       true,
     );
     expect(preTexts.some((item) => item.includes('Apache License, Version 2.0'))).toBe(true);
     expect(preTexts.some((item) => item.includes('MIT License'))).toBe(true);
+    expect(preTexts.some((item) => item.includes('Attribution 4.0 International'))).toBe(true);
     expect(preTexts.some((item) => item.includes('Samuel Colvin'))).toBe(true);
+
+    const dataLicenseLinks = Array.from(container.querySelectorAll<HTMLAnchorElement>('a')).map(
+      (a) => a.getAttribute('href'),
+    );
+    expect(dataLicenseLinks).toContain('https://github.com/azocloud/good-old-finder/tree/main/data');
+    expect(dataLicenseLinks).toContain('https://creativecommons.org/licenses/by/4.0/');
 
     // Every rendered anchor must be https: with noopener noreferrer; javascript: and http: URLs must NOT be rendered
     const anchors = Array.from(container.querySelectorAll('a'));

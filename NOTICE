@@ -2,7 +2,17 @@ Good Old Finder
 Copyright (c) 2026 azocloud
 Repository: https://github.com/azocloud/good-old-finder
 
-This software is licensed under the MIT License (see LICENSE).
+The software (source code) in this repository is licensed under the MIT License
+(see LICENSE).
+
+All custom data files in the data/ directory (data/*.json, including
+steam_to_gog.json, steam_to_gog_potential.json, gog_catalog_cache.json,
+unmatched_gog.json, and manual_overrides.json) are licensed under the Creative
+Commons Attribution 4.0 International License (CC-BY-4.0) — see
+licenses/CC-BY-4.0.txt (https://creativecommons.org/licenses/by/4.0/).
+When reusing or redistributing the data, please attribute:
+"Good Old Finder by azocloud (https://github.com/azocloud/good-old-finder),
+licensed under CC BY 4.0."
 
 ================================================================================
 THIRD-PARTY DATA SOURCES & MODELS
