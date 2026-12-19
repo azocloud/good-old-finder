@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-17T15:51:31Z",
+  "updated_at": "2026-12-19T09:56:06Z",
   "entries": {
     "1897263287": {
       "gog_id": "1897263287",
@@ -1132,16 +1132,6 @@
       "next_check_at": "2026-12-18T15:01:59Z",
       "last_best_score": 0.4957
     },
-    "1170484612": {
-      "gog_id": "1170484612",
-      "title": "Static Dread: The Submarine",
-      "url": "https://www.gog.com/en/game/static_dread_the_submarine",
-      "first_checked_at": "2026-12-11T15:01:59Z",
-      "last_checked_at": "2026-12-11T15:01:59Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-18T15:01:59Z",
-      "last_best_score": 0.4833
-    },
     "1452185016": {
       "gog_id": "1452185016",
       "title": "Static Dread: The Submarine - Deluxe Edition",
@@ -1312,16 +1302,6 @@
       "next_check_at": "2026-12-18T15:01:59Z",
       "last_best_score": 0.5139
     },
-    "1169559449": {
-      "gog_id": "1169559449",
-      "title": "DIVE or DIE - Children of Rain",
-      "url": "https://www.gog.com/en/game/dive_or_die_children_of_rain",
-      "first_checked_at": "2026-12-11T15:01:59Z",
-      "last_checked_at": "2026-12-11T15:01:59Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-18T15:01:59Z",
-      "last_best_score": 0.5055
-    },
     "2032027841": {
       "gog_id": "2032027841",
       "title": "Pit Panic",
@@ -1377,10 +1357,10 @@
       "title": "Batman™: Arkham Bundle",
       "url": "https://www.gog.com/en/game/batman_arkham_bundle",
       "first_checked_at": "2026-12-11T15:01:59Z",
-      "last_checked_at": "2026-12-11T15:01:59Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-18T15:01:59Z",
-      "last_best_score": 0.6459
+      "last_checked_at": "2026-12-19T09:56:06Z",
+      "check_count": 2,
+      "next_check_at": "2026-12-26T20:59:07Z",
+      "last_best_score": 0.5887
     },
     "2006791347": {
       "gog_id": "2006791347",
@@ -1557,10 +1537,10 @@
       "title": "Darkstone Restoration Demo",
       "url": "https://www.gog.com/en/game/darkstone_restoration_demo",
       "first_checked_at": "2026-12-11T15:01:59Z",
-      "last_checked_at": "2026-12-11T15:01:59Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-18T15:01:59Z",
-      "last_best_score": 0.4534
+      "last_checked_at": "2026-12-19T09:56:06Z",
+      "check_count": 2,
+      "next_check_at": "2026-12-29T11:27:24Z",
+      "last_best_score": 0.7954
     },
     "1768220297": {
       "gog_id": "1768220297",
@@ -1902,16 +1882,6 @@
       "next_check_at": "2026-12-18T15:01:59Z",
       "last_best_score": 0.5771
     },
-    "1211657424": {
-      "gog_id": "1211657424",
-      "title": "Elise and the Spellbinding Marionette",
-      "url": "https://www.gog.com/en/game/elise_and_the_spellbinding_marionette",
-      "first_checked_at": "2026-12-11T15:01:59Z",
-      "last_checked_at": "2026-12-11T15:01:59Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-18T15:01:59Z",
-      "last_best_score": 0.4839
-    },
     "1604649656": {
       "gog_id": "1604649656",
       "title": "Kristala - Ellaria's Chosen Equipment Pack",
@@ -2092,16 +2062,6 @@
       "next_check_at": "2026-12-18T15:01:59Z",
       "last_best_score": 0.5308
     },
-    "1200013233": {
-      "gog_id": "1200013233",
-      "title": "Summer's Heartbeat Deluxe Edition",
-      "url": "https://www.gog.com/en/game/summers_heartbeat_deluxe_edition",
-      "first_checked_at": "2026-12-11T15:01:59Z",
-      "last_checked_at": "2026-12-11T15:01:59Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-18T15:01:59Z",
-      "last_best_score": 0.3848
-    },
     "1385347143": {
       "gog_id": "1385347143",
       "title": "Headquarters: Cold War",
@@ -2231,16 +2191,6 @@
       "check_count": 1,
       "next_check_at": "2026-12-18T15:01:59Z",
       "last_best_score": 0.732
-    },
-    "1213176929": {
-      "gog_id": "1213176929",
-      "title": "Reigns: The Witcher",
-      "url": "https://www.gog.com/en/game/reigns_the_witcher",
-      "first_checked_at": "2026-12-11T15:01:59Z",
-      "last_checked_at": "2026-12-11T15:01:59Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-18T15:01:59Z",
-      "last_best_score": 0.4753
     },
     "1860104824": {
       "gog_id": "1860104824",
@@ -2611,16 +2561,6 @@
       "check_count": 1,
       "next_check_at": "2026-12-18T15:01:59Z",
       "last_best_score": 0.4786
-    },
-    "1185935872": {
-      "gog_id": "1185935872",
-      "title": "Gorky 17 - Digital Deluxe Edition",
-      "url": "https://www.gog.com/en/game/gorky_17_digital_deluxe_edition",
-      "first_checked_at": "2026-12-11T15:01:59Z",
-      "last_checked_at": "2026-12-11T15:01:59Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-18T15:01:59Z",
-      "last_best_score": 0.3681
     },
     "2044713812": {
       "gog_id": "2044713812",
@@ -3197,10 +3137,10 @@
       "title": "DRAGON RUINS II + AFTERMATH",
       "url": "https://www.gog.com/en/game/dragon_ruins_ii_plus_aftermath",
       "first_checked_at": "2026-12-11T15:01:59Z",
-      "last_checked_at": "2026-12-11T15:01:59Z",
-      "check_count": 1,
-      "next_check_at": "2026-12-18T15:01:59Z",
-      "last_best_score": 0.8805
+      "last_checked_at": "2026-12-19T09:56:06Z",
+      "check_count": 2,
+      "next_check_at": "2026-12-29T05:17:11Z",
+      "last_best_score": 0.8796
     },
     "1357482127": {
       "gog_id": "1357482127",
@@ -14490,6 +14430,46 @@
       "last_checked_at": "2026-12-17T15:51:31Z",
       "check_count": 1,
       "next_check_at": "2027-01-21T01:39:58Z",
+      "last_best_score": 0.0
+    },
+    "1572760174": {
+      "gog_id": "1572760174",
+      "title": "Bottled by Bears Supporter Edition",
+      "url": "https://www.gog.com/en/game/bottled_by_bears_supporter_edition",
+      "first_checked_at": "2026-12-19T09:56:06Z",
+      "last_checked_at": "2026-12-19T09:56:06Z",
+      "check_count": 1,
+      "next_check_at": "2027-01-17T17:47:51Z",
+      "last_best_score": 0.8146
+    },
+    "1976392086": {
+      "gog_id": "1976392086",
+      "title": "The Life and Suffering Series",
+      "url": "https://www.gog.com/en/game/the_life_and_suffering_series",
+      "first_checked_at": "2026-12-19T09:56:06Z",
+      "last_checked_at": "2026-12-19T09:56:06Z",
+      "check_count": 1,
+      "next_check_at": "2027-01-03T08:25:32Z",
+      "last_best_score": 0.0
+    },
+    "1718407023": {
+      "gog_id": "1718407023",
+      "title": "Mystic Land: The Search for Maphaldo Demo",
+      "url": "https://www.gog.com/en/game/mystic_land_the_search_for_maphaldo_demo",
+      "first_checked_at": "2026-12-19T09:56:06Z",
+      "last_checked_at": "2026-12-19T09:56:06Z",
+      "check_count": 1,
+      "next_check_at": "2026-12-28T07:50:56Z",
+      "last_best_score": 0.5937
+    },
+    "2068289639": {
+      "gog_id": "2068289639",
+      "title": "Dorfromantik Complete Set",
+      "url": "https://www.gog.com/en/game/dorfromantik_complete_set",
+      "first_checked_at": "2026-12-19T09:56:06Z",
+      "last_checked_at": "2026-12-19T09:56:06Z",
+      "check_count": 1,
+      "next_check_at": "2027-01-03T08:32:16Z",
       "last_best_score": 0.0
     }
   }

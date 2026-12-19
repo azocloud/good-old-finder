@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-17T15:51:31Z",
+  "generated_at": "2026-12-19T09:56:06Z",
   "matches": {
     "1313": {
       "gog_id": "1207660343",
@@ -16590,6 +16590,10 @@
       "gog_id": "1977144294",
       "url": "https://www.gog.com/en/game/crown_of_pain"
     },
+    "1651600": {
+      "gog_id": "1213176929",
+      "url": "https://www.gog.com/en/game/reigns_the_witcher"
+    },
     "1651960": {
       "gog_id": "1227938654",
       "url": "https://www.gog.com/en/game/hextech_mayhem_a_league_of_legends_story"
@@ -21458,6 +21462,10 @@
       "gog_id": "1180139263",
       "url": "https://www.gog.com/en/game/wargame_construction_set_iii_age_of_rifles_18461905_campaigns"
     },
+    "2709090": {
+      "gog_id": "1985221513",
+      "url": "https://www.gog.com/en/game/cycle_of_corruption"
+    },
     "2710970": {
       "gog_id": "1817545222",
       "url": "https://www.gog.com/en/game/dungeon_vixens_a_tale_of_temptation"
@@ -22050,6 +22058,10 @@
       "gog_id": "1344051099",
       "url": "https://www.gog.com/en/game/monsters_are_coming"
     },
+    "2936290": {
+      "gog_id": "1194008123",
+      "url": "https://www.gog.com/en/game/the_life_and_suffering_of_prince_jerian"
+    },
     "2939770": {
       "gog_id": "1171525074",
       "url": "https://www.gog.com/en/game/labyrinth_flowers"
@@ -22337,6 +22349,10 @@
     "3092110": {
       "gog_id": "1802015267",
       "url": "https://www.gog.com/en/game/dungeons_kingdoms"
+    },
+    "3093020": {
+      "gog_id": "1898668793",
+      "url": "https://www.gog.com/en/game/circle_empires_2"
     },
     "3093400": {
       "gog_id": "1157689622",
@@ -23154,6 +23170,10 @@
       "gog_id": "2102196999",
       "url": "https://www.gog.com/en/game/voivod_the_nuclear_warrior"
     },
+    "3590290": {
+      "gog_id": "1169559449",
+      "url": "https://www.gog.com/en/game/dive_or_die_children_of_rain"
+    },
     "3591400": {
       "gog_id": "1283870664",
       "url": "https://www.gog.com/en/game/cosplayers_quest"
@@ -23482,6 +23502,10 @@
       "gog_id": "1189166282",
       "url": "https://www.gog.com/en/game/diorama_break"
     },
+    "3933120": {
+      "gog_id": "1837126881",
+      "url": "https://www.gog.com/en/game/cinicross"
+    },
     "3940900": {
       "gog_id": "1397903409",
       "url": "https://www.gog.com/en/game/swipepi"
@@ -23506,6 +23530,10 @@
       "gog_id": "1901045068",
       "url": "https://www.gog.com/en/game/alchemortis"
     },
+    "4042160": {
+      "gog_id": "1170484612",
+      "url": "https://www.gog.com/en/game/static_dread_the_submarine"
+    },
     "4057050": {
       "gog_id": "1109872905",
       "url": "https://www.gog.com/en/game/heroines_through_my_lens"
@@ -23514,21 +23542,49 @@
       "gog_id": "1169152159",
       "url": "https://www.gog.com/en/game/botlings"
     },
+    "4160210": {
+      "gog_id": "1470439412",
+      "url": "https://www.gog.com/en/game/artisan_of_glimmith_complete_edition"
+    },
     "4163030": {
       "gog_id": "1097605061",
       "url": "https://www.gog.com/en/game/cat_chess"
+    },
+    "4179020": {
+      "gog_id": "1200013233",
+      "url": "https://www.gog.com/en/game/summers_heartbeat_deluxe_edition"
+    },
+    "4184190": {
+      "gog_id": "1143940010",
+      "url": "https://www.gog.com/en/game/onigotchi"
     },
     "4218360": {
       "gog_id": "1080011325",
       "url": "https://www.gog.com/en/game/wall_world_strategy"
     },
+    "4237200": {
+      "gog_id": "1211657424",
+      "url": "https://www.gog.com/en/game/elise_and_the_spellbinding_marionette"
+    },
     "4271160": {
       "gog_id": "1666341340",
       "url": "https://www.gog.com/en/game/zero_stress_king_idle_defense"
     },
+    "4276740": {
+      "gog_id": "1672201910",
+      "url": "https://www.gog.com/en/game/stuff_it"
+    },
+    "4390080": {
+      "gog_id": "1287718344",
+      "url": "https://www.gog.com/en/game/bottled_by_bears"
+    },
     "4553370": {
       "gog_id": "1106360719",
       "url": "https://www.gog.com/en/game/sombras_negative_frames"
+    },
+    "4593480": {
+      "gog_id": "1431755428",
+      "url": "https://www.gog.com/en/game/eden_camp"
     },
     "4626180": {
       "gog_id": "1126603301",
@@ -23537,6 +23593,10 @@
     "4770220": {
       "gog_id": "2089271583",
       "url": "https://www.gog.com/en/game/shelterra_the_skyworld"
+    },
+    "4787700": {
+      "gog_id": "2030054735",
+      "url": "https://www.gog.com/en/game/automania_remastered"
     },
     "4790410": {
       "gog_id": "1083912697",
